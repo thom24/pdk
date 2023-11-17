@@ -40,16 +40,16 @@
 #include <stdint.h>
 #include <ti/drv/sciclient/sciclient.h>
 
-int32_t Sciclient_prepareSleep(void)
+int32_t Sciclient_prepareSleep(uint32_t *msg_recv)
 {
     int32_t ret = -1;
-    /* Low power sequence will be implemented by Bootlin */
+    /* Low power sequence will be implemented in future for j721s2 */
     return ret;
 }
 
 int32_t Sciclient_enterSleep(uint32_t *msg_recv)
 {
     int32_t ret = -1;
-    /* Low power sequence will be implemented by Bootlin */
+    /* Low power sequence will be implemented in future for j721s2 */
     return ret;
 }

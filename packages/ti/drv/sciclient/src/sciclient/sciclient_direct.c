@@ -780,7 +780,7 @@ int32_t Sciclient_ProcessPmMessage(const uint32_t reqFlags  __attribute__((unuse
             }
         case TISCI_MSG_PREPARE_SLEEP            :
             Sciclient_printf("TISCI_MSG_PREPARE_SLEEP : Prepare the device to enter into low power mode \n");
-            ret = Sciclient_prepareSleep();
+            ret = Sciclient_prepareSleep((uint32_t*)tx_msg);
             break;
         case TISCI_MSG_ENTER_SLEEP              :
             Sciclient_printf("TISCI_MSG_ENTER_SLEEP : Device enters into low power mode \n");

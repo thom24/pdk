@@ -45,40 +45,60 @@
 
 #include <string.h>
 #include <ti/csl/arch/csl_arch.h>
-#include <ti/board/board.h>
+#include <osal.h>
 #if defined(SOC_J7200)
-#include <ti/drv/lpm/src/s2r/j7200_evm/lpm_s2r.h>
-#include <ti/board/src/j7200_evm/include/board_internal.h>
 #include <ti/csl/soc/j7200/src/cslr_soc.h>
+#include <ti/board/src/j7200_evm/include/board_internal.h>
+#include <ti/drv/lpm/src/s2r/j7200_evm/lpm_s2r.h>
 #endif
-#include <ti/drv/sciclient/src/sciclient/sciclient_s2r.h>
-
-static void asm_function(void);
+#if defined(SOC_J784S4)
+#include <ti/csl/soc/j784s4/src/cslr_soc.h>
+#include <ti/board/src/j784s4_evm/include/board_internal.h>
+#include <ti/drv/lpm/src/s2r/j784s4_evm/lpm_s2r.h>
+#endif
+#include <ti/board/board.h>
+#include <ti/drv/sciclient/sciclient.h>
 
 /* ========================================================================== */
 /*                           Macros & Typedefs                                */
 /* ========================================================================== */
 
+#define SCICLIENT_MSMC_CFGS0_CACHE_CTRL   (0x00001000U)
+
 /**
  * Address in BT SRAM where to load the code that will take care of the
  * DDR retention and PMIC S2R configuration.
  */
-#define SCICLIENT_S2R_SRAM_CODE_ADDRESS 0x41011000
+#define SCICLIENT_S2R_SRAM_CODE_ADDRESS (0x41011000U)
 
 /* Address to point the sp register in SRAM */
-#define SCICLIENT_S2R_SRAM_STACK_POINTER 0x41014000
+#define SCICLIENT_S2R_SRAM_STACK_POINTER (0x41014000U)
 
 /* ========================================================================== */
 /*                            Global Variables                                */
 /* ========================================================================== */
 
-uint32_t lpm_sram_s2r[] = LPM_SRAM_S2R;
+const uint32_t gSciclientLpmSramCode[] __attribute__ ((section (".rodata"))) = LPM_SRAM_S2R;
+
+/* ========================================================================== */
+/*                         Function Declarations                              */
+/* ========================================================================== */
+
+/* Clear the data cache of R5 core, as we will be executing from BTCM */
+static void Sciclient_s2rCleanAllDCache(void);
+
+/* Clear the L3 cache in MSMC */
+static bool Sciclient_s2rCleanL3Cache(void);
+
+/* Set the stack pointer to BTCM and jump to "Lpm_enterRetention"
+ * which is placed in BTCM at address SCICLIENT_S2R_SRAM_CODE_ADDRESS */
+static void Sciclient_jmpToS2R(void);
 
 /* ========================================================================== */
 /*                          Function Definitions                              */
 /* ========================================================================== */
 
-static void S2R_cleanAllDCache(void)
+static void Sciclient_s2rCleanAllDCache(void)
 {
     uint32_t set, way;
     uint32_t numSets = CSL_armR5CacheGetNumSets();
@@ -93,23 +113,51 @@ static void S2R_cleanAllDCache(void)
     }
 }
 
+static bool Sciclient_s2rCleanL3Cache(void)
+{
+    uint64_t t;
+    bool ret = true;
+
+    CSL_REG32_WR_OFF(CSL_COMPUTE_CLUSTER0_MSMC_CFGS0_BASE, SCICLIENT_MSMC_CFGS0_CACHE_CTRL, 0U);
+
+    t = TimerP_getTimeInUsecs();
+    while (CSL_REG32_RD_OFF(CSL_COMPUTE_CLUSTER0_MSMC_CFGS0_BASE, SCICLIENT_MSMC_CFGS0_CACHE_CTRL) != 0U)
+    {
+	    /* timeout set to 100ms */
+	    if ((TimerP_getTimeInUsecs() - t) > 100000U)
+        {
+            ret = false;
+            break;
+        }
+    }
+
+    return ret;
+}
+
 void S2R_goRetention(void)
 {
-    S2R_cleanAllDCache();
+    if (!Sciclient_s2rCleanL3Cache())
+    {
+        S2R_debugPrintf("Failed to clean L3 cache\n");
+        Sciclient_pmDomainReset(DOMGRP_00, SCICLIENT_SERVICE_WAIT_FOREVER);
+    }
+
+    Sciclient_s2rCleanAllDCache();
 
     /* load DDR retention code and PMIC S2R into SRAM */
     memcpy((void*)SCICLIENT_S2R_SRAM_CODE_ADDRESS,
-           (const void*)&lpm_sram_s2r[0],
+           (const void*)&gSciclientLpmSramCode[0],
            LPM_SRAM_S2R_SIZE_IN_BYTES);
 
     S2R_debugPrintf("Suspending\n");
 
-    asm_function();
-
-    /* Never reach this point */
+    Sciclient_jmpToS2R();
+    /* We never reach this point as we enter into low power mode
+     * and we reload the DM during resume.
+     */
 }
 
-static void asm_function(void)
+static void Sciclient_jmpToS2R(void)
 {
     asm volatile("mov sp, %0" : : "r" (SCICLIENT_S2R_SRAM_STACK_POINTER));
     asm volatile("blx %0" : : "r" (SCICLIENT_S2R_SRAM_CODE_ADDRESS));

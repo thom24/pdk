@@ -37,27 +37,70 @@
  *
  */
 
+/* ========================================================================== */
+/*                             Include Files                                  */
+/* ========================================================================== */
+
 #include <stdint.h>
+#include <ti/csl/csl_types.h>
+#include <osal_hwi.h>
 #include <ti/drv/sciclient/sciclient.h>
 #include <ti/drv/sciclient/src/sciclient/sciclient_s2r.h>
-#include <osal_hwi.h>
 
-int32_t Sciclient_prepareSleep(void)
+/* ========================================================================== */
+/*                           Macros & Typedefs                                */
+/* ========================================================================== */
+
+/* None */
+
+/* ========================================================================== */
+/*                            Global Variables                                */
+/* ========================================================================== */
+
+/* None */
+
+/* ========================================================================== */
+/*                          Function Definitions                              */
+/* ========================================================================== */
+
+int32_t Sciclient_prepareSleep(uint32_t *msg_recv)
 {
-    int32_t ret = -1;
-    /* Low power sequence will be implemented by Bootlin */
+    struct tisci_msg_prepare_sleep_req *req =
+        (struct tisci_msg_prepare_sleep_req *) msg_recv;
+    int32_t ret = CSL_PASS;
+
+    if (NULL == req)
+    {
+        ret = CSL_EFAIL;
+    }
+
+    /* Only DM_MANAGED mode is supported for now */
+    if ((ret != CSL_PASS) || (req->mode != TISCI_MSG_VALUE_SLEEP_MODE_DM_MANAGED))
+    {
+        ret = EINVAL;
+    }
+
     return ret;
 }
 
 int32_t Sciclient_enterSleep(uint32_t *msg_recv)
 {
-    int32_t ret = -1;
+    int32_t ret = CSL_PASS;
+    int32_t mode = -1;
     struct tisci_msg_enter_sleep_req *req =
         (struct tisci_msg_enter_sleep_req *) msg_recv;
 
-    uint8_t mode = req->mode;
+    if (NULL == req)
+    {
+        ret = CSL_EFAIL;
+    }
 
-    if (mode != TISCI_MSG_VALUE_SLEEP_MODE_DEEP_SLEEP)
+    if (ret == CSL_PASS)
+    {
+        mode = req->mode;
+    }
+
+    if (mode != TISCI_MSG_VALUE_SLEEP_MODE_SOC_OFF)
     {
         ret = EINVAL;
     }
@@ -66,7 +109,9 @@ int32_t Sciclient_enterSleep(uint32_t *msg_recv)
         (void)osal_hwip_disable();
 
         S2R_goRetention();
-        /* Never reach this point */
+        /* We never reach this point as we enter into low power mode
+         * and we reload the DM during resume.
+         */
     }
 
     return ret;

@@ -315,6 +315,7 @@ typedef uint8_t devgrp_t;
 #include <ti/drv/sciclient/soc/sysfw/include/j7200/tisci_hosts.h>
 #include <ti/drv/sciclient/soc/sysfw/include/j7200/tisci_sec_proxy.h>
 #include <ti/drv/sciclient/soc/sysfw/include/j7200/tisci_boardcfg_constraints.h>
+#include <ti/drv/sciclient/src/sciclient/sciclient_s2r.h>
 #endif
 #if defined (SOC_AM64X)
 #include <ti/drv/sciclient/soc/sysfw/include/am64x/tisci_resasg_types.h>
@@ -341,6 +342,7 @@ typedef uint8_t devgrp_t;
 #include <ti/drv/sciclient/soc/sysfw/include/j784s4/tisci_hosts.h>
 #include <ti/drv/sciclient/soc/sysfw/include/j784s4/tisci_sec_proxy.h>
 #include <ti/drv/sciclient/soc/sysfw/include/j784s4/tisci_boardcfg_constraints.h>
+#include <ti/drv/sciclient/src/sciclient/sciclient_s2r.h>
 
 /* Translate "DM2TIFS" to "DM2DMSC" related macros for existing sources */
 #define TISCI_HOST_ID_DMSC2DM TISCI_HOST_ID_TIFS2DM
@@ -754,9 +756,11 @@ int32_t Sciclient_boardCfgParseHeader (
 
 /** \brief Sciclient Prepare Sleep Function
  *
+ *  \param msg_recv  Pointer to the received message
+ *
  *  \return status    Function return status.
  */
-int32_t Sciclient_prepareSleep(void);
+int32_t Sciclient_prepareSleep(uint32_t *msg_recv);
 
 /** \brief Sciclient Enter Sleep Function
  *
