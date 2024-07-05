@@ -753,9 +753,11 @@ int32_t Sciclient_boardCfgParseHeader (
 
 /** \brief Sciclient Prepare Sleep Function
  *
+ *  \param msg_recv  Pointer to the received message
+ *
  *  \return status    Function return status.
  */
-int32_t Sciclient_prepareSleep(void);
+int32_t Sciclient_prepareSleep(uint32_t *msg_recv);
 
 /** \brief Sciclient Enter Sleep Function
  *

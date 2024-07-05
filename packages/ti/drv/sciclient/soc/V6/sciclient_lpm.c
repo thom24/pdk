@@ -40,7 +40,7 @@
 #include <stdint.h>
 #include <ti/drv/sciclient/sciclient.h>
 
-int32_t Sciclient_prepareSleep(void)
+int32_t Sciclient_prepareSleep(uint32_t *msg_recv)
 {
     int32_t ret = -1;
     /* Low power sequence will be implemented by Bootlin */
