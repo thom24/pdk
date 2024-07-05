@@ -42,8 +42,15 @@
 
 int32_t Sciclient_prepareSleep(uint32_t *msg_recv)
 {
-    int32_t ret = -1;
-    /* Low power sequence will be implemented by Bootlin */
+    struct tisci_msg_prepare_sleep_req *req =
+        (struct tisci_msg_prepare_sleep_req *) msg_recv;
+    int32_t ret = CSL_PASS;
+
+    /* Only DM_MANAGED mode is supported for now */
+    if (req->mode != TISCI_MSG_VALUE_SLEEP_MODE_DM_MANAGED) {
+        ret = EINVAL;
+    }
+
     return ret;
 }
 
