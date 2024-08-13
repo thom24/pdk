@@ -372,26 +372,24 @@ static void Lpm_ddrEnterRetention(void)
     }
 
     Lpm_debugFullPrintf("Lpm_ddrEnterRetention: Readout PHY regs in boot freq prior to entry into DDR retention\n");
-    /* disable auto entry / exit */
-    CSL_DDRSS0_CLR(CSL_EMIF_CTLCFG_DENALI_CTL_141, ((0xF << 24) | (0xF << 16)));
-    n = CSL_DDRSS0_RD(CSL_EMIF_CTLCFG_DENALI_CTL_132) & ~(0x7F << 24);
-    /* set low power mode to 0x31 (alternatively could use 0x51??)*/
-    CSL_DDRSS0_WR(CSL_EMIF_CTLCFG_DENALI_CTL_132, (n | (0x51 << 24)));
-    /* wait until low power operation has been completed */
-    while((CSL_DDRSS0_RD(CSL_EMIF_CTLCFG_DENALI_CTL_293) & (0x1 << 10)) == 0) {};
-    /* clear flag by writing t to DDRSS_CTL_295[10] */
-    CSL_DDRSS0_WR(CSL_EMIF_CTLCFG_DENALI_CTL_295, (0x1 << 10));
-    /* bit 6 / 14 -- lp_state valid; bits 13:8 / 5:0 0x0F SRPD Long with Mem Clk Gating */
-    while((CSL_DDRSS0_RD(CSL_EMIF_CTLCFG_DENALI_CTL_141) & 0x4F4F) != 0x4F4F) {};
+    for (unsigned i = 0; ddr[i].ddrBase; i++)
+    {
+        /* disable auto entry / exit */
+        CSL_REG32_CLR_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_141, ((0xF << 24) | (0xF << 16)));
+        n = CSL_REG32_RD_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_132) & ~(0x7F << 24);
 
-    Lpm_debugFullPrintf("Lpm_ddrEnterRetention: DDRSS_CTL_141: 0x%08x\n",
-                            CSL_DDRSS0_RD(CSL_EMIF_CTLCFG_DENALI_CTL_141));
-    Lpm_debugFullPrintf("Lpm_ddrEnterRetention: DDRSS_CTL_132: 0x%08x\n",
-                            CSL_DDRSS0_RD(CSL_EMIF_CTLCFG_DENALI_CTL_132));
-    Lpm_debugFullPrintf("Lpm_ddrEnterRetention: DDRSS_CTL_293: 0x%08x\n",
-                            CSL_DDRSS0_RD(CSL_EMIF_CTLCFG_DENALI_CTL_293));
-    Lpm_debugFullPrintf("Lpm_ddrEnterRetention: PI Interrupt status: 0x%08x\n",
-                            CSL_DDRSS0_RD(CSL_EMIF_CTLCFG_DENALI_PI_79));
+        /* set low power mode to 0x31 (alternatively could use 0x51??)*/
+        CSL_REG32_WR_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_132, (n | (0x51 << 24)));
+
+        /* wait until low power operation has been completed */
+        while((CSL_REG32_RD_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_293) & (0x1 << 10)) == 0) {};
+
+        /* clear flag by writing t to DDRSS_CTL_295[10] */
+        CSL_REG32_WR_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_295, (0x1 << 10));
+
+        /* bit 6 / 14 -- lp_state valid; bits 13:8 / 5:0 0x0F SRPD Long with Mem Clk Gating */
+        while((CSL_REG32_RD_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_141) & 0x4F4F) != 0x4F4F) {};
+    }
 }
 
 static int Lpm_i2cReadTimeout(char add, unsigned char *rxd, unsigned int timeout)
