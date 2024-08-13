@@ -618,6 +618,137 @@ static uint8_t Lpm_readPmicB_timeout(uint8_t reg, unsigned char *rxData, int tim
     return(ret);
 }
 
+static void Lpm_ClearPmicInterrupts(void)
+{
+    uint8_t int_top, val, val1;
+
+    int_top = Lpm_i2cRead(0x5A);
+
+    if(!int_top)
+    {
+        return;
+    }
+
+    if(int_top & (1 << 0))
+    {
+        val = Lpm_i2cRead(0x5B);
+        Lpm_debugFullPrintf("INT_BUCK = 0x%02X\n", val);
+        if (val & 1)
+        {
+            val1 = Lpm_i2cRead(0x5C);
+            Lpm_debugFullPrintf("INT_BUCK1_2 = 0x%02X\n", val1);
+            Lpm_i2cWrite(0x5C, val1);
+        }
+
+        if(val & (1 << 1))
+        {
+            val1 = Lpm_i2cRead(0x5D);
+            Lpm_debugFullPrintf("INT_BUCK3_4 = 0x%02X\n", val1);
+            Lpm_i2cWrite(0x5D, val1);
+        }
+
+        if(val & (1 << 2))
+        {
+            val1 = Lpm_i2cRead(0x5E);
+            Lpm_debugFullPrintf("INT_BUCK5 = 0x%02X\n", val1);
+            Lpm_i2cWrite(0x5E, val1);
+        }
+    }
+
+    if(int_top & (1 << 1))
+    {
+        val = Lpm_i2cRead(0x5F);
+        Lpm_debugFullPrintf("INT_LDO_VMON = 0x%02X\n", val);
+        if(val & 1)
+        {
+            val1 = Lpm_i2cRead(0x60);
+            Lpm_debugFullPrintf("INT_LDO1_2 = 0x%02X\n", val1);
+            Lpm_i2cWrite(0x60, val1);
+        }
+        if(val & (1 << 1))
+        {
+            val1 = Lpm_i2cRead(0x61);
+            Lpm_debugFullPrintf("INT_LDO3_4 = 0x%02X\n", val1);
+            Lpm_i2cWrite(0x61, val1);
+        }
+        if(val & (1 << 2))
+        {
+            val1 = Lpm_i2cRead(0x62);
+            Lpm_debugFullPrintf("INT_VMON = 0x%02X\n", val1);
+            Lpm_i2cWrite(0x62, val1);
+        }
+    }
+
+    if(int_top & (1 << 2))
+    {
+        val = Lpm_i2cRead(0x63);
+        Lpm_debugFullPrintf("INT_GPIO = 0x%02X\n", val);
+        if(val & (1 << 3))
+        {
+            val1 = Lpm_i2cRead(0x64);
+            Lpm_debugFullPrintf("INT_GPIO1_8 = 0x%02X\n", val1);
+            Lpm_i2cWrite(0x64, val1);
+        }
+        Lpm_i2cWrite(0x63, val); // clear GPIO9, GPIO10, GPIO11
+    }
+
+    if(int_top & (1 << 3))
+    {
+        val = Lpm_i2cRead(0x65);
+        Lpm_debugFullPrintf("INT_STARTUP = 0x%02X\n", val);
+        Lpm_i2cWrite(0x65, val);
+    }
+
+    if(int_top & (1 << 4))
+    {
+        val = Lpm_i2cRead(0x66);
+        Lpm_debugFullPrintf("INT_MISC = 0x%02X\n", val);
+        Lpm_i2cWrite(0x66, val);
+    }
+
+    if(int_top & (1 << 5))
+    {
+        val = Lpm_i2cRead(0x67);
+        Lpm_debugFullPrintf("INT_MODERATE_ERR = 0x%02X\n", val);
+        Lpm_i2cWrite(0x67, val);
+    }
+
+    if(int_top & (1 << 6))
+    {
+        val = Lpm_i2cRead(0x68);
+        Lpm_debugFullPrintf("INT_SEVERE_ERR = 0x%02X\n", val);
+        Lpm_i2cWrite(0x68, val);
+    }
+
+    if(int_top & (1 << 7))
+    {
+        val = Lpm_i2cRead(0x69);
+        Lpm_debugFullPrintf("INT_FSM_ERR = 0x%02X\n", val);
+        if(val & (1 << 4))
+        {
+            val1 = Lpm_i2cRead(0x6A);
+            Lpm_debugFullPrintf("INT_COMM_ERR = 0x%02X\n", val1);
+            Lpm_i2cWrite(0x6A, val1);
+        }
+        if(val & (1 << 5))
+        {
+            val1 = Lpm_i2cRead(0x6B);
+            Lpm_debugFullPrintf("INT_READBACK_ERR = 0x%02X\n", val1);
+            Lpm_i2cWrite(0x6B, val1);
+        }
+        if(val & (1 << 6))
+        {
+            val1 = Lpm_i2cRead(0x6C);
+            Lpm_debugFullPrintf("INT_ESM = 0x%02X\n", val1);
+            Lpm_i2cWrite(0x6C, val1);
+        }
+        Lpm_i2cWrite(0x69, val); // clear INT_FSM_ERR
+    }
+
+    int_top = Lpm_i2cRead(0x5A);
+    Lpm_debugFullPrintf("INT_TOP = 0x%02X\n", int_top);
+}
+
 /* Taken from Lpm_pmicStateChangeActiveToIORetention, with some changes to
  * SCICLIENT_LPM_FSM_I2C_TRIGGERS for DDRRET support. Explaination on this change is still
  * obscure. */
@@ -635,7 +766,7 @@ static void Lpm_setupPmic(void)
      */
 
     uint8_t buf;
-    int single = 1;
+    int single = 1; // single means j784s4 and !single j7200
 
     /* clear pending interrupt */
 #if defined (j7200_evm)
@@ -662,15 +793,8 @@ static void Lpm_setupPmic(void)
 
     if(single)
     {
-        /* Clear BIST_PASS_INT */
-        Lpm_writePmicA(0x66, 0x01);
-        Lpm_debugFullPrintf("Lpm_setupPmic: Write INT_MISC\n");
-        Lpm_debugReadPmicA(0x65);
-
-        /*  Clear all potential sources of the On Request */
-        Lpm_writePmicA(0x65, 0x26);
-        Lpm_debugFullPrintf("Lpm_setupPmic: Write INT_STARTUP\n");
-        Lpm_debugReadPmicA(0x65);
+        Lpm_i2cConfigWkup(BOARD_I2C_LEO_PMIC_A_ADDR);
+        Lpm_ClearPmicInterrupts();
     }
     else
     {
