@@ -618,34 +618,6 @@ static uint8_t Lpm_readPmicB_timeout(uint8_t reg, unsigned char *rxData, int tim
     return(ret);
 }
 
-#if defined (j7200_evm)
-static void Lpm_enableDDRRetention(void)
-{
-    uint8_t buf;
-
-    /* Put GPIO2 and GPIO3 as output push-pull no pull-up or pull down */
-    Lpm_writePmicB(SCICLIENT_LPM_GPIO2_CONF, 1 << SCICLIENT_LPM_DIR_SHIFT | 0 << SCICLIENT_LPM_OD_SHIFT);
-    Lpm_writePmicB(SCICLIENT_LPM_GPIO3_CONF, 1 << SCICLIENT_LPM_DIR_SHIFT | 0 << SCICLIENT_LPM_OD_SHIFT);
-    /* GPIO_OUT_1 */
-    buf = Lpm_readPmicB(0x3D) | SCICLIENT_LPM_DDR_RET_VAL; // 1<<1, GPIO2_OUT on
-    Lpm_writePmicB(0x3D, buf);
-    Lpm_writePmicB(0x3D, buf | SCICLIENT_LPM_DDR_RET_CLK);  // 1<<2, GPIO3_OUT on
-    Lpm_writePmicB(0x3D, buf & ~SCICLIENT_LPM_DDR_RET_CLK); // 1<<2, GPIO3_OUT off
-    Lpm_writePmicB(0x3D, buf | SCICLIENT_LPM_DDR_RET_CLK);  // 1<<2, GPIO3_OUT on
-}
-#else
-static void Lpm_enableDDRRetention(void)
-{
-    uint8_t buf;
-
-    /* Put GPIO6 as output push-pull no pull-up or pull down */
-    Lpm_writePmicA(SCICLIENT_LPM_GPIO6_CONF, 1 << SCICLIENT_LPM_DIR_SHIFT | 0 << SCICLIENT_LPM_OD_SHIFT);
-    /* GPIO_OUT_1 */
-    buf = Lpm_readPmicA(0x3D) | SCICLIENT_LPM_EN_DDR_RET_1V1; // 1<<5, GPIO6_OUT on
-    Lpm_writePmicA(0x3D, buf);
-}
-#endif
-
 /* Taken from Lpm_pmicStateChangeActiveToIORetention, with some changes to
  * SCICLIENT_LPM_FSM_I2C_TRIGGERS for DDRRET support. Explaination on this change is still
  * obscure. */
@@ -732,7 +704,29 @@ static void Lpm_setupPmic(void)
     Lpm_debugFullPrintf("Lpm_setupPmic: Write MASK_SCICLIENT_LPM_GPIO1_8_FALL\n");
     Lpm_debugReadPmicA(0x4F);
 
-    Lpm_enableDDRRetention();
+    if (!single) {
+	    uint8_t buf;
+	    /* Put GPIO2 0x32 and GPIO3 0x33 as output push-pull no pull-up or pull down */
+	    Lpm_writePmicB(SCICLIENT_LPM_GPIO2_CONF,
+			   1 << SCICLIENT_LPM_DIR_SHIFT | 0 << SCICLIENT_LPM_OD_SHIFT);
+	    Lpm_writePmicB(SCICLIENT_LPM_GPIO3_CONF,
+			   1 << SCICLIENT_LPM_DIR_SHIFT | 0 << SCICLIENT_LPM_OD_SHIFT);
+	    /* GPIO_OUT_1 */
+	    buf = Lpm_readPmicB(0x3D) | SCICLIENT_LPM_DDR_RET_VAL; // 1<<1, GPIO2_OUT on
+	    Lpm_writePmicB(0x3D, buf);
+	    Lpm_writePmicB(0x3D, buf | SCICLIENT_LPM_DDR_RET_CLK);  // 1<<2, GPIO3_OUT on
+	    Lpm_writePmicB(0x3D, buf & ~SCICLIENT_LPM_DDR_RET_CLK); // 1<<2, GPIO3_OUT off
+	    Lpm_writePmicB(0x3D, buf | SCICLIENT_LPM_DDR_RET_CLK);  // 1<<2, GPIO3_OUT on
+    } else {
+	    uint8_t buf;
+
+	    /* Put GPIO6 as output push-pull no pull-up or pull down */
+	    Lpm_writePmicA(SCICLIENT_LPM_GPIO6_CONF,
+			   1 << SCICLIENT_LPM_DIR_SHIFT | 0 << SCICLIENT_LPM_OD_SHIFT);
+	    /* GPIO_OUT_1 */
+	    buf = Lpm_readPmicA(0x3D) | SCICLIENT_LPM_EN_DDR_RET_1V1; // 1<<5, GPIO6_OUT on
+	    Lpm_writePmicA(0x3D, buf);
+    }
 
     if(!single)
     {
