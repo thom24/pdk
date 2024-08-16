@@ -300,6 +300,7 @@ static void Lpm_ddrEnterRetention(void)
 {
     unsigned int n;
 
+    Lpm_ddrUnlockMCU(0);
     Lpm_ddrUnlockWKUP(LOCK_WKUP_PART);
     Lpm_ddrUnlockPll(); //PLL_LOCK(12)
 
