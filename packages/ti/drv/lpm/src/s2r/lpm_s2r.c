@@ -52,6 +52,10 @@
 #include <ti/board/src/j7200_evm/include/board_cfg.h>
 #include <ti/board/src/j7200_evm/include/board_pll.h>
 #include <ti/board/src/j7200_evm/include/board_ddr.h>
+#elif defined(SOC_J784S4)
+#include <ti/board/src/j784s4_evm/include/board_cfg.h>
+#include <ti/board/src/j784s4_evm/include/board_pll.h>
+#include <ti/board/src/j784s4_evm/include/board_ddr.h>
 #endif
 #include <ti/drv/lpm/include/io_retention/dmsc_cm.h>
 #include <ti/drv/pmic/src/pmic_fsm_priv.h>
