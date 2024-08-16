@@ -279,6 +279,12 @@ static void Lpm_ddrUnlockPll(void)
     CSL_PLL0_CFG_WR(CSL_MAIN_PLL_MMR_CFG_PLL12_LOCKKEY1, KICK1_UNLOCK);
 }
 
+static void Lpm_ddrUnlockWKUP(unsigned partition)
+{
+    CSL_WKUP_CTRL_MMR0_CFG0_WR(8 + partition * 0x4000 + 0x1000, KICK0_UNLOCK);
+    CSL_WKUP_CTRL_MMR0_CFG0_WR(0xC + partition * 0x4000 + 0x1000, KICK1_UNLOCK);
+}
+
 static void Lpm_ddrEnterRetention(void)
 {
     unsigned int n;
@@ -308,12 +314,6 @@ static void Lpm_ddrEnterRetention(void)
                             CSL_DDRSS0_RD(CSL_EMIF_CTLCFG_DENALI_CTL_293));
     Lpm_debugFullPrintf("Lpm_ddrEnterRetention: PI Interrupt status: 0x%08x\n",
                             CSL_DDRSS0_RD(CSL_EMIF_CTLCFG_DENALI_PI_79));
-}
-
-static void Lpm_WkupLock7(void)
-{
-    CSL_WKUP_CTRL_MMR0_CFG0_WR(CSL_WKUP_CTRL_MMR_CFG0_LOCK7_KICK0, KICK0_UNLOCK);
-    CSL_WKUP_CTRL_MMR0_CFG0_WR(CSL_WKUP_CTRL_MMR_CFG0_LOCK7_KICK1, KICK1_UNLOCK);
 }
 
 static int Lpm_i2cReadTimeout(char add, unsigned char *rxd, unsigned int timeout)
@@ -444,7 +444,7 @@ static void Lpm_i2cConfigWkup(char pmic)
 {
     unsigned int n;
 
-    Lpm_WkupLock7();
+    Lpm_ddrUnlockWKUP(7);
 
     CSL_WKUP_CTRL_MMR0_CFG0_SET(CSL_MAIN_CTRL_MMR_CFG0_PADCONFIG62, (1 << 18));
     CSL_WKUP_CTRL_MMR0_CFG0_SET(CSL_MAIN_CTRL_MMR_CFG0_PADCONFIG63, (1 << 18));
