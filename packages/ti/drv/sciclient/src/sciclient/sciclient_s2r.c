@@ -51,6 +51,11 @@
 #include <ti/board/src/j7200_evm/include/board_internal.h>
 #include <ti/csl/soc/j7200/src/cslr_soc.h>
 #endif
+#if defined(SOC_J784S4)
+#include <ti/drv/lpm/src/s2r/j784s4_evm/lpm_s2r.h>
+#include <ti/board/src/j784s4_evm/include/board_internal.h>
+#include <ti/csl/soc/j784s4/src/cslr_soc.h>
+#endif
 #include <ti/drv/sciclient/src/sciclient/sciclient_s2r.h>
 #include <ti/csl/src/ip/msmc/cslr_msmc.h>
 #include <ti/drv/sciclient/sciclient.h>
