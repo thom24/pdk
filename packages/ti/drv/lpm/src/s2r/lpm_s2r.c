@@ -148,6 +148,11 @@
 #define SCICLIENT_LPM_DEVICE_ID_PMICB_EVM 0x7
 #define SCICLIENT_LPM_I2C_DETECT_TIMEOUT  500 /* usually the I2C is ready after 221 loops */
 
+#if defined(SOC_J784S4)
+#define LOCK_WKUP_PART 2
+#else
+#define LOCK_WKUP_PART 7
+#endif
 /* ========================================================================== */
 /*                          Function Definitions                              */
 /* ========================================================================== */
@@ -289,6 +294,7 @@ static void Lpm_ddrEnterRetention(void)
 {
     unsigned int n;
 
+    Lpm_ddrUnlockWKUP(LOCK_WKUP_PART);
     Lpm_ddrUnlockPll(); //PLL_LOCK(12)
 
    /* try going to a new fsp (boot freq) before entering retention (11/3/21) */
@@ -443,8 +449,6 @@ static void Lpm_i2cWrite(char add, char data)
 static void Lpm_i2cConfigWkup(char pmic)
 {
     unsigned int n;
-
-    Lpm_ddrUnlockWKUP(7);
 
     CSL_WKUP_CTRL_MMR0_CFG0_SET(CSL_MAIN_CTRL_MMR_CFG0_PADCONFIG62, (1 << 18));
     CSL_WKUP_CTRL_MMR0_CFG0_SET(CSL_MAIN_CTRL_MMR_CFG0_PADCONFIG63, (1 << 18));
