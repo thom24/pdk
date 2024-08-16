@@ -151,7 +151,7 @@
   * \brief Set the DRAM in retention mode
   *
   */
-static int Lpm_ddrRetention(void);
+static void Lpm_ddrEnterRetention(void);
 
 /**
  * \brief Ask PMIC to powerdown the SOC
@@ -200,7 +200,7 @@ void Lpm_enterRetention(void)
     /* Make sure that nothing remains in cache before going to retention */
     Lpm_cleanAllDCache();
 
-    Lpm_ddrRetention();
+    Lpm_ddrEnterRetention();
     Lpm_debugFullPrintf("Lpm_enterRetention: DDRSS_CTL_141: 0x%08x\n",
                             CSL_DDRSS0_RD(CSL_EMIF_CTLCFG_DENALI_CTL_141));
     Lpm_debugFullPrintf("Lpm_enterRetention: DDR retention done\n");
@@ -270,9 +270,17 @@ static void Lpm_ddrFreqChange(void)
     CSL_CTRL_MMR0_CFG0_CLR(CSL_MAIN_CTRL_MMR_CFG0_CHNG_DDR4_FSP_REQ, 0x100);  // de-assert req
 }
 
+static void Lpm_ddrUnlockPll(void)
+{
+    CSL_PLL0_CFG_WR(CSL_MAIN_PLL_MMR_CFG_PLL12_LOCKKEY0, KICK0_UNLOCK);
+    CSL_PLL0_CFG_WR(CSL_MAIN_PLL_MMR_CFG_PLL12_LOCKKEY1, KICK1_UNLOCK);
+}
+
 static void Lpm_ddrEnterRetention(void)
 {
     unsigned int n;
+
+    Lpm_ddrUnlockPll(); //PLL_LOCK(12)
 
    /* try going to a new fsp (boot freq) before entering retention (11/3/21) */
     Lpm_ddrFreqChange();
@@ -297,20 +305,6 @@ static void Lpm_ddrEnterRetention(void)
                             CSL_DDRSS0_RD(CSL_EMIF_CTLCFG_DENALI_CTL_293));
     Lpm_debugFullPrintf("Lpm_ddrEnterRetention: PI Interrupt status: 0x%08x\n",
                             CSL_DDRSS0_RD(CSL_EMIF_CTLCFG_DENALI_PI_79));
-}
-
-static void Lpm_ddrUnlockPll(void)
-{
-    CSL_PLL0_CFG_WR(CSL_MAIN_PLL_MMR_CFG_PLL12_LOCKKEY0, KICK0_UNLOCK);
-    CSL_PLL0_CFG_WR(CSL_MAIN_PLL_MMR_CFG_PLL12_LOCKKEY1, KICK1_UNLOCK);
-}
-
-static int Lpm_ddrRetention(void)
-{
-    Lpm_ddrUnlockPll();
-    Lpm_ddrEnterRetention();
-    Lpm_debugPrintf("Lpm_ddrRetention: DDR retention done\n");
-    return(0);
 }
 
 static void Lpm_WkupLock7(void)
