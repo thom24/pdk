@@ -126,11 +126,14 @@ static bool S2R_cleanL3Cache(void)
 
 void S2R_goRetention(void)
 {
+#if !defined(SOC_J784S4)
+    /* Cleaning L3 cache doesn't work yet on j784s4 */
     if (!S2R_cleanL3Cache())
     {
         S2R_debugPrintf("Failed to clean L3 cache\n");
         Sciclient_pmDomainReset(DOMGRP_00, SCICLIENT_SERVICE_WAIT_FOREVER);
     }
+#endif
 
     S2R_cleanAllDCache();
 
