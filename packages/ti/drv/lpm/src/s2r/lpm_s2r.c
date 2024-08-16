@@ -201,8 +201,6 @@ void Lpm_enterRetention(void)
     Lpm_cleanAllDCache();
 
     Lpm_ddrEnterRetention();
-    Lpm_debugFullPrintf("Lpm_enterRetention: DDRSS_CTL_141: 0x%08x\n",
-                            CSL_DDRSS0_RD(CSL_EMIF_CTLCFG_DENALI_CTL_141));
     Lpm_debugFullPrintf("Lpm_enterRetention: DDR retention done\n");
 
 
