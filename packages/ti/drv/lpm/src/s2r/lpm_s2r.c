@@ -290,6 +290,12 @@ static void Lpm_ddrUnlockWKUP(unsigned partition)
     CSL_WKUP_CTRL_MMR0_CFG0_WR(0xC + partition * 0x4000 + 0x1000, KICK1_UNLOCK);
 }
 
+static void Lpm_ddrUnlockMCU(unsigned partition)
+{
+    CSL_MCU_CTRL_MMR0_CFG0_WR(8 + partition * 0x4000 + 0x1000, KICK0_UNLOCK);
+    CSL_MCU_CTRL_MMR0_CFG0_WR(0xC + partition * 0x4000 + 0x1000, KICK1_UNLOCK);
+}
+
 static void Lpm_ddrEnterRetention(void)
 {
     unsigned int n;
