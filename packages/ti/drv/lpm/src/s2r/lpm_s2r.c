@@ -242,12 +242,6 @@ static void Lpm_setupPmic(void);
 static void Lpm_cleanAllDCache(void);
 
 /**
-  * \brief Set the DRAM to the lowest frequency
-  *
-  */
-static void Lpm_ddrFreqChange(void);
-
-/**
  * A simple UART based printf function supporting \%p, \%x, and \%X.
  *
  * \param pcString is the format string.
@@ -300,48 +294,48 @@ static void Lpm_cleanAllDCache(void)
         }
 }
 
-static void Lpm_ddrFreqChange(void)
+static void Lpm_ddrFreqChange(const struct Ddr_instance *d)
 {
-    unsigned int val;
+    volatile unsigned int val;
     volatile unsigned int t;
 
     CSL_CTRL_MMR0_CFG0_WR(CSL_MAIN_CTRL_MMR_CFG0_LOCK5_KICK0, KICK0_UNLOCK);
     CSL_CTRL_MMR0_CFG0_WR(CSL_MAIN_CTRL_MMR_CFG0_LOCK5_KICK1, KICK1_UNLOCK);
 
-    CSL_DDRSS0_SET(CSL_EMIF_CTLCFG_DENALI_CTL_190, 0x01010100);
+    CSL_REG32_SET_OFF(d->ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_190, 0x01010100);
     Lpm_debugFullPrintf("Lpm_ddrFreqChange: DDRSS_CTL_190: 0x%08X\n",
-                        CSL_DDRSS0_RD(CSL_EMIF_CTLCFG_DENALI_CTL_190));
+                        CSL_REG32_RD_OFF(d->ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_190));
 
     Lpm_debugFullPrintf("Lpm_ddrFreqChange: req_type: 0\n");
-    CSL_CTRL_MMR0_CFG0_WR(CSL_MAIN_CTRL_MMR_CFG0_CHNG_DDR4_FSP_REQ, 0); // set REQ_TYPE to 0
+    CSL_CTRL_MMR0_CFG0_WR(d->chngReq, 0); // set REQ_TYPE to 0
     for(t = 0; t < 100; t++) {}
-    CSL_CTRL_MMR0_CFG0_SET(CSL_MAIN_CTRL_MMR_CFG0_CHNG_DDR4_FSP_REQ, 0x100); // assert req
+    CSL_CTRL_MMR0_CFG0_SET(d->chngReq, 0x100); // assert req
 
-    val = CSL_CTRL_MMR0_CFG0_RD(CSL_MAIN_CTRL_MMR_CFG0_DDR4_FSP_CLKCHNG_REQ);
+    val = CSL_CTRL_MMR0_CFG0_RD(d->clkChngReq);
     while((val & 0x80) != 0x80)
     {
-        val = CSL_CTRL_MMR0_CFG0_RD(CSL_MAIN_CTRL_MMR_CFG0_DDR4_FSP_CLKCHNG_REQ);
+        val = CSL_CTRL_MMR0_CFG0_RD(d->clkChngReq);
     }
 
-    CSL_PLL0_CFG_SET(CSL_MAIN_PLL_MMR_CFG_PLL12_CTRL, 0x80000000);
-    val = CSL_PLL0_CFG_RD(CSL_MAIN_PLL_MMR_CFG_PLL12_CTRL);
+    CSL_REG32_SET(d->pllCtrl, 0x80000000);
+    val = CSL_REG32_RD(d->pllCtrl);
     Lpm_debugFullPrintf("Lpm_ddrFreqChange: PLL12_CTRL =%x\n", val);
-    if((val & 0x80000000) == 0x80000000)
+    if((val & 0x80000000) != 0x80000000) // j7200: this was ==
     {
-        val = CSL_PLL0_CFG_RD(CSL_MAIN_PLL_MMR_CFG_PLL12_CTRL);
+        val = CSL_REG32_RD(d->pllCtrl);
     }
 
     for(t = 0; t< 1000000; t++) {}
-    CSL_CTRL_MMR0_CFG0_WR(CSL_MAIN_CTRL_MMR_CFG0_DDR4_FSP_CLKCHNG_ACK, 1);
+    CSL_CTRL_MMR0_CFG0_WR(d->clkChngAck, 1);
 
-    val = CSL_CTRL_MMR0_CFG0_RD(CSL_MAIN_CTRL_MMR_CFG0_CHNG_DDR4_FSP_ACK);
+    val = CSL_CTRL_MMR0_CFG0_RD(d->chngAck);
     while((val & 0x80) != 0x80)
     {
-        val = CSL_CTRL_MMR0_CFG0_RD(CSL_MAIN_CTRL_MMR_CFG0_CHNG_DDR4_FSP_ACK);
+        val = CSL_CTRL_MMR0_CFG0_RD(d->chngAck);
     }
 
-    CSL_CTRL_MMR0_CFG0_WR(CSL_MAIN_CTRL_MMR_CFG0_DDR4_FSP_CLKCHNG_ACK, 0);
-    CSL_CTRL_MMR0_CFG0_CLR(CSL_MAIN_CTRL_MMR_CFG0_CHNG_DDR4_FSP_REQ, 0x100);  // de-assert req
+    CSL_CTRL_MMR0_CFG0_WR(d->clkChngAck, 0);
+    CSL_CTRL_MMR0_CFG0_CLR(d->chngReq, 0x100); // de-assert req
 }
 
 static void Lpm_ddrUnlockPll(void)
@@ -371,7 +365,12 @@ static void Lpm_ddrEnterRetention(void)
     Lpm_ddrUnlockPll(); //PLL_LOCK(12)
 
    /* try going to a new fsp (boot freq) before entering retention (11/3/21) */
-    Lpm_ddrFreqChange();
+    for (unsigned i = 0; ddr[i].ddrBase > 0; i++)
+    {
+        Lpm_debugFullPrintf("ddr[i].ddrBase = %x\n", ddr[i].ddrBase);
+        Lpm_ddrFreqChange(&ddr[i]);
+    }
+
     Lpm_debugFullPrintf("Lpm_ddrEnterRetention: Readout PHY regs in boot freq prior to entry into DDR retention\n");
     /* disable auto entry / exit */
     CSL_DDRSS0_CLR(CSL_EMIF_CTLCFG_DENALI_CTL_141, ((0xF << 24) | (0xF << 16)));
