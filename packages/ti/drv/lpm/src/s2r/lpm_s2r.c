@@ -96,6 +96,12 @@
 /*                           Macros & Typedefs                                */
 /* ========================================================================== */
 
+#define CSL_REG32_SET(r, m) CSL_REG32_WR(r, CSL_REG32_RD(r) | m)
+#define CSL_REG32_CLR(r, m) CSL_REG32_WR(r, CSL_REG32_RD(r) & ~(m))
+
+#define CSL_REG32_SET_OFF(o, r, m) CSL_REG32_WR_OFF(o, r, CSL_REG32_RD_OFF(o, r) | m)
+#define CSL_REG32_CLR_OFF(o, r, m) CSL_REG32_WR_OFF(o, r, CSL_REG32_RD_OFF(o, r) & ~(m))
+
 #define CSL_PLL0_CFG_RD(r)     CSL_REG32_RD_OFF(CSL_PLL0_CFG_BASE, r)
 #define CSL_PLL0_CFG_WR(r, v)  CSL_REG32_WR_OFF(CSL_PLL0_CFG_BASE, r, v)
 #define CSL_PLL0_CFG_SET(r, m) CSL_PLL0_CFG_WR(r, CSL_PLL0_CFG_RD(r) | m)
