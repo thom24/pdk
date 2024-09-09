@@ -66,6 +66,8 @@
 /* Fix Me, need not be 256, can be max remote proc / max proc */
 #define  IPC_MBOX_MAXDATA        8U
 
+#define ARRAY_SZ(x) (sizeof (x) / sizeof (*x))
+
 /* ========================================================================== */
 /*                         Structure Declarations                             */
 /* ========================================================================== */
@@ -439,14 +441,17 @@ int32_t Ipc_mailboxRegister(uint16_t selfId, uint16_t remoteProcId,
  */
 static void Ipc_mailboxInternalCallback(uintptr_t arg)
 {
-    uint32_t          n, i;
+    uint32_t          n, i, j;
     Ipc_MailboxData  *mbox;
     volatile uint32_t msg[4] = {0, 0, 0, 0};
     volatile uint32_t parsedMsg[4] = {0, 0, 0, 0};
     volatile uint32_t rpMboxMsgRecv = 0, rpMboxMsg = 0;
     volatile uint32_t numMessages;
     Ipc_MailboxFifo  *fifo;
-    uint32_t shutdownMsg = IPC_RP_MBOX_SHUTDOWN;
+    uint32_t specialMessages[] = {
+        IPC_RP_MBOX_SHUTDOWN
+    };
+    bool specialMessageFound;
 
     mbox = (Ipc_MailboxData *)arg;
     if(mbox != NULL)
@@ -472,7 +477,17 @@ static void Ipc_mailboxInternalCallback(uintptr_t arg)
                     /* Process till we get the special RP Mbox message */
                     for(i=0; i<numMessages; i++)
                     {
-                        if(msg[i] != shutdownMsg)
+                        specialMessageFound = false;
+                        for(j=0; j<ARRAY_SZ(specialMessages); j++)
+                        {
+                            if(msg[i] == specialMessages[j])
+                            {
+                                specialMessageFound = true;
+                                break;
+                            }
+                        }
+
+                        if(!specialMessageFound)
                         {
                             parsedMsg[i] = msg[i];
                         }
