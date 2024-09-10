@@ -156,6 +156,8 @@ static uint32_t		RecvEndPt = 0;
 bool g_exitRespTsk = 0;
 volatile uint32_t gbShutdown = 0U;
 volatile uint32_t gbShutdownRemotecoreID = 0U;
+volatile uint32_t gbSuspendSystem = 0U;
+volatile uint32_t gbSuspendSystemRemotecoreID = 0U;
 
 /* ========================================================================== */
 /*                          Function Definitions                              */
@@ -281,6 +283,13 @@ void rpmsg_responderFxn(void *arg0, void *arg1)
             App_printf("RecvTask: Sending msg \"%s\" len %d from %s to %s failed!!!\n",
                 str, len, Ipc_mpGetSelfName(),
                 Ipc_mpGetName(remoteProcId));
+        }
+        if (gbSuspendSystem)
+        {
+            /* ACK the suspend message */
+            Ipc_mailboxSend(selfProcId, gbSuspendSystemRemotecoreID, IPC_RP_MBOX_SUSPEND_ACK, 1u);
+            gbSuspendSystem = 0;
+
         }
     }
 
@@ -521,6 +530,20 @@ static void IpcRpMboxCallback(uint32_t remoteCoreId, uint32_t msgVal)
 
                 RPMessage_unblock((RPMessage_Handle)&pSendTaskBuf[i * rpmsgDataSize]);
             }
+        }
+        else
+        {
+            Ipc_resetCoreVirtIO(remoteCoreId);
+        }
+    }
+    if (msgVal == IPC_RP_MBOX_SUSPEND_SYSTEM) /* Suspend request from the remotecore */
+    {
+        if (IPC_MPU1_0 == remoteCoreId)
+        {
+            gbSuspendSystem = 1U;
+            gbSuspendSystemRemotecoreID = remoteCoreId;
+            RPMessage_unblock((RPMessage_Handle)&pRecvTaskBuf[0]);
+            RPMessage_unblock((RPMessage_Handle)&pRecvTaskBuf[rpmsgDataSize]);
         }
         else
         {
