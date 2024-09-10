@@ -449,7 +449,8 @@ static void Ipc_mailboxInternalCallback(uintptr_t arg)
     volatile uint32_t numMessages;
     Ipc_MailboxFifo  *fifo;
     uint32_t specialMessages[] = {
-        IPC_RP_MBOX_SHUTDOWN
+        IPC_RP_MBOX_SHUTDOWN,
+        IPC_RP_MBOX_SUSPEND_SYSTEM
     };
     bool specialMessageFound;
 
