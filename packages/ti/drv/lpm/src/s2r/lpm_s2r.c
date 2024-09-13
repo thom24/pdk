@@ -167,6 +167,9 @@ struct Ddr_instance {
 
 #define LOCK_WKUP_PART 2
 
+const int j784s4 = 1;
+const int j7200 = 0;
+
 static const struct Ddr_instance ddr[] = {
     {
         .ddrBase = CSL_STD_FW_COMPUTE_CLUSTER0_CFG_WRAP_0__VBUSP_DDRSS0_DDRSS0_CTLCFG_VBUSP_DDRSS0_CTLCFG_START,
@@ -205,6 +208,9 @@ static const struct Ddr_instance ddr[] = {
 #else
 
 #define LOCK_WKUP_PART 7
+
+const int j784s4 = 0;
+const int j7200 = 1;
 
 static const struct Ddr_instance ddr[] = {
     {
