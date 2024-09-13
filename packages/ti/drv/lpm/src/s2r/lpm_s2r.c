@@ -374,6 +374,13 @@ static void Lpm_ddrEnterRetention(void)
     for (unsigned i = 0; ddr[i].ddrBase > 0; i++)
     {
         Lpm_debugFullPrintf("ddr[i].ddrBase = %x\n", ddr[i].ddrBase);
+
+	/* define the voltage reference value for CA and DQ */
+	if (j784s4) {
+		CSL_REG32_SET_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_191, 1 << 24);
+		CSL_REG32_CLR_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_PI_64, 1 << 0);
+	}
+
         Lpm_ddrFreqChange(&ddr[i]);
     }
 
