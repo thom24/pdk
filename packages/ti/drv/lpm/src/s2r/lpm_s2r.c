@@ -496,7 +496,7 @@ static void Lpm_ddrEnterRetention(void)
          * bits 13:8 / 5:0 0x0F SRPD Long with Mem Clk Gating
          */
         while((CSL_REG32_RD_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_141)
-               & 0x4F4F) != 0x4F4F) {};
+               & 0x7F7F) != 0x4F4F) {};
     }
 }
 
