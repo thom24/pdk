@@ -368,10 +368,6 @@ static void Lpm_ddrFreqChange(const struct Ddr_instance *d)
     CSL_CTRL_MMR0_CFG0_WR(CSL_MAIN_CTRL_MMR_CFG0_LOCK5_KICK0, KICK0_UNLOCK);
     CSL_CTRL_MMR0_CFG0_WR(CSL_MAIN_CTRL_MMR_CFG0_LOCK5_KICK1, KICK1_UNLOCK);
 
-    CSL_REG32_SET_OFF(d->ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_190, 0x01010100);
-    Lpm_debugFullPrintf("Lpm_ddrFreqChange: DDRSS_CTL_190: 0x%08X\n",
-                        CSL_REG32_RD_OFF(d->ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_190));
-
     // set REQ_TYPE to fsp
     CSL_CTRL_MMR0_CFG0_WR(d->chngReq, fsp);
     for(t = 0; t < 100; t++) {}
@@ -418,6 +414,7 @@ static void Lpm_ddrUnlockMCU(unsigned partition)
 static void Lpm_ddrEnterRetention(void)
 {
     unsigned int n;
+    uint32_t fspop, fspwr;
 
     Lpm_ddrUnlockMCU(0);
     Lpm_ddrUnlockWKUP(2); // was 7 for j7200
@@ -428,11 +425,47 @@ static void Lpm_ddrEnterRetention(void)
     {
         Lpm_debugFullPrintf("ddr[i].ddrBase = %x\n", ddr[i].ddrBase);
 
-	/* define the voltage reference value for CA and DQ */
-	if (j784s4) {
-		CSL_REG32_SET_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_191, 1 << 24);
-		CSL_REG32_CLR_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_PI_64, 1 << 0);
-	}
+        /*
+         * initialization was completed by the PI
+         * initialize the controller to match the current state of the memory
+         * MR13 data within the PI is based upon CS but NOT based upon
+         * frequency set point
+         * MR13 is the current MR13 value
+         */
+        fspop = (CSL_REG32_RD_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_PI_259)
+                 & 1 << 31 ) >> 31;
+        fspwr = (CSL_REG32_RD_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_PI_259)
+                 & 1U << 30 ) >> 30;
+        CSL_REG32_SET_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_192,
+                          (fspwr << 24) | (fspop << 16));
+
+        // do not allow CTL to update MR
+        CSL_REG32_SET_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_191,
+                          1 << 24);
+        // do not allow PI to update MR
+        CSL_REG32_CLR_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_PI_64, 1 << 0);
+
+        /*
+         * WDQLVL periodic is disabled for F0
+         * WDQ does not require training for F0 and therefore also does not
+         * require periodic training
+         * This can be changed this without synchronization because we are
+         * in a different FSP, not FSP0
+         */
+        CSL_REG32_CLR_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_PI_212, 2 << 8);
+
+        // PI_FREQ_MAP defines supported working frequencies
+        n = CSL_REG32_RD_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_PI_12);
+        if (n & (0x1 << 1)) {
+            // define FSP0 and FSP1 as trained
+            CSL_REG32_SET_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_190,
+                              (0x1 << 16) | (0x1 << 8));
+        }
+        if (n & (0x1 << 2)) {
+            // define FSP0 and FSP2 as trained
+            CSL_REG32_SET_OFF(ddr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_190,
+                              (0x1 << 24) | (0x1 << 8));
+        }
 
         Lpm_ddrFreqChange(&ddr[i]);
     }
