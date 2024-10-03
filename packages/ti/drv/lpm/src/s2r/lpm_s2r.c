@@ -321,7 +321,6 @@ void verified_set(unsigned int address, unsigned int setval,
 
 static void Lpm_ddrFreqChange(const struct Ddr_instance *d)
 {
-    volatile unsigned int val;
     volatile unsigned int t;
 
     CSL_CTRL_MMR0_CFG0_WR(CSL_MAIN_CTRL_MMR_CFG0_LOCK5_KICK0, KICK0_UNLOCK);
@@ -336,11 +335,8 @@ static void Lpm_ddrFreqChange(const struct Ddr_instance *d)
     for(t = 0; t < 100; t++) {}
     CSL_CTRL_MMR0_CFG0_SET(d->chngReq, 0x100); // assert req
 
-    val = CSL_CTRL_MMR0_CFG0_RD(d->clkChngReq);
-    while((val & 0x80) != 0x80)
-    {
-        val = CSL_CTRL_MMR0_CFG0_RD(d->clkChngReq);
-    }
+    // DDR asserts a CLKCHNG_REQ
+    wait_for_set(d->clkChngReq, 1, 7);
 
     CSL_REG32_SET(d->pllCtrl, 0x80000000);
     val = CSL_REG32_RD(d->pllCtrl);
@@ -353,11 +349,8 @@ static void Lpm_ddrFreqChange(const struct Ddr_instance *d)
     for(t = 0; t< 1000000; t++) {}
     CSL_CTRL_MMR0_CFG0_WR(d->clkChngAck, 1);
 
-    val = CSL_CTRL_MMR0_CFG0_RD(d->chngAck);
-    while((val & 0x80) != 0x80)
-    {
-        val = CSL_CTRL_MMR0_CFG0_RD(d->chngAck);
-    }
+    // wait for the DDR to complete its stuff
+    wait_for_set(d->chngAck, 1, 7);
 
     CSL_CTRL_MMR0_CFG0_WR(d->clkChngAck, 0);
     CSL_CTRL_MMR0_CFG0_CLR(d->chngReq, 0x100); // de-assert req
