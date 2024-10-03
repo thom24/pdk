@@ -628,7 +628,17 @@ static void Lpm_i2cWrite(char add, char data)
 
 static void Lpm_i2cConfigWkup(char pmic)
 {
+    static char current_pmic;
     unsigned int n;
+
+    /*
+     * This is an optimization to prenvent setting again the I2C
+     * when it's not needed
+     */
+    if (pmic == current_pmic)
+        return;
+
+    current_pmic = pmic;
 
     CSL_WKUP_CTRL_MMR0_CFG0_SET(CSL_MAIN_CTRL_MMR_CFG0_PADCONFIG62, (1 << 18));
     CSL_WKUP_CTRL_MMR0_CFG0_SET(CSL_MAIN_CTRL_MMR_CFG0_PADCONFIG63, (1 << 18));
@@ -677,9 +687,6 @@ static void Lpm_i2cConfigWkup(char pmic)
     Lpm_i2cWrite(0xA1, 0x9B);
 }
 
-/* All the following function could be improve by splitting
- * Lpm_i2cConfigWkup in two parts: the real initialisation and then just
- * the address setting */
 static void Lpm_writePmicA(uint8_t reg, uint8_t val)
 {
     Lpm_i2cConfigWkup(BOARD_I2C_LEO_PMIC_A_ADDR);
