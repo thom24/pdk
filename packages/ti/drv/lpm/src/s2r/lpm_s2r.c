@@ -300,6 +300,15 @@ static void Lpm_cleanAllDCache(void)
         }
 }
 
+void wait_for_set(unsigned int address, unsigned int setval, unsigned int shift)
+{
+    unsigned int val;
+
+    do {
+        val = CSL_CTRL_MMR0_CFG0_RD(address);
+    } while((val & (setval << shift)) != (setval << shift));
+}
+
 static void Lpm_ddrFreqChange(const struct Ddr_instance *d)
 {
     volatile unsigned int val;
