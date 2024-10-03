@@ -387,8 +387,8 @@ static void Lpm_ddrFreqChange(const struct Ddr_instance *d)
 
     set_PLL_for_DDR(d, fsp);
 
-    for(t = 0; t< 1000000; t++) {}
-    CSL_CTRL_MMR0_CFG0_WR(d->clkChngAck, 1);
+    // tells DDR that the new clock is available
+    verified_set(d->clkChngAck, 0x1, 0x1, 0);
 
     // wait for the DDR to complete its stuff
     wait_for_set(d->chngAck, 1, 7);
