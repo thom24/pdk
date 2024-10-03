@@ -914,8 +914,9 @@ static void Lpm_setupPmic(void)
         Lpm_debugReadPmicA(0x65);
     }
 
-    /* Change SCICLIENT_LPM_FSM_I2C_TRIGGERS on PMIC A*/
+    /* Change SCICLIENT_LPM_FSM_I2C_TRIGGERS */
     Lpm_writePmicA(PMIC_FSM_I2C_TRIGGERS_REGADDR, SCICLIENT_LPM_FSM_I2C_TRIGGERS);
+    Lpm_writePmicB(PMIC_FSM_I2C_TRIGGERS_REGADDR, SCICLIENT_LPM_FSM_I2C_TRIGGERS);
     Lpm_debugFullPrintf("Lpm_setupPmic: Write FSM_TRIGGERS\n");
     Lpm_debugReadPmicA(PMIC_FSM_I2C_TRIGGERS_REGADDR);
 
@@ -960,19 +961,6 @@ static void Lpm_setupPmic(void)
 	    /* GPIO_OUT_1 */
 	    buf = Lpm_readPmicA(0x3D) | SCICLIENT_LPM_EN_DDR_RET_1V1; // 1<<5, GPIO6_OUT on
 	    Lpm_writePmicA(0x3D, buf);
-    }
-
-    if(!single)
-    {
-        /* Change FSM_I2C_TRIGGERS - PMICB */
-        Lpm_writePmicB(PMIC_FSM_I2C_TRIGGERS_REGADDR, SCICLIENT_LPM_FSM_I2C_TRIGGERS);
-        Lpm_debugFullPrintf("Lpm_setupPmic: Write SCICLIENT_LPM_FSM_I2C_TRIGGERS \n");
-        Lpm_debugReadPmicB(PMIC_FSM_I2C_TRIGGERS_REGADDR);
-
-        /* Change FSM_I2C_TRIGGERS - PMICA */
-        Lpm_writePmicA(PMIC_FSM_I2C_TRIGGERS_REGADDR, SCICLIENT_LPM_FSM_I2C_TRIGGERS);
-        Lpm_debugFullPrintf("Lpm_setupPmic: Write SCICLIENT_LPM_FSM_I2C_TRIGGERS\n");
-        Lpm_debugReadPmicA(PMIC_FSM_I2C_TRIGGERS_REGADDR);
     }
 
     /* Write magic number to scratch register to indicate the suspend */
