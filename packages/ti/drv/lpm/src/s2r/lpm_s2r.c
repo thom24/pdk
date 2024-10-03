@@ -165,8 +165,6 @@ struct Ddr_instance {
 
 #if defined(SOC_J784S4)
 
-#define LOCK_WKUP_PART 2
-
 const int j784s4 = 1;
 const int j7200 = 0;
 
@@ -201,13 +199,13 @@ static const struct Ddr_instance ddr[] = {
         .chngAck = CSL_MAIN_CTRL_MMR_CFG0_CHNG_DDR4_FSP_ACK3,
         .clkChngReq = CSL_MAIN_CTRL_MMR_CFG0_DDR4_FSP_CLKCHNG_REQ3,
         .clkChngAck = CSL_MAIN_CTRL_MMR_CFG0_DDR4_FSP_CLKCHNG_ACK3,
-        .pllCtrl = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL28_CTRL
+        .pllCtrl = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL28_CTRL,
+        .pllHsdiv0 = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL28_HSDIV_CTRL0,
+        .pllFreq = { 19200000, 1066500000, 1066500000 }
     },
     { },
 };
 #else
-
-#define LOCK_WKUP_PART 7
 
 const int j784s4 = 0;
 const int j7200 = 1;
@@ -379,7 +377,7 @@ static void Lpm_ddrEnterRetention(void)
     unsigned int n;
 
     Lpm_ddrUnlockMCU(0);
-    Lpm_ddrUnlockWKUP(LOCK_WKUP_PART);
+    Lpm_ddrUnlockWKUP(2); // was 7 for j7200
     Lpm_ddrUnlockPll(); //PLL_LOCK(12)
 
    /* try going to a new fsp (boot freq) before entering retention (11/3/21) */
