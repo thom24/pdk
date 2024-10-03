@@ -352,7 +352,7 @@ static void Lpm_ddrFreqChange(const struct Ddr_instance *d)
     wait_for_set(d->chngAck, 1, 7);
 
     CSL_CTRL_MMR0_CFG0_WR(d->clkChngAck, 0);
-    CSL_CTRL_MMR0_CFG0_CLR(d->chngReq, 0x100); // de-assert req
+    CSL_CTRL_MMR0_CFG0_CLR(d->chngReq, 0x103); // de-assert req
 }
 
 static void Lpm_ddrUnlockPll(void)
