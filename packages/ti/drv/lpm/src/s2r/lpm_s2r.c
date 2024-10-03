@@ -332,7 +332,12 @@ static void Lpm_ddrFreqChange(const struct Ddr_instance *d)
     // set REQ_TYPE to fsp
     CSL_CTRL_MMR0_CFG0_WR(d->chngReq, fsp);
     for(t = 0; t < 100; t++) {}
-    CSL_CTRL_MMR0_CFG0_SET(d->chngReq, 0x100); // assert req
+
+    /*
+     * assert req:
+     * DDR will respond as if it was its idea to change the frequency
+     */
+    CSL_CTRL_MMR0_CFG0_SET(d->chngReq, 0x100);
 
     // DDR asserts a CLKCHNG_REQ
     wait_for_set(d->clkChngReq, 1, 7);
