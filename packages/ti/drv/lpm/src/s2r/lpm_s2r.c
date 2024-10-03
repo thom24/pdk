@@ -720,6 +720,10 @@ static uint8_t Lpm_readPmicB(uint8_t reg)
 {
     unsigned char rxd;
 
+    /* if there's only one PMIC, return 0 */
+    if (single)
+        return 0;
+
     Lpm_i2cConfigWkup(BOARD_I2C_LEO_PMIC_B_ADDR);
     rxd = Lpm_i2cRead(reg);
     Lpm_debugFullPrintf("Lpm_readPmicB: reg=0x%x 0x%x\n", reg, rxd);
