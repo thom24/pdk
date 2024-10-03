@@ -689,6 +689,10 @@ static void Lpm_writePmicA(uint8_t reg, uint8_t val)
 
 static void Lpm_writePmicB(uint8_t reg, uint8_t val)
 {
+    /* if there's only one PMIC, just do nothing */
+    if (single)
+        return;
+
     Lpm_i2cConfigWkup(BOARD_I2C_LEO_PMIC_B_ADDR);
     Lpm_i2cWrite(reg, val);
     Lpm_debugFullPrintf("Lpm_writePmicB: reg=0x%x 0x%x\n", reg, val);
