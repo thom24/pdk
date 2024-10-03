@@ -309,6 +309,16 @@ void wait_for_set(unsigned int address, unsigned int setval, unsigned int shift)
     } while((val & (setval << shift)) != (setval << shift));
 }
 
+void verified_set(unsigned int address, unsigned int setval,
+                  unsigned int mask, unsigned int  shift) {
+    unsigned int val;
+
+    val = CSL_CTRL_MMR0_CFG0_RD(address) & ~(mask << shift);
+    CSL_CTRL_MMR0_CFG0_WR(address, val | (setval << shift));
+
+    wait_for_set(address, setval, shift);
+}
+
 static void Lpm_ddrFreqChange(const struct Ddr_instance *d)
 {
     volatile unsigned int val;
