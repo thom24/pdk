@@ -169,6 +169,7 @@ struct Ddr_instance {
 
 const int j784s4 = 1;
 const int j7200 = 0;
+const int single = 1;
 
 static const struct Ddr_instance ddr[] = {
     {
@@ -217,6 +218,7 @@ static const struct Ddr_instance ddr[] = {
 
 const int j784s4 = 0;
 const int j7200 = 1;
+const int single = 0;
 
 static const struct Ddr_instance ddr[] = {
     {
@@ -873,26 +875,11 @@ static void Lpm_setupPmic(void)
      * you can configure both NSLEEP bits before the PMIC reacts to the change.
      */
 
-    uint8_t buf;
-    int single = 1;
-
     /* clear pending interrupt */
 #if defined (j7200_evm)
     Lpm_writePmicA(0x60, 0x04);
     Lpm_writePmicA(0x69, 0x04);
 #endif
-
-    /*
-     * If there an I2C device at the PMICB address and that have
-     * the correct ID when reading DEV_REV then it means that
-     * there are 2 PMICs.
-     */
-    if((!Lpm_readPmicB_timeout(0x1, &buf, SCICLIENT_LPM_I2C_DETECT_TIMEOUT)) &&
-       ((buf == SCICLIENT_LPM_DEVICE_ID_PMICB) || (buf == SCICLIENT_LPM_DEVICE_ID_PMICB_EVM)))
-    {
-        Lpm_debugFullPrintf("Lpm_setupPmic: Double PMIC configuration\n");
-        single = 0;
-    }
 
     /* Change FSM_NSLEEP_TRIGGERS: NSLEEP1=high, NSLEEP2=high */
     Lpm_writePmicA(PMIC_FSM_NSLEEP_TRIGGERS_REGADDR, 0x03);
