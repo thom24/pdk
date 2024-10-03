@@ -308,6 +308,39 @@ static void Lpm_cleanAllDCache(void)
         }
 }
 
+static void set_PLL_for_DDR(const struct Ddr_instance *d, int idx)
+{
+    unsigned int PLL_freq = d->pllFreq[idx];
+    uint32_t val, val1;
+
+    if (PLL_freq <= 27500000) {
+        CSL_REG32_SET(d->pllCtrl, 0x80000000);
+    } else if (PLL_freq <= 133000000) {
+        val1 = 2133000000 / PLL_freq;
+        val = CSL_REG32_RD(d->pllHsdiv0) & ~(0x7F << 0);
+        CSL_REG32_WR(d->pllHsdiv0, val | (val1 - 1));
+        CSL_REG32_CLR(d->pllCtrl, 0x80000000);
+    } else if (PLL_freq <= 266500000) {
+        val = CSL_REG32_RD(d->pllHsdiv0) & ~(0x7F << 0);
+        CSL_REG32_WR(d->pllHsdiv0, val | 0x7);
+        CSL_REG32_CLR(d->pllCtrl, 0x80000000);
+    } else if (PLL_freq <= 533000000) {
+        val = CSL_REG32_RD(d->pllHsdiv0) & ~(0x7F << 0);
+        CSL_REG32_WR(d->pllHsdiv0, val | 0x3);
+        CSL_REG32_CLR(d->pllCtrl, 0x80000000);
+    } else if (PLL_freq <= 800000000) {
+        val = CSL_REG32_RD(d->pllHsdiv0) & ~(0x7F << 0);
+        CSL_REG32_WR(d->pllHsdiv0, val | 0x3);
+        CSL_REG32_CLR(d->pllCtrl, 0x80000000);
+    } else if (PLL_freq <= 1066500000) {
+        val = CSL_REG32_RD(d->pllHsdiv0) & ~(0x7F << 0);
+        CSL_REG32_WR(d->pllHsdiv0, val | 0x1);
+        CSL_REG32_CLR(d->pllCtrl, 0x80000000);
+    } else {
+        Lpm_debugFullPrintf("Unexpected frequency for DDR: 0x%x\n", PLL_freq);
+    }
+}
+
 void wait_for_set(unsigned int address, unsigned int setval, unsigned int shift)
 {
     unsigned int val;
@@ -352,13 +385,7 @@ static void Lpm_ddrFreqChange(const struct Ddr_instance *d)
     // DDR asserts a CLKCHNG_REQ
     wait_for_set(d->clkChngReq, 1, 7);
 
-    CSL_REG32_SET(d->pllCtrl, 0x80000000);
-    val = CSL_REG32_RD(d->pllCtrl);
-    Lpm_debugFullPrintf("Lpm_ddrFreqChange: PLL12_CTRL =%x\n", val);
-    if((val & 0x80000000) != 0x80000000) // j7200: this was ==
-    {
-        val = CSL_REG32_RD(d->pllCtrl);
-    }
+    set_PLL_for_DDR(d, fsp);
 
     for(t = 0; t< 1000000; t++) {}
     CSL_CTRL_MMR0_CFG0_WR(d->clkChngAck, 1);
