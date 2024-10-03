@@ -320,6 +320,7 @@ void verified_set(unsigned int address, unsigned int setval,
 static void Lpm_ddrFreqChange(const struct Ddr_instance *d)
 {
     volatile unsigned int t;
+    const int fsp = 0;
 
     CSL_CTRL_MMR0_CFG0_WR(CSL_MAIN_CTRL_MMR_CFG0_LOCK5_KICK0, KICK0_UNLOCK);
     CSL_CTRL_MMR0_CFG0_WR(CSL_MAIN_CTRL_MMR_CFG0_LOCK5_KICK1, KICK1_UNLOCK);
@@ -328,8 +329,8 @@ static void Lpm_ddrFreqChange(const struct Ddr_instance *d)
     Lpm_debugFullPrintf("Lpm_ddrFreqChange: DDRSS_CTL_190: 0x%08X\n",
                         CSL_REG32_RD_OFF(d->ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_190));
 
-    Lpm_debugFullPrintf("Lpm_ddrFreqChange: req_type: 0\n");
-    CSL_CTRL_MMR0_CFG0_WR(d->chngReq, 0); // set REQ_TYPE to 0
+    // set REQ_TYPE to fsp
+    CSL_CTRL_MMR0_CFG0_WR(d->chngReq, fsp);
     for(t = 0; t < 100; t++) {}
     CSL_CTRL_MMR0_CFG0_SET(d->chngReq, 0x100); // assert req
 
