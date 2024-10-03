@@ -161,6 +161,8 @@ struct Ddr_instance {
     unsigned int clkChngReq;
     unsigned int clkChngAck;
     unsigned int pllCtrl;
+    unsigned int pllHsdiv0;
+    unsigned int pllFreq[3];
 };
 
 #if defined(SOC_J784S4)
@@ -175,7 +177,9 @@ static const struct Ddr_instance ddr[] = {
         .chngAck = CSL_MAIN_CTRL_MMR_CFG0_CHNG_DDR4_FSP_ACK0,
         .clkChngReq = CSL_MAIN_CTRL_MMR_CFG0_DDR4_FSP_CLKCHNG_REQ0,
         .clkChngAck = CSL_MAIN_CTRL_MMR_CFG0_DDR4_FSP_CLKCHNG_ACK0,
-        .pllCtrl = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL12_CTRL
+        .pllCtrl = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL12_CTRL,
+        .pllHsdiv0 = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL12_HSDIV_CTRL0,
+        .pllFreq = { 19200000, 1066500000, 1066500000 }
     },
     {
         .ddrBase = 0x029B0000,
@@ -183,7 +187,9 @@ static const struct Ddr_instance ddr[] = {
         .chngAck = CSL_MAIN_CTRL_MMR_CFG0_CHNG_DDR4_FSP_ACK1,
         .clkChngReq = CSL_MAIN_CTRL_MMR_CFG0_DDR4_FSP_CLKCHNG_REQ1,
         .clkChngAck = CSL_MAIN_CTRL_MMR_CFG0_DDR4_FSP_CLKCHNG_ACK1,
-        .pllCtrl = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL26_CTRL
+        .pllCtrl = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL26_CTRL,
+        .pllHsdiv0 = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL26_HSDIV_CTRL0,
+        .pllFreq = { 19200000, 1066500000, 1066500000 }
     },
     {
         .ddrBase = 0x029D0000,
@@ -191,7 +197,9 @@ static const struct Ddr_instance ddr[] = {
         .chngAck = CSL_MAIN_CTRL_MMR_CFG0_CHNG_DDR4_FSP_ACK2,
         .clkChngReq = CSL_MAIN_CTRL_MMR_CFG0_DDR4_FSP_CLKCHNG_REQ2,
         .clkChngAck = CSL_MAIN_CTRL_MMR_CFG0_DDR4_FSP_CLKCHNG_ACK2,
-        .pllCtrl = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL27_CTRL
+        .pllCtrl = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL27_CTRL,
+        .pllHsdiv0 = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL27_HSDIV_CTRL0,
+        .pllFreq = { 19200000, 1066500000, 1066500000 }
     },
     {
         .ddrBase = 0x029F0000,
@@ -217,7 +225,9 @@ static const struct Ddr_instance ddr[] = {
         .chngAck = CSL_MAIN_CTRL_MMR_CFG0_CHNG_DDR4_FSP_ACK,
         .clkChngReq = CSL_MAIN_CTRL_MMR_CFG0_DDR4_FSP_CLKCHNG_REQ,
         .clkChngAck = CSL_MAIN_CTRL_MMR_CFG0_DDR4_FSP_CLKCHNG_ACK,
-        .pllCtrl = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL12_CTRL
+        .pllCtrl = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL12_CTRL,
+        .pllHsdiv0 = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL12_HSDIV_CTRL0,
+        .pllFreq = { 19200000, 800000000, 800000000 }
     },
     { },
 };
