@@ -925,7 +925,11 @@ static void Lpm_setupPmic(void)
     Lpm_debugFullPrintf("Lpm_setupPmic: Write MASK_SCICLIENT_LPM_GPIO1_8_FALL\n");
     Lpm_debugReadPmicA(0x4F);
 
-    if (!single) {
+    /*
+     * Configure DDR_RET pin
+     * The sequence is different for each board.
+     */
+    if (j7200) {
 	    uint8_t buf;
 	    /* Put GPIO2 0x32 and GPIO3 0x33 as output push-pull no pull-up or pull down */
 	    Lpm_writePmicB(SCICLIENT_LPM_GPIO2_CONF,
@@ -938,7 +942,8 @@ static void Lpm_setupPmic(void)
 	    Lpm_writePmicB(0x3D, buf | SCICLIENT_LPM_DDR_RET_CLK);  // 1<<2, GPIO3_OUT on
 	    Lpm_writePmicB(0x3D, buf & ~SCICLIENT_LPM_DDR_RET_CLK); // 1<<2, GPIO3_OUT off
 	    Lpm_writePmicB(0x3D, buf | SCICLIENT_LPM_DDR_RET_CLK);  // 1<<2, GPIO3_OUT on
-    } else {
+    }
+    if (j784s4) {
 	    uint8_t buf;
 
 	    /* Put GPIO6 as output push-pull no pull-up or pull down */
