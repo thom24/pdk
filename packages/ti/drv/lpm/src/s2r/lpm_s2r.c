@@ -890,29 +890,14 @@ static void Lpm_setupPmic(void)
      * you can configure both NSLEEP bits before the PMIC reacts to the change.
      */
 
-    /* clear pending interrupt */
-#if defined (j7200_evm)
-    Lpm_writePmicA(0x60, 0x04);
-    Lpm_writePmicA(0x69, 0x04);
-#endif
-
     /* Change FSM_NSLEEP_TRIGGERS: NSLEEP1=high, NSLEEP2=high */
     Lpm_writePmicA(PMIC_FSM_NSLEEP_TRIGGERS_REGADDR, 0x03);
     Lpm_debugFullPrintf("Lpm_setupPmic: Write FSM_NSLEEP_TRIGGERS\n");
     Lpm_debugReadPmicA(PMIC_FSM_NSLEEP_TRIGGERS_REGADDR);
 
-    if(single)
-    {
-        Lpm_i2cConfigWkup(BOARD_I2C_LEO_PMIC_A_ADDR);
-        Lpm_ClearPmicInterrupts();
-    }
-    else
-    {
-        /* Clear INT_STARTUP: clear ENABLE pin interrupt */
-        Lpm_writePmicA(0x65, 0x02);
-        Lpm_debugFullPrintf("Lpm_setupPmic: Write INT_STARTUP\n");
-        Lpm_debugReadPmicA(0x65);
-    }
+    /* Clear interrupts */
+    Lpm_i2cConfigWkup(BOARD_I2C_LEO_PMIC_A_ADDR);
+    Lpm_ClearPmicInterrupts();
 
     /* Change SCICLIENT_LPM_FSM_I2C_TRIGGERS */
     Lpm_writePmicA(PMIC_FSM_I2C_TRIGGERS_REGADDR, SCICLIENT_LPM_FSM_I2C_TRIGGERS);
