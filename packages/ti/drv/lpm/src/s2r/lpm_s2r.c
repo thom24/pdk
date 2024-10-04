@@ -898,6 +898,7 @@ static void Lpm_setupPmic(void)
     /* Clear interrupts */
     Lpm_i2cConfigWkup(BOARD_I2C_LEO_PMIC_A_ADDR);
     Lpm_ClearPmicInterrupts();
+    Lpm_writePmicB(0x65, 0x02);
 
     /* Change SCICLIENT_LPM_FSM_I2C_TRIGGERS */
     Lpm_writePmicA(PMIC_FSM_I2C_TRIGGERS_REGADDR, SCICLIENT_LPM_FSM_I2C_TRIGGERS);
