@@ -906,8 +906,8 @@ static void Lpm_setupPmic(void)
     Lpm_debugFullPrintf("Lpm_setupPmic: Write FSM_TRIGGERS\n");
     Lpm_debugReadPmicA(PMIC_FSM_I2C_TRIGGERS_REGADDR);
 
-    /* Configure GPIO4_CONF: input, no pull, signal LP_WKUP1 */
-    Lpm_writePmicA(0x34, 0xc0);
+    /* Configure GPIO4_CONF: input, pull-down, signal LP_WKUP1 */
+    Lpm_writePmicA(0x34, 0xca);
     Lpm_debugFullPrintf("Lpm_setupPmic: Write GPIO4_CONF\n");
     Lpm_debugReadPmicA(0x34);
 
