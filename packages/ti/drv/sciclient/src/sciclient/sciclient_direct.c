@@ -198,6 +198,9 @@ __attribute__((optnone)) static uint16_t boardcfgPmFindCertSize(uint32_t *msg);
 static int32_t boardcfg_RmAdjustReq(uint32_t *msg, uint16_t adjSize);
 static int32_t boardcfg_PmAdjustReq(uint32_t *msg, uint16_t adjSize);
 static int32_t Sciclient_queryFwCapsHandler(const uint32_t reqFlags, void *tx_msg);
+#if defined(SOC_J7200) || defined(SOC_J784S4) || defined(SOC_J742S2)
+static int32_t Sciclient_getNextSysMode(void *tx_msg);
+#endif
 
 /* ========================================================================== */
 /*                            Global Variables                                */
@@ -591,6 +594,27 @@ int32_t Sciclient_service (const Sciclient_ReqPrm_t *pReqPrm,
                 hdr = (struct tisci_header *) &message;
                 pRespPrm->flags = hdr->flags;
                 break;
+            case TISCI_MSG_LPM_GET_NEXT_SYS_MODE:
+                #if defined(SOC_J7200) || defined(SOC_J784S4) || defined(SOC_J742S2)
+                memcpy(message, pReqPrm->pReqPayload, pReqPrm->reqPayloadSize);
+                Sciclient_printf("Next Sys Mode is processed internally by DM driver\n");
+                ret = Sciclient_getNextSysMode(message);
+
+                if(CSL_PASS != ret)
+                {
+                    Sciclient_printf("ERROR:: Sciclient_service: Failed to process Next Sys Mode\n");
+                }
+
+                if (pRespPrm->pRespPayload != NULL)
+                {
+                    memcpy(pRespPrm->pRespPayload, message, pRespPrm->respPayloadSize);
+                }
+                hdr = (struct tisci_header *) &message;
+                pRespPrm->flags = hdr->flags;
+                #else
+                ret = CSL_EFAIL;
+                #endif
+                break;
             default:
             {
                 /*
@@ -691,6 +715,40 @@ static int32_t board_config_pm_handler(uint32_t *msg_recv)
 
     return ret;
 }
+
+#if defined(SOC_J7200) || defined(SOC_J784S4) || defined(SOC_J742S2)
+static int32_t Sciclient_getNextSysMode(void *tx_msg)
+{
+    int32_t ret = CSL_PASS;
+    uint32_t flags = ((struct tisci_header *) tx_msg)->flags;
+    struct tisci_msg_lpm_get_next_sys_mode_resp *resp = (struct tisci_msg_lpm_get_next_sys_mode_resp *) tx_msg;
+    resp->hdr.flags = 0U;
+
+    if (is_lpm_boardcfg_valid())
+    {
+        resp->mode = gSciclientLpmData.lpm_mode;
+    }
+    else
+    {
+        /* lpm boardcfg is invalid */
+        ret = CSL_EFAIL;
+    }
+
+    if ((flags & TISCI_MSG_FLAG_AOP) != 0UL)
+    {
+        if (ret == CSL_PASS)
+        {
+            Sciclient_TisciMsgSetAckResp((struct tisci_header *) tx_msg);
+        }
+        else
+        {
+            Sciclient_TisciMsgSetNakResp((struct tisci_header *) tx_msg);
+        }
+    }
+
+    return ret;
+}
+#endif
 
 static int32_t Sciclient_queryFwCapsHandler(const uint32_t reqFlags __attribute__((unused)), void *tx_msg)
 {
