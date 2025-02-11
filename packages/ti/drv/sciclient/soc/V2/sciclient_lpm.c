@@ -43,15 +43,25 @@
 #include <ti/csl/csl_types.h>
 #include <osal_hwi.h>
 
+#define K3_LPM_DDR_SAVE_TIFS_CONTEXT 0xa5030000ULL
+
 int32_t Sciclient_prepareSleep(uint32_t *msg_recv)
 {
     struct tisci_msg_prepare_sleep_req *req =
         (struct tisci_msg_prepare_sleep_req *) msg_recv;
-    int32_t ret = CSL_PASS;
+    int32_t ret = EINVAL;
 
     /* Only DM_MANAGED mode is supported for now */
-    if (req->mode != TISCI_MSG_VALUE_SLEEP_MODE_DM_MANAGED) {
-        ret = EINVAL;
+    if (req->mode == TISCI_MSG_VALUE_SLEEP_MODE_DM_MANAGED) {
+        /*
+	 * This message will be forwarded to TIFS,
+	 * with the address used to save its context
+	 * and the next LPM state
+	 */
+        ret = CSL_PASS;
+        req->mode = TISCI_MSG_VALUE_SLEEP_MODE_SOC_OFF;
+        req->ctx_lo = K3_LPM_DDR_SAVE_TIFS_CONTEXT & 0xFFFFFFFFULL;
+        req->ctx_hi = K3_LPM_DDR_SAVE_TIFS_CONTEXT >> 32;
     }
 
     return ret;
@@ -65,7 +75,7 @@ int32_t Sciclient_enterSleep(uint32_t *msg_recv)
 
     uint8_t mode = req->mode;
 
-    if (mode != TISCI_MSG_VALUE_SLEEP_MODE_DEEP_SLEEP)
+    if (mode != TISCI_MSG_VALUE_SLEEP_MODE_SOC_OFF)
     {
         ret = EINVAL;
     }

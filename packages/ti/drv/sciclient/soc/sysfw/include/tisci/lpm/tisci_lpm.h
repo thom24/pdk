@@ -81,6 +81,11 @@
 #define TISCI_MSG_VALUE_SLEEP_MODE_STANDBY              0x4U
 
 /**
+ * Sleep mode in which only DDR is in self refresh, the rest is off
+ */
+#define TISCI_MSG_VALUE_SLEEP_MODE_SOC_OFF              0x5U
+
+/**
  * Value passed to request device manager for low power mode selection.
  */
 #define TISCI_MSG_VALUE_SLEEP_MODE_DM_MANAGED           0xFDU

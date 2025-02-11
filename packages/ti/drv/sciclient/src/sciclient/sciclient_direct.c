@@ -210,7 +210,6 @@ static int32_t coreRefCnt = 0;
 /* ========================================================================== */
 /*                          Function Definitions                              */
 /* ========================================================================== */
-
 int32_t Sciclient_service (const Sciclient_ReqPrm_t *pReqPrm,
                            Sciclient_RespPrm_t      *pRespPrm)
 {
@@ -224,6 +223,7 @@ int32_t Sciclient_service (const Sciclient_ReqPrm_t *pReqPrm,
     uint32_t contextId;
     uint32_t txThread __attribute__((unused));
     uint32_t rxThread __attribute__((unused));
+    Sciclient_ReqPrm_t fwdReqPrm;
 
     if ((pReqPrm == NULL) || (pRespPrm == NULL))
     {
@@ -272,6 +272,39 @@ int32_t Sciclient_service (const Sciclient_ReqPrm_t *pReqPrm,
                 }
                 hdr = (struct tisci_header *) &message;
                 pRespPrm->flags = hdr->flags;
+                /*
+                 * Forward PREPARE_SLEEP message to TIFS if
+		 * Sciclient_prepareSleep() succeeded.
+                 * (And Sciclient_prepareSleep() succeeded iif
+		 * TISCI_MSG_FLAG_ACK is present)
+                 * NB: request message has been modified
+		 * by Sciclient_prepareSleep()
+                 */
+                if ((msgType == TISCI_MSG_PREPARE_SLEEP) && !ret &&
+                    (hdr->flags & TISCI_MSG_FLAG_ACK)) {
+                    /*
+                     * We want to forward the modified message.
+                     * In order to do that, we have to copy the original
+                     * resquest and use the modified payload.
+                     */
+                    memcpy(&fwdReqPrm, pReqPrm, sizeof(fwdReqPrm));
+
+                    fwdReqPrm.pReqPayload = (const uint8_t *)message;
+                    if (fwdReqPrm.reqPayloadSize > sizeof(message)) {
+                        ret = CSL_EBADARGS;
+                        break;
+                    }
+
+                    fwdReqPrm.forwardStatus = SCISERVER_FORWARD_MSG;
+
+                    /*
+                     * Forward modified message to TIFS:
+                     * It should now contain the real address instead of
+                     * a dummy one.
+                     */
+                    /* should we fail if it doesn't work ? */
+                    Sciclient_serviceSecureProxy(&fwdReqPrm, pRespPrm);
+		}
                 break;
             /* RM messages processed solely by RM within DM on MCU R5F */
             case TISCI_MSG_RM_GET_RESOURCE_RANGE:
