@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) Texas Instruments Incorporated 2023
+ *  Copyright (c) Texas Instruments Incorporated 2025
  *  All rights reserved.
  *
  *  Redistribution and use in source and binary forms, with or without
@@ -34,8 +34,9 @@
 /**
  * \file lpm_s2r.c
  *
- * \brief This file contains the code which is loaded to SRAM for S2R support.
- * This code set the DDR in retention mode and ask PMIC to powerdown the SOC.
+ * \brief This file contains the code which is loaded to SRAM for LPM support.
+ * This code sets the DDR in retention mode and configures the SOC and PMIC according
+ * to the Low power mode. Then we ask the PMIC to powerdown the SOC.
  *
  */
 
@@ -49,14 +50,18 @@
 #include <ti/drv/i2c/i2c.h>
 #include <ti/csl/cslr_pmmc.h>
 #if defined(SOC_J7200)
+#include <ti/csl/soc/j7200/src/cslr_wkup_ctrl_mmr.h>
+#include <ti/csl/soc/j7200/src/csl_soc_firewalls.h>
 #include <ti/board/src/j7200_evm/include/board_cfg.h>
 #include <ti/board/src/j7200_evm/include/board_pll.h>
 #include <ti/board/src/j7200_evm/include/board_ddr.h>
 #elif defined(SOC_J784S4)
+#include <ti/csl/soc/j784s4/src/cslr_wkup_ctrl_mmr.h>
 #include <ti/board/src/j784s4_evm/include/board_cfg.h>
 #include <ti/board/src/j784s4_evm/include/board_pll.h>
 #include <ti/board/src/j784s4_evm/include/board_ddr.h>
 #elif defined(SOC_J742S2)
+#include <ti/csl/soc/j784s4/src/cslr_wkup_ctrl_mmr.h>
 #include <ti/board/src/j742s2_evm/include/board_cfg.h>
 #include <ti/board/src/j742s2_evm/include/board_pll.h>
 #include <ti/board/src/j742s2_evm/include/board_ddr.h>
@@ -69,24 +74,24 @@
 /* ========================================================================== */
 
 /**
- * Uncomment the define of DEBUG_SRAM_S2R enables the debug messages during
+ * Uncomment the define of LPM_DEBUG_SRAM_S2R enables the debug messages during
  * suspend sequence.
- * Additional debug messages can be added using the flag DEBUG_FULL_SRAM_S2R.
+ * Additional debug messages can be added using the flag LPM_DEBUG_FULL_SRAM_S2R.
  * By default debug messages are printed on MCU_UART0, but they can be
- * redirected by enabling DEBUG_UART_MAIN flag.
+ * redirected by enabling LPM_DEBUG_UART_MAIN flag.
  * A compilation is needed for each modification.
  */
-//#define DEBUG_SRAM_S2R
-//#define DEBUG_FULL_SRAM_S2R
-//#define DEBUG_UART_MAIN
+//#define LPM_DEBUG_SRAM_S2R
+//#define LPM_DEBUG_FULL_SRAM_S2R
+//#define LPM_DEBUG_UART_MAIN
 
-#ifdef DEBUG_UART_MAIN
-#define UART_DEBUG_ADDR CSL_UART0_BASE
+#ifdef  LPM_DEBUG_UART_MAIN
+#define LPM_UART_ADDR CSL_UART0_BASE
 #else
-#define UART_DEBUG_ADDR CSL_MCU_UART0_BASE
+#define LPM_UART_ADDR CSL_MCU_UART0_BASE
 #endif
 
-#if defined(DEBUG_SRAM_S2R) && defined(DEBUG_FULL_SRAM_S2R)
+#if defined(LPM_DEBUG_SRAM_S2R) && defined(LPM_DEBUG_FULL_SRAM_S2R)
 #define Lpm_debugFullPrintf Lpm_debugPrintf
 #define Lpm_debugReadPmicA  Lpm_readPmicA
 #define Lpm_debugReadPmicB  Lpm_readPmicB
@@ -135,46 +140,121 @@
 #define LPM_CTRL_MMR0_CFG0_RD_MODIFY_SET(r, m)      LPM_CTRL_MMR0_CFG0_WR(r, LPM_CTRL_MMR0_CFG0_RD(r) | m)
 #define LPM_CTRL_MMR0_CFG0_RD_MODIFY_CLR(r, m)      LPM_CTRL_MMR0_CFG0_WR(r, LPM_CTRL_MMR0_CFG0_RD(r) & ~(m))
 
-#define LPM_GPIO2_CONF          (0x32U)
-#define LPM_GPIO3_CONF          (0x33U)
-#define LPM_GPIO6_CONF          (0x36U)
-#define LPM_INT_TOP             (0x5AU)
+#define LPM_DMSC_PWRCTRL_RD(r)                      CSL_REG32_RD_OFF(CSL_STD_FW_WKUP_DMSC0_PWRCTRL_0_DMSC_PWR_MMR_PWR_START, r)
+#define LPM_DMSC_PWRCTRL_WR(r, v)                   CSL_REG32_WR_OFF(CSL_STD_FW_WKUP_DMSC0_PWRCTRL_0_DMSC_PWR_MMR_PWR_START, r, v)
+#define LPM_DMSC_PWRCTRL_RD_MODIFY_SET(r, m)        LPM_DMSC_PWRCTRL_WR(r, LPM_DMSC_PWRCTRL_RD(r) | m)
+#define LPM_DMSC_PWRCTRL_RD_MODIFY_CLR(r, m)        LPM_DMSC_PWRCTRL_WR(r, LPM_DMSC_PWRCTRL_RD(r) & ~(m))
 
-#define LPM_DDR_RET_VAL         (1 << 1U)
-#define LPM_DDR_RET_CLK         (1 << 2U)
-#define LPM_EN_DDR_RET_1V1      (1 << 5U)
-#define LPM_GPIO4_BIT           (1 << 3U)
-#define LPM_OD_SHIFT            (0x1U)
-#define LPM_DIR_SHIFT           (0U)
-#define LPM_SCRATCH_PAD_REG_3   (0xCBU)
-#define LPM_MAGIC_SUSPEND       (0xBAU)
-#define LPM_GPIO1_8_FALL        (0xFFU)
-#define LPM_GPIO1_8_RISE        (0xF7U)
+/* PMIC configuration Registers */
+#define LPM_GPIO2_CONF                      (0x32U)
+#define LPM_GPIO3_CONF                      (0x33U)
+#define LPM_GPIO6_CONF                      (0x36U)
+#define LPM_GPIO5_CONF                      (0x35U)
+#define LPM_INT_TOP                         (0x5AU)
+#define LPM_INT_BUCK_STATUS                 (0x5BU)
+#define LPM_INT_BUCK1_2_STATUS              (0x5CU)
+#define LPM_INT_BUCK3_4_STATUS              (0x5DU)
+#define LPM_INT_BUCK5_STATUS                (0x5EU)
+#define LPM_INT_LDO_VMON_STATUS             (0x5FU)
+#define LPM_INT_LDO1_2_STATUS               (0x60U)
+#define LPM_INT_LDO3_4_STATUS               (0x61U)
+#define LPM_INT_VMON_STATUS                 (0x62U)
+#define LPM_INT_GPIO_REGADDR                (0x63U)
+#define LPM_INT_GPIO1_8_REGADDR             (0x64U)
+#define LPM_INT_STARTUP_REGADDR             (0x65U)
+#define LPM_INT_MISC_REGADDR_STATUS         (0x66U)
+#define LPM_INT_MODERATE_ERR_STATUS         (0x67U)
+#define LPM_INT_SEVERE_ERR_STATUS           (0x68U)
+#define LPM_INT_FSM_ERR_STATUS              (0x69U)
+#define LPM_INT_COMM_ERR_STATUS             (0x6AU)
+#define LPM_INT_READBACK_ERR_STATUS         (0x6BU)
+#define LPM_INT_ESM_ERR_STATUS              (0x6CU)
+#define LPM_MASK_GPIO1_8_FALL_REGADDR       (0x4FU)
+#define LPM_MASK_GPIO1_8_RISE_REGADDR       (0x50U)
+#define LPM_GPIO_IN_1_REGADDR               (0x3FU)
+#define LPM_GPIO4_CONF_REGADDR              (0x34U)
+#define LPM_MASK_GPIO9_11_REGADDR           (0x51U)
+#define LPM_GPIO_OUT_1_REGADDR              (0x3DU)
+#define LPM_FSM_I2C_TRIGGERS                (0x80U)
+#define LPM_DEVICE_ID_PMICB                 (0x86U)
 
-#define LPM_FSM_I2C_TRIGGERS    (0x80U)
+#define LPM_DEVICE_ID_PMICB_EVM             (0x7U)
+#define LPM_I2C_DETECT_TIMEOUT              (500U)
 
-#define LPM_DEVICE_ID_PMICB     (0x86U)
-#define LPM_DEVICE_ID_PMICB_EVM (0x7U)
-#define LPM_I2C_DETECT_TIMEOUT  (500U)
+/* PMIC configuration Signals */
+#define LPM_DDR_RET_VAL                     (1U << 1U)
+#define LPM_DDR_RET_CLK                     (1U << 2U)
+#define LPM_EN_DDR_RET_1V1                  (1U << 5U)
+#define LPM_EN_GPIO_RET_3V3                 (1U << 4U)
+#define LPM_GPIO4_BIT                       (1U << 3U)
+#define LPM_OD_SHIFT                        (0x1U)
+#define LPM_DIR_SHIFT                       (0U)
+#define LPM_SCRATCH_PAD_REG_3               (0xCBU)
+#define LPM_MAGIC_SUSPEND                   (0xBAU)
+#define LPM_GPIO1_8_FALL                    (0xFFU)
+#define LPM_GPIO1_8_RISE                    (0xF7U)
+#define LPM_DDR_RET_I2C_7                   (1U << 7U)
+#define LPM_GPIO_RET_I2C_5                  (1U << 5U)
+#define LPM_GPIO_RET_I2C_6                  (1U << 6U)
 
-#define LPM_INT_TOP_BUCK                    (1 << 0U)
-#define LPM_INT_TOP_LDO_VMON                (1 << 1U)
-#define LPM_INT_TOP_GPIO                    (1 << 2U)
-#define LPM_INT_TOP_STARTUP                 (1 << 3U)
-#define LPM_INT_TOP_MISC                    (1 << 4U)
-#define LPM_INT_TOP_MODERATE_ERR            (1 << 5U)
-#define LPM_INT_TOP_SEVERE_ERR              (1 << 6U)
-#define LPM_INT_TOP_FSM_ERR                 (1 << 7U)
-#define LPM_INT_BUCK1_2                     (1 << 0U)
-#define LPM_INT_BUCK3_4                     (1 << 1U)
-#define LPM_INT_BUCK5                       (1 << 2U)
-#define LPM_INT_LDO1_2                      (1 << 0U)
-#define LPM_INT_LDO3_4                      (1 << 1U)
-#define LPM_INT_VMON                        (1 << 2U)
-#define LPM_INT_GPIO1_8                     (1 << 3U)
-#define LPM_INT_COMM_ERR                    (1 << 4U)
-#define LPM_INT_READBACK_ERR                (1 << 5U)
-#define LPM_INT_ESM                         (1 << 6U)
+/* PMIC interrupt signals */
+#define LPM_INT_TOP_BUCK                    (1U << 0U)
+#define LPM_INT_TOP_LDO_VMON                (1U << 1U)
+#define LPM_INT_TOP_GPIO                    (1U << 2U)
+#define LPM_INT_TOP_STARTUP                 (1U << 3U)
+#define LPM_INT_TOP_MISC                    (1U << 4U)
+#define LPM_INT_TOP_MODERATE_ERR            (1U << 5U)
+#define LPM_INT_TOP_SEVERE_ERR              (1U << 6U)
+#define LPM_INT_TOP_FSM_ERR                 (1U << 7U)
+#define LPM_INT_BUCK1_2                     (1U << 0U)
+#define LPM_INT_BUCK3_4                     (1U << 1U)
+#define LPM_INT_BUCK5                       (1U << 2U)
+#define LPM_INT_LDO1_2                      (1U << 0U)
+#define LPM_INT_LDO3_4                      (1U << 1U)
+#define LPM_INT_VMON                        (1U << 2U)
+#define LPM_INT_GPIO1_8                     (1U << 3U)
+#define LPM_INT_COMM_ERR                    (1U << 4U)
+#define LPM_INT_READBACK_ERR                (1U << 5U)
+#define LPM_INT_ESM                         (1U << 6U)
+
+/* IO_ISOLATION control signals and registers, part of PMCTRL */
+#define LPM_IO_MAGIC_WORD                   (0x2AAAAAAAU << 1U)
+#define LPM_FORCE_DS_MAIN                   (1U << 8U)
+#define LPM_FORCE_DS_WKUP                   (0x1U)
+#define LPM_WUCLK_CTRL                      (1U << 8U)
+#define LPM_WUCLK_STATUS                    (1U << 9U)
+#define LPM_IO_ISO_CTRL                     (1U << 24U)
+#define LPM_GLOBAL_WUEN                     (1U << 16U)
+#define LPM_IO_ISO_STATUS_0                 (1U << 25U)
+#define LPM_MAGIC_WORD_LOAD_ENABLE          (0x1U)
+#define LPM_IO_PM_CTRL_0                    (0x1U)
+#define LPM_IO_PM_CTRL_1                    (1U << 1U)
+#define LPM_IO_ISOBYPASS                    (1U << 6U)
+#define LPM_WAKE_EN                         (1U << 16U)
+#define LPM_RX_ACTIVE                       (1U << 18U)
+#define LPM_TX_DIS                          (1U << 21U)
+#define LPM_ISO_BYPASS_PAD                  (1U << 23U)
+#define LPM_DSOUT_DIS                       (1U << 25U)
+
+/* PMCTRL registers part of the DMSC, used for IO_ISOLATION configuration */
+#define LPM_DMSC_LOCK0_KICK0                (0x20U)
+#define LPM_DMSC_LOCK0_KICK1                (0x24U)
+#define LPM_DMSC_FW_CTRL_OUT0_SET           (0x44U)
+#define LPM_DMSC_FW_CTRL_OUT0_VAL           (0x40U)
+#define LPM_DMSC_FW_CTRL_OUT1_SET           (0x54U)
+#define LPM_DMSC_FW_CTRL_OUT1_VAL           (0x50U)
+#define LPM_DMSC0_PWRCTRL_0_FW_STS_IN0      (0x4CU)
+#define LPM_DMSC_PMCTRL_IO_1                (0x88U)
+#define LPM_DMSC_KICK0_UNLOCK               (0x8A6B7CDAU)
+#define LPM_DMSC_KICK1_UNLOCK               (0x823CAEF9U)
+
+/* Low power modes */
+#define LPM_SOC_OFF                         (0x5U)
+#define LPM_IO_ONLY_PLUS_DDR                (0x2U)
+
+/* ========================================================================== */
+/*                         Structure Declarations                             */
+/* ========================================================================== */
 
 struct Lpm_DdrInstanceConfig {
     uint32_t ddrBase;
@@ -186,6 +266,10 @@ struct Lpm_DdrInstanceConfig {
     uint32_t pllHsdiv0;
     uint32_t pllFreq[3];
 };
+
+/* ========================================================================== */
+/*                            Global Variables                                */
+/* ========================================================================== */
 
 #if defined(SOC_J784S4)
 static const struct Lpm_DdrInstanceConfig gLpmDdr[] =
@@ -277,26 +361,63 @@ static const struct Lpm_DdrInstanceConfig gLpmDdr[] =
 #endif
 
 /* ========================================================================== */
-/*                          Function Definitions                              */
+/*                          Function Declarations                             */
 /* ========================================================================== */
 
 /**
-  * \brief Set the DRAM in retention mode
+ * \brief Run the suspend sequence (set DDR in retention and powerdown the SOC)
+ *
+ * This function is the entry point when DM-Firmware jump to SRAM to start the
+ * suspend sequence. It configures the PMIC and SOC according to the Low Power mode
+ *
+ * We then put the DDR in self-refresh and power down the SOC
+ *
+ */
+void Lpm_enterRetention(void);
+
+/**
+ * \brief Set the DDR in Self-refresh mode
+ *
+ */
+static void Lpm_ddrEnterSelfRefresh(void);
+
+/**
+  * \brief Set the MCU IOs in Isolation
+  *
+  * Enable IO isolation by loading the magic word
+  * Bypass isolation for MCU_I2C to communicate with the PMIC
+  * Also bypass isolation for the BOOTMODE pins
   *
   */
-static void Lpm_ddrEnterRetention(void);
+static void Lpm_enableMcuIOIsolation(void);
+
+/**
+  * \brief Set the Main IOs in Isolation
+  *
+  * Enable IO isolation by loading the magic word
+  * for main domain IOs
+  *
+  */
+static void Lpm_enableMainIOIsolation(void);
 
 /**
  * \brief Ask PMIC to powerdown the SOC
  *
+ * \param mode  Low power mode that we are entering into
+ *
  */
-static void Lpm_setupPmic(void);
+static void Lpm_setupPmic(uint32_t mode);
 
 /**
  * \brief Clean R5 Caches
  *
  */
 static void Lpm_cleanAllDCache(void);
+
+/**
+ * \brief Spin in a loop in case of failure
+ */
+static void Lpm_hangAbort(void);
 
 /**
  * A simple UART based printf function supporting \%p, \%x, and \%X.
@@ -313,27 +434,58 @@ static void Lpm_cleanAllDCache(void);
  */
 static void Lpm_debugPrintf(const char *pcString, ...);
 
-/*
- * \brief Run the suspend sequence (set DDR in retention and powerdown the SOC)
- *
- * This function is the entry point when DM-Firmware jump to SRAM to start the
- * suspend sequence.
- *
- */
+/* ========================================================================== */
+/*                          Function Definitions                              */
+/* ========================================================================== */
+
 void Lpm_enterRetention(void)
 {
-    Lpm_debugPrintf("Lpm_enterRetention: Enter retention\n");
+    /* Mark r2 as clobbered, as mode is stored in that*/
+    asm volatile("" ::: "r2");
+    volatile uint32_t mode;
+
+    /* Store it explicitly in memory */
+    asm volatile("str r2, %0" : "=m" (mode));
+
+    Lpm_debugPrintf("Lpm_enterRetention: Enter retention with mode = %x\n", mode);
 
     /* Make sure that nothing remains in cache before going to retention */
     Lpm_cleanAllDCache();
 
-    Lpm_ddrEnterRetention();
+    Lpm_ddrEnterSelfRefresh();
     Lpm_debugFullPrintf("Lpm_enterRetention: DDR retention done\n");
 
-    Lpm_setupPmic();
+    if (mode == LPM_IO_ONLY_PLUS_DDR)
+    {
+        #if defined(SOC_J7200)
+        Lpm_enableMainIOIsolation();
+        #elif defined(SOC_J784S4) || defined(SOC_J742S2)
+        Lpm_enableMcuIOIsolation();
+        #endif
+
+        Lpm_debugPrintf("Lpm_enableMcuIOIsolation: Isolation enabled! \n");
+    }
+
+    Lpm_setupPmic(mode);
     Lpm_debugPrintf("Lpm_enterRetention: Done! Going to wait now \n");
 
-    while(1){};
+    while(1)
+    {
+        /* Wait for PMIC to powerdown the SOC */
+    }
+}
+
+/* ========================================================================== */
+/*                       Static Function Definitions                          */
+/* ========================================================================== */
+
+static void Lpm_hangAbort()
+{
+    volatile int b = 0xAU;
+    while (b != 0U)
+    {
+        /* Spin in a loop in case of failure because we cannot abort from this stage */
+    }
 }
 
 static void Lpm_cleanAllDCache(void)
@@ -399,7 +551,7 @@ static void Lpm_setPllForDDR(const struct Lpm_DdrInstanceConfig *ddrInstance, ui
     }
 }
 
-void Lpm_waitForSet(uint32_t address, uint32_t setval, uint32_t shift)
+static void Lpm_waitForSet(uint32_t address, uint32_t setval, uint32_t shift)
 {
     uint32_t val;
 
@@ -410,7 +562,7 @@ void Lpm_waitForSet(uint32_t address, uint32_t setval, uint32_t shift)
     while((val & (setval << shift)) != (setval << shift));
 }
 
-void Lpm_verifiedSet(uint32_t address,
+static void Lpm_verifiedSet(uint32_t address,
                      uint32_t  setval,
                      uint32_t  mask,
                      uint32_t  shift)
@@ -433,7 +585,10 @@ static void Lpm_ddrFreqChange(const struct Lpm_DdrInstanceConfig *ddrInstance)
 
     /* Set REQ_TYPE to fsp */
     LPM_CTRL_MMR0_CFG0_WR(ddrInstance->chngReq, fsp);
-    for(t = 0; t < 100U; t++) {}
+    for(t = 0; t < 100U; t++)
+    {
+        /* Wait for the frequency change to take affect */
+    }
 
     /*
      * Assert req:
@@ -476,7 +631,169 @@ static void Lpm_ddrUnlockMcuMmr(uint32_t partition)
     LPM_MCU_CTRL_MMR0_CFG0_WR(0xCU + ((partition * 0x4000U) + 0x1000U), KICK1_UNLOCK);
 }
 
-static void Lpm_ddrEnterRetention(void)
+#if defined(SOC_J7200)
+static void Lpm_enableMainIOIsolation(void)
+{
+    volatile uint32_t timeout = 100000U;
+
+    Lpm_ddrUnlockWkupMmr(6U);
+    Lpm_ddrUnlockWkupMmr(7U);
+
+    /* Configure PADCONFIG_73 (H_PMIC_WAKE0) = TX_ENABLE, DS_OUTPUT_ENABLE */
+    uint32_t buf = LPM_CTRL_MMR0_CFG0_RD(CSL_MAIN_CTRL_MMR_CFG0_PADCONFIG73);
+    buf &= ~(LPM_DSOUT_DIS | LPM_TX_DIS | (0xFU << 0U));
+    LPM_CTRL_MMR0_CFG0_WR(CSL_MAIN_CTRL_MMR_CFG0_PADCONFIG73, buf);
+
+    /* Unlock DMSC PWRCTRL registers */
+    LPM_DMSC_PWRCTRL_WR(LPM_DMSC_LOCK0_KICK0, LPM_DMSC_KICK0_UNLOCK);
+    LPM_DMSC_PWRCTRL_WR(LPM_DMSC_LOCK0_KICK1, LPM_DMSC_KICK1_UNLOCK);
+
+    LPM_DMSC_PWRCTRL_RD_MODIFY_SET(LPM_DMSC_PMCTRL_IO_1, (LPM_GLOBAL_WUEN | LPM_IO_ISOBYPASS));
+
+    LPM_WKUP_CTRL_MMR0_CFG0_RD_MODIFY_SET(CSL_WKUP_CTRL_MMR_CFG0_DEEPSLEEP_CTRL, LPM_FORCE_DS_MAIN);
+    LPM_DMSC_PWRCTRL_RD_MODIFY_SET(LPM_DMSC_FW_CTRL_OUT0_SET, 0x02U);
+
+    /* toggle WUCLK */
+    LPM_DMSC_PWRCTRL_RD_MODIFY_SET(LPM_DMSC_PMCTRL_IO_1, LPM_WUCLK_CTRL);
+    while(((LPM_DMSC_PWRCTRL_RD(LPM_DMSC_PMCTRL_IO_1) & LPM_WUCLK_STATUS) >> 9U) == 0U)
+    {
+        /* Wait for CLK acknowledgement */
+    }
+    LPM_DMSC_PWRCTRL_RD_MODIFY_CLR(LPM_DMSC_PMCTRL_IO_1, LPM_WUCLK_CTRL);
+    while(((LPM_DMSC_PWRCTRL_RD(LPM_DMSC_PMCTRL_IO_1) & LPM_WUCLK_STATUS) >> 9U) == 1U)
+    {
+        /* Wait for CLK acknowledgement */
+    }
+
+    /* Enable io_isolation */
+    LPM_DMSC_PWRCTRL_RD_MODIFY_SET(LPM_DMSC_PMCTRL_IO_1, LPM_IO_ISO_CTRL);
+
+    /* Ensure PMIC_WAKE0 is tri-stated, i.e controlled by IO daisy-chain */
+    LPM_WKUP_CTRL_MMR0_CFG0_RD_MODIFY_CLR(CSL_WKUP_CTRL_MMR_CFG0_MAIN_PWR_CTRL, LPM_WAKE_EN);
+
+    LPM_WKUP_CTRL_MMR0_CFG0_WR(CSL_WKUP_CTRL_MMR_CFG0_CANUART_WAKE_CTRL, LPM_IO_MAGIC_WORD);
+    LPM_WKUP_CTRL_MMR0_CFG0_RD_MODIFY_SET(CSL_WKUP_CTRL_MMR_CFG0_CANUART_WAKE_CTRL, LPM_MAGIC_WORD_LOAD_ENABLE);
+
+    /* wait for CAN signal to be 1 in CANUART_WAKE_STAT0/1 */
+    while((timeout > 0U) &&
+          (LPM_WKUP_CTRL_MMR0_CFG0_RD(CSL_WKUP_CTRL_MMR_CFG0_CANUART_WAKE_STAT1) != 0x01U))
+    {
+        timeout--;
+    }
+
+    if (timeout == 0U)
+    {
+        Lpm_debugFullPrintf("FAIL: Timed Out while waiting for CANUART magic word latching\n");
+        Lpm_hangAbort();
+    }
+
+    /* Wait for is_iso status to be 1 */
+    while ((timeout > 0U) &&
+           ((LPM_DMSC_PWRCTRL_RD(LPM_DMSC_PMCTRL_IO_1) & LPM_IO_ISO_STATUS_0) != LPM_IO_ISO_STATUS_0))
+    {
+        timeout--;
+    }
+
+    if (timeout == 0U)
+    {
+        Lpm_debugFullPrintf("FAIL: Timedout while waiting for ISOLATION status\n");
+        Lpm_hangAbort();
+    }
+}
+
+#elif defined(SOC_J784S4) || defined(SOC_J742S2)
+static void Lpm_bypassBootModeIOs()
+{
+    /* BOOTMODE05 bypassed */
+    LPM_WKUP_CTRL_MMR0_CFG0_WR(CSL_WKUP_CTRL_MMR_CFG0_PADCONFIG95, LPM_ISO_BYPASS_PAD);
+    /* BOOTMODE06 bypassed */
+    LPM_WKUP_CTRL_MMR0_CFG0_WR(CSL_WKUP_CTRL_MMR_CFG0_PADCONFIG96, LPM_ISO_BYPASS_PAD);
+    /* BOOTMODE07 bypassed */
+    LPM_WKUP_CTRL_MMR0_CFG0_WR(CSL_WKUP_CTRL_MMR_CFG0_PADCONFIG97, LPM_ISO_BYPASS_PAD);
+}
+
+static void Lpm_enableMcuIOIsolation(void)
+{
+    uint64_t timeout = 10000U;
+
+    /* For WKUP_PADCONFIGS */
+    Lpm_ddrUnlockWkupMmr(7U);
+
+    /* UNLOCK partition 5 for PMCTRL_IO, FW_CTRL_OUT etc */
+    Lpm_ddrUnlockWkupMmr(5U);
+
+    /* Global IO_ISOBYPASS signal */
+    LPM_WKUP_CTRL_MMR0_CFG0_RD_MODIFY_SET(CSL_WKUP_CTRL_MMR_CFG0_PMCTRL_IO_0, LPM_IO_ISOBYPASS);
+
+    /* Bypass IO Isolation for WKUP_I2C io pad, We are using it to send commands to PMIC */
+    /* 0x00840000 = rx_active AND iso_byp */
+    LPM_WKUP_CTRL_MMR0_CFG0_WR(CSL_WKUP_CTRL_MMR_CFG0_PADCONFIG64, (LPM_ISO_BYPASS_PAD | LPM_RX_ACTIVE));
+    LPM_WKUP_CTRL_MMR0_CFG0_WR(CSL_WKUP_CTRL_MMR_CFG0_PADCONFIG65, (LPM_ISO_BYPASS_PAD | LPM_RX_ACTIVE));
+
+    /* Bypass IO Isolation for all BOOTMODE pins.
+     * This is necessary else the board would not resume.
+     * The reason being that the bootmode pins would still be in isolation.
+     */
+    Lpm_bypassBootModeIOs();
+
+    /* Bypassing IO Isolation for MCU uart, as we want to see the prints when entering IO isolation
+     * Uncomment these lines if debug messages are needed
+     */
+    /*
+        LPM_WKUP_CTRL_MMR0_CFG0_WR(CSL_WKUP_CTRL_MMR_CFG0_PADCONFIG60, (LPM_ISO_BYPASS_PAD));
+        LPM_WKUP_CTRL_MMR0_CFG0_WR(CSL_WKUP_CTRL_MMR_CFG0_PADCONFIG61, (LPM_ISO_BYPASS_PAD));
+        LPM_WKUP_CTRL_MMR0_CFG0_WR(CSL_WKUP_CTRL_MMR_CFG0_PADCONFIG62, (LPM_ISO_BYPASS_PAD));
+        LPM_WKUP_CTRL_MMR0_CFG0_WR(CSL_WKUP_CTRL_MMR_CFG0_PADCONFIG63, (LPM_ISO_BYPASS_PAD));
+    */
+
+    /* Enable fw_ctrl_out[0] */
+    LPM_WKUP_CTRL_MMR0_CFG0_RD_MODIFY_SET(CSL_WKUP_CTRL_MMR_CFG0_FW_CTRL_OUT0_SET, LPM_IO_PM_CTRL_0);
+
+    /* Global DeepSleep enable only for MCU domain */
+    LPM_WKUP_CTRL_MMR0_CFG0_RD_MODIFY_SET(CSL_WKUP_CTRL_MMR_CFG0_DEEPSLEEP_CTRL, LPM_FORCE_DS_WKUP);
+
+    /* Set global wuen only for WKUP domain */
+    LPM_WKUP_CTRL_MMR0_CFG0_RD_MODIFY_SET(CSL_WKUP_CTRL_MMR_CFG0_PMCTRL_IO_0, LPM_GLOBAL_WUEN);
+
+    /* Set global isoin for WKUP domain */
+    LPM_WKUP_CTRL_MMR0_CFG0_RD_MODIFY_SET(CSL_WKUP_CTRL_MMR_CFG0_PMCTRL_IO_0, LPM_IO_ISO_CTRL);
+
+    /* Wait for is_iso status to be 1 */
+    while ((timeout > 0U) &&
+           ((LPM_WKUP_CTRL_MMR0_CFG0_RD(CSL_WKUP_CTRL_MMR_CFG0_PMCTRL_IO_0) & LPM_IO_ISO_STATUS_0) != LPM_IO_ISO_STATUS_0))
+    {
+        timeout--;
+    }
+
+    if (timeout == 0U) {
+        Lpm_debugFullPrintf("FAIL: Timedout while waiting for ISOLATION status\n");
+        Lpm_hangAbort();
+    }
+
+    /* UNLOCK partition 6 for MCU_GEN_WAKE_CTRL */
+    Lpm_ddrUnlockWkupMmr(6U);
+
+	/* Load Magic word into MCU_GEN_WAKE_CTRL register */
+    LPM_WKUP_CTRL_MMR0_CFG0_WR(CSL_WKUP_CTRL_MMR_CFG0_MCU_GEN_WAKE_CTRL, LPM_IO_MAGIC_WORD);
+
+	/* Enable the mode */
+    LPM_WKUP_CTRL_MMR0_CFG0_RD_MODIFY_SET(CSL_WKUP_CTRL_MMR_CFG0_MCU_GEN_WAKE_CTRL, LPM_MAGIC_WORD_LOAD_ENABLE);
+
+    /* wait for CAN signal to be 1 in CSL_WKUP_CTRL_MMR_CFG0_MCU_GEN_WAKE_STAT0/1 */
+    while((timeout > 0U) &&
+          (LPM_WKUP_CTRL_MMR0_CFG0_RD(CSL_WKUP_CTRL_MMR_CFG0_MCU_GEN_WAKE_STAT1) != 0x01U))
+    {
+        timeout--;
+    }
+
+    if (timeout == 0U) {
+        Lpm_debugFullPrintf("FAIL: Timed Out while waiting for MCU_GEN magic word latching\n");
+        Lpm_hangAbort();
+    }
+}
+#endif
+
+static void Lpm_ddrEnterSelfRefresh(void)
 {
     uint32_t n;
     uint32_t fspop, fspwr;
@@ -485,7 +802,7 @@ static void Lpm_ddrEnterRetention(void)
     Lpm_ddrUnlockWkupMmr(2U);
     Lpm_ddrUnlockPll();
 
-    /* Try going to a new fsp (boot freq) before entering retention (11/3/21) */
+    /* Going to a new fsp (boot freq) before entering retention */
     for (uint32_t i = 0U; gLpmDdr[i].ddrBase > 0U; i++)
     {
         Lpm_debugFullPrintf("gLpmDdr[i].ddrBase = %x\n", gLpmDdr[i].ddrBase);
@@ -497,14 +814,14 @@ static void Lpm_ddrEnterRetention(void)
          * frequency set point
          * MR13 is the current MR13 value
          */
-        fspop = (CSL_REG32_RD_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_PI_259) & (1 << 31U)) >> 31U;
-        fspwr = (CSL_REG32_RD_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_PI_259) & (1 << 30U)) >> 30U;
+        fspop = (CSL_REG32_RD_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_PI_259) & (1U << 31U)) >> 31U;
+        fspwr = (CSL_REG32_RD_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_PI_259) & (1U << 30U)) >> 30U;
         LPM_REG32_RD_MODIFY_SET_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_192, ((fspwr << 24U) | (fspop << 16U)));
 
         /* do not allow CTL to update MR */
-        LPM_REG32_RD_MODIFY_SET_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_191, (1 << 24U));
+        LPM_REG32_RD_MODIFY_SET_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_191, (1U << 24U));
         /* do not allow PI to update MR */
-        LPM_REG32_RD_MODIFY_CLR_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_PI_64, (1 << 0U));
+        LPM_REG32_RD_MODIFY_CLR_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_PI_64, (1U << 0U));
 
         /*
          * WDQLVL periodic is disabled for F0
@@ -517,21 +834,21 @@ static void Lpm_ddrEnterRetention(void)
 
         /* PI_FREQ_MAP defines supported working frequencies */
         n = CSL_REG32_RD_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_PI_12);
-        if (n & (0x1 << 1U))
+        if (n & (0x1U << 1U))
         {
             /* Define FSP0 and FSP1 as trained */
-            LPM_REG32_RD_MODIFY_SET_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_190, ((0x1 << 16U) | (0x1 << 8U)));
+            LPM_REG32_RD_MODIFY_SET_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_190, ((0x1U << 16U) | (0x1U << 8U)));
         }
-        if (n & (0x1 << 2U))
+        if (n & (0x1U << 2U))
         {
             /* Define FSP0 and FSP2 as trained */
-            LPM_REG32_RD_MODIFY_SET_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_190, ((0x1 << 24U) | (0x1 << 8U)));
+            LPM_REG32_RD_MODIFY_SET_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_190, ((0x1U << 24U) | (0x1U << 8U)));
         }
 
         Lpm_ddrFreqChange(&gLpmDdr[i]);
     }
 
-    Lpm_debugFullPrintf("Lpm_ddrEnterRetention: Readout PHY regs in boot freq prior to entry into DDR retention\n");
+    Lpm_debugFullPrintf("Lpm_ddrEnterSelfRefresh: Readout PHY regs in boot freq prior to entry into DDR retention\n");
     for (uint32_t i = 0; gLpmDdr[i].ddrBase; i++)
     {
         /* Disable auto entry / exit */
@@ -541,17 +858,22 @@ static void Lpm_ddrEnterRetention(void)
         /* Set low power mode to 0x51 */
         CSL_REG32_WR_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_132, (n | (0x51U << 24U)));
 
-        /* Wait until low power operation has been completed */
-        while((CSL_REG32_RD_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_293) & (0x1 << 10U)) == 0) {};
+        while((CSL_REG32_RD_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_293) & (0x1U << 10U)) == 0)
+        {
+            /* Wait until low power operation has been completed */
+        }
 
         /* Clear flag by writing t to DDRSS_CTL_295[10] */
-        CSL_REG32_WR_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_295, (0x1 << 10U));
+        CSL_REG32_WR_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_295, (0x1U << 10U));
 
         /*
          * Bit 6 / 14 -- lp_state valid
          * Bits 13:8 / 5:0 0x0F SRPD Long with Mem Clk Gating
          */
-        while((CSL_REG32_RD_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_141) & 0x7F7FU) != 0x4F4FU) {};
+        while((CSL_REG32_RD_OFF(gLpmDdr[i].ddrBase, CSL_EMIF_CTLCFG_DENALI_CTL_141) & 0x7F7FU) != 0x4F4FU)
+        {
+            /* Wait for DDR to go into "SRPD Long with Mem Clk Gating" mode */
+        }
     }
 }
 
@@ -560,7 +882,10 @@ static int Lpm_i2cReadTimeout(char add, uint8_t *rxd, uint32_t timeout)
     uint32_t n, loop = 0U;
 
     /* wait BB --> 0 */
-    while(((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_IRQSTATUS_RAW) & (0x1 << 12U)) != 0x00U) && (loop++ < timeout)) {}
+    while(((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_IRQSTATUS_RAW) & (0x1U << 12U)) != 0x00U) && (loop++ < timeout))
+    {
+        /* Wait for busy bit signal */
+    }
 
     if(loop >= timeout)
     {
@@ -571,11 +896,14 @@ static int Lpm_i2cReadTimeout(char add, uint8_t *rxd, uint32_t timeout)
     LPM_WKUP_I2C0_CFG_WR(CSL_I2C_CNT, 1U);
     n = LPM_WKUP_I2C0_CFG_RD(CSL_I2C_CON) & ~0x2U;
     LPM_WKUP_I2C0_CFG_WR(CSL_I2C_CON, (n | (3U << 9U)));
-    LPM_WKUP_I2C0_CFG_RD_MODIFY_SET(CSL_I2C_CON, (1 << 0U));
+    LPM_WKUP_I2C0_CFG_RD_MODIFY_SET(CSL_I2C_CON, (1U << 0U));
 
     /* wait XRDY --> 1 */
     loop = 0U;
-    while(((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_IRQSTATUS_RAW) & (0x1U << 4U)) == 0x00U) && (loop++ < timeout)) {}
+    while(((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_IRQSTATUS_RAW) & (0x1U << 4U)) == 0x00U) && (loop++ < timeout))
+    {
+        /* Wait for XRDY signal */
+    }
 
     if(loop >= timeout)
     {
@@ -585,11 +913,14 @@ static int Lpm_i2cReadTimeout(char add, uint8_t *rxd, uint32_t timeout)
 
     /* write enable to register */
     LPM_WKUP_I2C0_CFG_WR(CSL_I2C_DATA, add);
-    LPM_WKUP_I2C0_CFG_WR(CSL_I2C_IRQSTATUS, (0x1 << 4U));
+    LPM_WKUP_I2C0_CFG_WR(CSL_I2C_IRQSTATUS, (0x1U << 4U));
 
     /* wait ARDY --> 1 */
     loop = 0U;
-    while(((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_IRQSTATUS_RAW) & (0x1U << 2U)) == 0x00U) && (loop++ < timeout)) {}
+    while(((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_IRQSTATUS_RAW) & (0x1U << 2U)) == 0x00U) && (loop++ < timeout))
+    {
+        /* Wait for ARDY signal */
+    }
 
     if(loop >= timeout)
     {
@@ -599,14 +930,17 @@ static int Lpm_i2cReadTimeout(char add, uint8_t *rxd, uint32_t timeout)
 
     LPM_WKUP_I2C0_CFG_WR(CSL_I2C_IRQSTATUS, LPM_WKUP_I2C0_CFG_RD(CSL_I2C_IRQSTATUS_RAW));
 
-    n = LPM_WKUP_I2C0_CFG_RD(CSL_I2C_CON) & ~(0x1 << 9U);
-    LPM_WKUP_I2C0_CFG_WR(CSL_I2C_CON, n | (1 << 10U));
+    n = LPM_WKUP_I2C0_CFG_RD(CSL_I2C_CON) & ~(0x1U << 9U);
+    LPM_WKUP_I2C0_CFG_WR(CSL_I2C_CON, n | (1U << 10U));
     LPM_WKUP_I2C0_CFG_WR(CSL_I2C_CNT, 1U);
     LPM_WKUP_I2C0_CFG_RD_MODIFY_SET(CSL_I2C_CON, (3U << 0U));
 
     /* wait RRDY --> 1 */
     loop = 0;
-    while(((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_IRQSTATUS_RAW) & (0x1 << 3U)) == 0x0U) && (loop++ < timeout)) {}
+    while(((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_IRQSTATUS_RAW) & (0x1U << 3U)) == 0x0U) && (loop++ < timeout))
+    {
+        /* Wait for RRDY signal */
+    }
 
     if(loop >= timeout)
     {
@@ -617,7 +951,10 @@ static int Lpm_i2cReadTimeout(char add, uint8_t *rxd, uint32_t timeout)
     *rxd = LPM_WKUP_I2C0_CFG_RD(CSL_I2C_DATA);
 
     /* wait ARDY --> 1 */
-    while(((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_IRQSTATUS_RAW) & (0x1 << 2U)) == 0x0U) && (loop++ < timeout)) {}
+    while(((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_IRQSTATUS_RAW) & (0x1U << 2U)) == 0x0U) && (loop++ < timeout))
+    {
+        /* Wait for ARDY signal */
+    }
 
     if(loop >= timeout)
     {
@@ -644,7 +981,10 @@ static void Lpm_i2cWrite(char add, char data)
     uint32_t n;
 
     /* wait BB --> 0 */
-    while((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_IRQSTATUS_RAW) & (0x1 << 12U)) != 0x0U) {}
+    while((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_IRQSTATUS_RAW) & (0x1U << 12U)) != 0x0U)
+    {
+        /* Wait for busy bit signal */
+    }
 
     LPM_WKUP_I2C0_CFG_WR(CSL_I2C_CNT, 2U);
     n = LPM_WKUP_I2C0_CFG_RD(CSL_I2C_CON) & ~0x2U;
@@ -655,7 +995,11 @@ static void Lpm_i2cWrite(char add, char data)
     for(n = 0; n < 2U; n++)
     {
         /* wait XRDY --> 1 */
-        while((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_IRQSTATUS_RAW) & (0x1 << 4U)) == 0x00U) {}
+        while((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_IRQSTATUS_RAW) & (0x1U << 4U)) == 0x00U)
+        {
+            /* Wait for XRDY signal */
+        }
+
         if(n==0)
         {
             /* write enable to register lock */
@@ -670,7 +1014,10 @@ static void Lpm_i2cWrite(char add, char data)
     }
 
     /* wait ARDY --> 1 */
-    while((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_IRQSTATUS_RAW) & (0x1U << 2U)) == 0x00U) {}
+    while((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_IRQSTATUS_RAW) & (0x1U << 2U)) == 0x00U)
+    {
+        /* Wait for ARDY signal */
+    }
 
     LPM_WKUP_I2C0_CFG_WR(CSL_I2C_IRQSTATUS, LPM_WKUP_I2C0_CFG_RD(CSL_I2C_IRQSTATUS_RAW));
 }
@@ -689,16 +1036,19 @@ static void Lpm_i2cConfigWkup(char pmic)
 
     current_pmic = pmic;
 
-    LPM_WKUP_CTRL_MMR0_CFG0_RD_MODIFY_SET(CSL_MAIN_CTRL_MMR_CFG0_PADCONFIG62, (1 << 18U));
-    LPM_WKUP_CTRL_MMR0_CFG0_RD_MODIFY_SET(CSL_MAIN_CTRL_MMR_CFG0_PADCONFIG63, (1 << 18U));
+    LPM_WKUP_CTRL_MMR0_CFG0_RD_MODIFY_SET(CSL_MAIN_CTRL_MMR_CFG0_PADCONFIG62, (1U << 18U));
+    LPM_WKUP_CTRL_MMR0_CFG0_RD_MODIFY_SET(CSL_MAIN_CTRL_MMR_CFG0_PADCONFIG63, (1U << 18U));
 
     /* Reset the I2C */
-    LPM_WKUP_I2C0_CFG_RD_MODIFY_SET(CSL_I2C_SYSC, (1 << 1U));
-    LPM_WKUP_I2C0_CFG_RD_MODIFY_SET(CSL_I2C_SYSC, (1 << 3U));
+    LPM_WKUP_I2C0_CFG_RD_MODIFY_SET(CSL_I2C_SYSC, (1U << 1U));
+    LPM_WKUP_I2C0_CFG_RD_MODIFY_SET(CSL_I2C_SYSC, (1U << 3U));
 
     /* Enable I2C */
-    LPM_WKUP_I2C0_CFG_RD_MODIFY_SET(CSL_I2C_CON, (1 << 15U));
-    while((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_SYSS) & 0x1U) == 0x0U){}
+    LPM_WKUP_I2C0_CFG_RD_MODIFY_SET(CSL_I2C_CON, (1U << 15U));
+    while((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_SYSS) & 0x1U) == 0x0U)
+    {
+        /* Wait for I2C enable done */
+    }
 
     /* Set divider = 2 */
     n = LPM_WKUP_I2C0_CFG_RD(CSL_I2C_PSC) & ~0xFFU;
@@ -722,15 +1072,18 @@ static void Lpm_i2cConfigWkup(char pmic)
     LPM_WKUP_I2C0_CFG_WR(CSL_I2C_OA, (n | 0xB4U));
 
     /* Enable I2C */
-    LPM_WKUP_I2C0_CFG_RD_MODIFY_SET(CSL_I2C_CON, (1 << 15U));
-    while((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_SYSS) & 0x1U) == 0x0U){}
+    LPM_WKUP_I2C0_CFG_RD_MODIFY_SET(CSL_I2C_CON, (1U << 15U));
+    while((LPM_WKUP_I2C0_CFG_RD(CSL_I2C_SYSS) & 0x1U) == 0x0U)
+    {
+        /* Wait for I2C enable done */
+    }
 
     /* Set PMIC ADDRESS */
     n = LPM_WKUP_I2C0_CFG_RD(CSL_I2C_SA) & ~0x3FFU;
     LPM_WKUP_I2C0_CFG_WR(CSL_I2C_SA, (n | pmic));
 
     /* Set TX / RX threshold to 1 [5:0] = 1-1; [13:8] = 1-1 */
-    LPM_WKUP_I2C0_CFG_WR(CSL_I2C_BUF, ((1 << 6U) | (1 << 14U)));
+    LPM_WKUP_I2C0_CFG_WR(CSL_I2C_BUF, ((1U << 6U) | (1U << 14U)));
 
     /* Write enable */
     Lpm_i2cWrite(0xA1U, 0x9BU);
@@ -797,120 +1150,120 @@ static void Lpm_ClearPmicInterrupts(void)
 
     if(int_top & LPM_INT_TOP_BUCK)
     {
-        val = Lpm_i2cRead(0x5BU);
+        val = Lpm_i2cRead(LPM_INT_BUCK_STATUS);
         Lpm_debugFullPrintf("INT_BUCK = 0x%02X\n", val);
         if (val & LPM_INT_BUCK1_2)
         {
-            val1 = Lpm_i2cRead(0x5CU);
+            val1 = Lpm_i2cRead(LPM_INT_BUCK1_2_STATUS);
             Lpm_debugFullPrintf("INT_BUCK1_2 = 0x%02X\n", val1);
-            Lpm_i2cWrite(0x5CU, val1);
+            Lpm_i2cWrite(LPM_INT_BUCK1_2_STATUS, val1);
         }
 
         if(val & LPM_INT_BUCK3_4)
         {
-            val1 = Lpm_i2cRead(0x5DU);
+            val1 = Lpm_i2cRead(LPM_INT_BUCK3_4_STATUS);
             Lpm_debugFullPrintf("INT_BUCK3_4 = 0x%02X\n", val1);
-            Lpm_i2cWrite(0x5DU, val1);
+            Lpm_i2cWrite(LPM_INT_BUCK3_4_STATUS, val1);
         }
 
         if(val & LPM_INT_BUCK5)
         {
-            val1 = Lpm_i2cRead(0x5EU);
+            val1 = Lpm_i2cRead(LPM_INT_BUCK5_STATUS);
             Lpm_debugFullPrintf("INT_BUCK5 = 0x%02X\n", val1);
-            Lpm_i2cWrite(0x5EU, val1);
+            Lpm_i2cWrite(LPM_INT_BUCK5_STATUS, val1);
         }
     }
 
     if(int_top & LPM_INT_TOP_LDO_VMON)
     {
-        val = Lpm_i2cRead(0x5FU);
+        val = Lpm_i2cRead(LPM_INT_LDO_VMON_STATUS);
         Lpm_debugFullPrintf("INT_LDO_VMON = 0x%02X\n", val);
         if(val & LPM_INT_LDO1_2)
         {
-            val1 = Lpm_i2cRead(0x60U);
+            val1 = Lpm_i2cRead(LPM_INT_LDO1_2_STATUS);
             Lpm_debugFullPrintf("INT_LDO1_2 = 0x%02X\n", val1);
-            Lpm_i2cWrite(0x60U, val1);
+            Lpm_i2cWrite(LPM_INT_LDO1_2_STATUS, val1);
         }
         if(val & LPM_INT_LDO3_4)
         {
-            val1 = Lpm_i2cRead(0x61U);
+            val1 = Lpm_i2cRead(LPM_INT_LDO3_4_STATUS);
             Lpm_debugFullPrintf("INT_LDO3_4 = 0x%02X\n", val1);
-            Lpm_i2cWrite(0x61U, val1);
+            Lpm_i2cWrite(LPM_INT_LDO3_4_STATUS, val1);
         }
         if(val & LPM_INT_VMON)
         {
-            val1 = Lpm_i2cRead(0x62U);
+            val1 = Lpm_i2cRead(LPM_INT_VMON_STATUS);
             Lpm_debugFullPrintf("INT_VMON = 0x%02X\n", val1);
-            Lpm_i2cWrite(0x62U, val1);
+            Lpm_i2cWrite(LPM_INT_VMON_STATUS, val1);
         }
     }
 
     if(int_top & LPM_INT_TOP_GPIO)
     {
-        val = Lpm_i2cRead(0x63U);
+        val = Lpm_i2cRead(LPM_INT_GPIO_REGADDR);
         Lpm_debugFullPrintf("INT_GPIO = 0x%02X\n", val);
         if(val & LPM_INT_GPIO1_8)
         {
-            val1 = Lpm_i2cRead(0x64U);
+            val1 = Lpm_i2cRead(LPM_INT_GPIO1_8_REGADDR);
             Lpm_debugFullPrintf("INT_GPIO1_8 = 0x%02X\n", val1);
-            Lpm_i2cWrite(0x64U, val1);
+            Lpm_i2cWrite(LPM_INT_GPIO1_8_REGADDR, val1);
         }
         /* Clear GPIO9, GPIO10, GPIO11 */
-        Lpm_i2cWrite(0x63U, val);
+        Lpm_i2cWrite(LPM_INT_GPIO_REGADDR, val);
     }
 
     if(int_top & LPM_INT_TOP_STARTUP)
     {
-        val = Lpm_i2cRead(0x65U);
+        val = Lpm_i2cRead(LPM_INT_STARTUP_REGADDR);
         Lpm_debugFullPrintf("INT_STARTUP = 0x%02X\n", val);
-        Lpm_i2cWrite(0x65U, val);
+        Lpm_i2cWrite(LPM_INT_STARTUP_REGADDR, val);
     }
 
     if(int_top & LPM_INT_TOP_MISC)
     {
-        val = Lpm_i2cRead(0x66U);
+        val = Lpm_i2cRead(LPM_INT_MISC_REGADDR_STATUS);
         Lpm_debugFullPrintf("INT_MISC = 0x%02X\n", val);
-        Lpm_i2cWrite(0x66U, val);
+        Lpm_i2cWrite(LPM_INT_MISC_REGADDR_STATUS, val);
     }
 
     if(int_top & LPM_INT_TOP_MODERATE_ERR)
     {
-        val = Lpm_i2cRead(0x67U);
+        val = Lpm_i2cRead(LPM_INT_MODERATE_ERR_STATUS);
         Lpm_debugFullPrintf("INT_MODERATE_ERR = 0x%02X\n", val);
-        Lpm_i2cWrite(0x67U, val);
+        Lpm_i2cWrite(LPM_INT_MODERATE_ERR_STATUS, val);
     }
 
     if(int_top & LPM_INT_TOP_SEVERE_ERR)
     {
-        val = Lpm_i2cRead(0x68U);
+        val = Lpm_i2cRead(LPM_INT_SEVERE_ERR_STATUS);
         Lpm_debugFullPrintf("INT_SEVERE_ERR = 0x%02X\n", val);
-        Lpm_i2cWrite(0x68U, val);
+        Lpm_i2cWrite(LPM_INT_SEVERE_ERR_STATUS, val);
     }
 
     if(int_top & LPM_INT_TOP_FSM_ERR)
     {
-        val = Lpm_i2cRead(0x69U);
+        val = Lpm_i2cRead(LPM_INT_FSM_ERR_STATUS);
         Lpm_debugFullPrintf("INT_FSM_ERR = 0x%02X\n", val);
         if(val & LPM_INT_COMM_ERR)
         {
-            val1 = Lpm_i2cRead(0x6AU);
+            val1 = Lpm_i2cRead(LPM_INT_COMM_ERR_STATUS);
             Lpm_debugFullPrintf("INT_COMM_ERR = 0x%02X\n", val1);
-            Lpm_i2cWrite(0x6AU, val1);
+            Lpm_i2cWrite(LPM_INT_COMM_ERR_STATUS, val1);
         }
         if(val & LPM_INT_READBACK_ERR)
         {
-            val1 = Lpm_i2cRead(0x6BU);
+            val1 = Lpm_i2cRead(LPM_INT_READBACK_ERR_STATUS);
             Lpm_debugFullPrintf("INT_READBACK_ERR = 0x%02X\n", val1);
-            Lpm_i2cWrite(0x6BU, val1);
+            Lpm_i2cWrite(LPM_INT_READBACK_ERR_STATUS, val1);
         }
         if(val & LPM_INT_ESM)
         {
-            val1 = Lpm_i2cRead(0x6CU);
+            val1 = Lpm_i2cRead(LPM_INT_ESM_ERR_STATUS);
             Lpm_debugFullPrintf("INT_ESM = 0x%02X\n", val1);
-            Lpm_i2cWrite(0x6C, val1);
+            Lpm_i2cWrite(LPM_INT_ESM_ERR_STATUS, val1);
         }
         /* Clear INT_FSM_ERR */
-        Lpm_i2cWrite(0x69U, val);
+        Lpm_i2cWrite(LPM_INT_FSM_ERR_STATUS, val);
     }
 
     int_top = Lpm_i2cRead(LPM_INT_TOP);
@@ -920,7 +1273,7 @@ static void Lpm_ClearPmicInterrupts(void)
 /* Taken from Lpm_pmicStateChangeActiveToIORetention, with some changes to
  * LPM_FSM_I2C_TRIGGERS for DDRRET support. Explaination on this change is still
  * obscure. */
-static void Lpm_setupPmic(void)
+static void Lpm_setupPmic(uint32_t mode)
 {
     /* Write 0x02 to FSM_NSLEEP_TRIGGERS register
        This should happen before clearing the interrupts */
@@ -934,7 +1287,7 @@ static void Lpm_setupPmic(void)
      */
 
     /* Change FSM_NSLEEP_TRIGGERS: NSLEEP1=high, NSLEEP2=high */
-    Lpm_writePmicA(PMIC_FSM_NSLEEP_TRIGGERS_REGADDR, 0x03);
+    Lpm_writePmicA(PMIC_FSM_NSLEEP_TRIGGERS_REGADDR, 0x03U);
     Lpm_debugFullPrintf("Lpm_setupPmic: Write FSM_NSLEEP_TRIGGERS\n");
     Lpm_debugReadPmicA(PMIC_FSM_NSLEEP_TRIGGERS_REGADDR);
 
@@ -942,35 +1295,61 @@ static void Lpm_setupPmic(void)
     Lpm_i2cConfigWkup(BOARD_I2C_LEO_PMIC_A_ADDR);
     Lpm_ClearPmicInterrupts();
     #if defined(SOC_J7200)
-    Lpm_writePmicB(0x65, 0x02);
+    Lpm_writePmicB(LPM_INT_STARTUP_REGADDR, 0x02U);
     #endif
 
-    /* Change LPM_FSM_I2C_TRIGGERS */
-    Lpm_writePmicA(PMIC_FSM_I2C_TRIGGERS_REGADDR, LPM_FSM_I2C_TRIGGERS);
-    #if defined(SOC_J7200)
-    Lpm_writePmicB(PMIC_FSM_I2C_TRIGGERS_REGADDR, LPM_FSM_I2C_TRIGGERS);
-    #endif
-    Lpm_debugFullPrintf("Lpm_setupPmic: Write FSM_TRIGGERS\n");
-    Lpm_debugReadPmicA(PMIC_FSM_I2C_TRIGGERS_REGADDR);
+    if (mode == LPM_SOC_OFF)
+    {
+        /* Change SCICLIENT_LPM_FSM_I2C_TRIGGERS */
+        Lpm_writePmicA(PMIC_FSM_I2C_TRIGGERS_REGADDR, LPM_FSM_I2C_TRIGGERS);
+        #if defined(SOC_J7200)
+        Lpm_writePmicB(PMIC_FSM_I2C_TRIGGERS_REGADDR, LPM_FSM_I2C_TRIGGERS);
+        #endif
+        Lpm_debugFullPrintf("Lpm_setupPmic: Write FSM_TRIGGERS\n");
+        Lpm_debugReadPmicA(PMIC_FSM_I2C_TRIGGERS_REGADDR);
+
+    }
+    else if (mode == LPM_IO_ONLY_PLUS_DDR)
+    {
+        #if defined(SOC_J7200)
+        /* J7200 has two PMICs and GPIO_RET_I2C_6 sets the io retention state */
+        Lpm_writePmicA(PMIC_FSM_I2C_TRIGGERS_REGADDR, (LPM_DDR_RET_I2C_7 | LPM_GPIO_RET_I2C_6));
+        Lpm_writePmicB(PMIC_FSM_I2C_TRIGGERS_REGADDR, (LPM_DDR_RET_I2C_7 | LPM_GPIO_RET_I2C_6));
+        #elif defined(SOC_J784S4)|| defined(SOC_J742S2)
+        /* J784s4 has one PMIC and GPIO_RET_I2C_5 sets the io retention state */
+        Lpm_writePmicA(PMIC_FSM_I2C_TRIGGERS_REGADDR, (LPM_DDR_RET_I2C_7 | LPM_GPIO_RET_I2C_5));
+        #endif
+    }
 
     /* Configure GPIO4_CONF: input, pull-down, signal LP_WKUP1 */
-    Lpm_writePmicA(0x34, 0xCA);
+    Lpm_writePmicA(LPM_GPIO4_CONF_REGADDR, 0xCAU);
     Lpm_debugFullPrintf("Lpm_setupPmic: Write GPIO4_CONF\n");
-    Lpm_debugReadPmicA(0x34);
+    Lpm_debugReadPmicA(LPM_GPIO4_CONF_REGADDR);
 
     /* Configure INT_GPIO1_8 (enable GPIO4 interrupt): clear GPIO4_INT */
-    Lpm_writePmicA(0x64, LPM_GPIO4_BIT);
+    Lpm_writePmicA(LPM_INT_GPIO1_8_REGADDR, LPM_GPIO4_BIT);
     Lpm_debugFullPrintf("Lpm_setupPmic: Write INT_GPIO1_8\n");
-    Lpm_debugReadPmicA(0x64);
+    Lpm_debugReadPmicA(LPM_INT_GPIO1_8_REGADDR);
 
-    /* Configure MASK_GPIO*_RISE */
-    Lpm_writePmicA(0x50, LPM_GPIO1_8_RISE);
-    Lpm_writePmicA(0x51, 0x3F);
+    if (mode == LPM_SOC_OFF)
+    {
+        /* Configure MASK_GPIO*_RISE */
+        Lpm_writePmicA(LPM_MASK_GPIO1_8_RISE_REGADDR, LPM_GPIO1_8_RISE);
+        Lpm_writePmicA(0x51U, 0x3FU);
 
-    /* Configure MASK_LPM_GPIO1_8_FALL (configure GPIO4 falling edge interrupt): enable INT on GPIO4 */
-    Lpm_writePmicA(0x4F, LPM_GPIO1_8_FALL);
-    Lpm_debugFullPrintf("Lpm_setupPmic: Write MASK_LPM_GPIO1_8_FALL\n");
-    Lpm_debugReadPmicA(0x4F);
+        /* Configure MASK_SCICLIENT_LPM_GPIO1_8_FALL (configure GPIO4 falling edge interrupt): enable INT on GPIO4 */
+        Lpm_writePmicA(LPM_MASK_GPIO1_8_FALL_REGADDR, LPM_GPIO1_8_FALL);
+        Lpm_debugReadPmicA(LPM_MASK_GPIO1_8_FALL_REGADDR);
+
+    }
+    else if (mode == LPM_IO_ONLY_PLUS_DDR)
+    {
+        /* Mask all rising interrupts */
+        Lpm_writePmicA(LPM_MASK_GPIO1_8_RISE_REGADDR, 0xFFU);
+
+        /* Unmask gpio4 falling interrupts */
+        Lpm_writePmicA(LPM_MASK_GPIO1_8_FALL_REGADDR, 0xF7U);
+    }
 
     /*
      * Configure DDR_RET pin
@@ -983,17 +1362,17 @@ static void Lpm_setupPmic(void)
 	    Lpm_writePmicB(LPM_GPIO2_CONF, (1U << LPM_DIR_SHIFT) | (0U << LPM_OD_SHIFT));
 	    Lpm_writePmicB(LPM_GPIO3_CONF, (1U << LPM_DIR_SHIFT) | (0U << LPM_OD_SHIFT));
 	    /* GPIO_OUT_1 */
-	    buf = Lpm_readPmicB(0x3D) | LPM_DDR_RET_VAL;
-	    Lpm_writePmicB(0x3D, buf);
-	    Lpm_writePmicB(0x3D, buf | LPM_DDR_RET_CLK);
-	    Lpm_writePmicB(0x3D, buf & ~LPM_DDR_RET_CLK);
-	    Lpm_writePmicB(0x3D, buf | LPM_DDR_RET_CLK);
+	    buf = Lpm_readPmicB(LPM_GPIO_OUT_1_REGADDR) | LPM_DDR_RET_VAL;
+	    Lpm_writePmicB(LPM_GPIO_OUT_1_REGADDR, buf);
+	    Lpm_writePmicB(LPM_GPIO_OUT_1_REGADDR, buf | LPM_DDR_RET_CLK);
+	    Lpm_writePmicB(LPM_GPIO_OUT_1_REGADDR, buf & ~LPM_DDR_RET_CLK);
+	    Lpm_writePmicB(LPM_GPIO_OUT_1_REGADDR, buf | LPM_DDR_RET_CLK);
 #else
 	    /* Put GPIO6 as output push-pull no pull-up or pull down */
 	    Lpm_writePmicA(LPM_GPIO6_CONF, (1U << LPM_DIR_SHIFT) | (0U << LPM_OD_SHIFT));
 	    /* GPIO_OUT_1 */
-	    buf = Lpm_readPmicA(0x3D) | LPM_EN_DDR_RET_1V1;
-	    Lpm_writePmicA(0x3D, buf);
+	    buf = Lpm_readPmicA(LPM_GPIO_OUT_1_REGADDR) | LPM_EN_DDR_RET_1V1;
+	    Lpm_writePmicA(LPM_GPIO_OUT_1_REGADDR, buf);
 #endif
 
     /* Write magic number to scratch register to indicate the suspend */
@@ -1006,7 +1385,7 @@ static void Lpm_setupPmic(void)
     Lpm_writePmicA(PMIC_FSM_NSLEEP_TRIGGERS_REGADDR, 0x00U);
 }
 
-#ifdef DEBUG_SRAM_S2R
+#ifdef LPM_DEBUG_SRAM_S2R
 /**
  * \brief   This function writes a byte on the serial console
  *
@@ -1046,7 +1425,7 @@ static void _Lpm_debugPutC(uint32_t baseAdd, uint8_t byteTx)
  */
 static void Lpm_debugPutC(uint8_t byteTx)
 {
-#ifndef DEBUG_UART_MAIN
+#ifndef LPM_DEBUG_UART_MAIN
     static bool Lpm_uartConfigured = false;
     if (Lpm_uartConfigured == false)
     {
@@ -1055,7 +1434,7 @@ static void Lpm_debugPutC(uint8_t byteTx)
 	Lpm_uartConfigured = true;
     }
 #endif
-    _Lpm_debugPutC(UART_DEBUG_ADDR, byteTx);
+    _Lpm_debugPutC(LPM_UART_ADDR, byteTx);
 }
 
 /**
@@ -1153,7 +1532,9 @@ static void Lpm_debugPrintf(const char *pcString, ...)
              (pStr[ulIdx] != (char) '%') &&
              (pStr[ulIdx] != (char) '\0');
              ulIdx++)
-        {}
+        {
+            /* Scan for a null terminator or character that is not '%' */
+        }
 
         /* Write this portion of the string. */
         (void)Lpm_debugPutS(pStr, ulIdx);
@@ -1231,5 +1612,8 @@ static void Lpm_debugPrintf(const char *pcString, ...)
 }
 
 #else
-void Lpm_debugPrintf(const char *pcString, ...) {}
-#endif /* DEBUG_SRAM_S2R */
+static void Lpm_debugPrintf(const char *pcString, ...)
+{
+    /* Incase the LPM_DEBUG_SRAM_S2R is not defined, this function will be compiled */
+}
+#endif /* LPM_DEBUG_SRAM_S2R */

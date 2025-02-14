@@ -97,7 +97,7 @@ static bool Sciclient_s2rCleanL3Cache(void);
 
 /* Set the stack pointer to BTCM and jump to "Lpm_enterRetention"
  * which is placed in BTCM at address SCICLIENT_S2R_SRAM_CODE_ADDRESS */
-static void Sciclient_jmpToS2R(void);
+static void Sciclient_jmpToS2R(uint32_t mode);
 
 /* ========================================================================== */
 /*                          Function Definitions                              */
@@ -139,7 +139,7 @@ static bool Sciclient_s2rCleanL3Cache(void)
     return ret;
 }
 
-void S2R_goRetention(void)
+void S2R_goRetention(uint32_t mode)
 {
     if (!Sciclient_s2rCleanL3Cache())
     {
@@ -156,14 +156,17 @@ void S2R_goRetention(void)
 
     S2R_debugPrintf("Suspending\n");
 
-    Sciclient_jmpToS2R();
+    Sciclient_jmpToS2R(mode);
     /* We never reach this point as we enter into low power mode
      * and we reload the DM during resume.
      */
 }
 
-static void Sciclient_jmpToS2R(void)
+static void __attribute__ ((noinline)) Sciclient_jmpToS2R(uint32_t mode)
 {
+    volatile uint32_t lpm_mode = mode;
+
+    asm volatile("ldr r2, %0" : : "m" (lpm_mode) : "r2");
     asm volatile("mov sp, %0" : : "r" (SCICLIENT_S2R_SRAM_STACK_POINTER));
     asm volatile("blx %0" : : "r" (SCICLIENT_S2R_SRAM_CODE_ADDRESS));
 }

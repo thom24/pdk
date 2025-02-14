@@ -69,14 +69,29 @@ extern "C" {
 #endif
 
 /* ========================================================================== */
+/*                         Structure Declarations                             */
+/* ========================================================================== */
+
+/* None */
+
+/* ========================================================================== */
 /*                          Function Declarations                             */
 /* ========================================================================== */
 
 /**
  *  \brief S2R_goRetention Copy the suspend sequence to SRAM and jump to it.
  *
+ *  \param  mode      Low power mode that the system is entering into
+ *
+ *  \return None
  */
-void S2R_goRetention(void);
+void S2R_goRetention(uint32_t mode);
+
+/* ========================================================================== */
+/*                       Static Function Definitions                          */
+/* ========================================================================== */
+
+/* None */
 
 #ifdef __cplusplus
 }

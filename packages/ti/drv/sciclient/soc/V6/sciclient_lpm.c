@@ -100,7 +100,8 @@ int32_t Sciclient_enterSleep(uint32_t *msg_recv)
         mode = req->mode;
     }
 
-    if (mode != TISCI_MSG_VALUE_SLEEP_MODE_SOC_OFF)
+    if ((mode != TISCI_MSG_VALUE_SLEEP_MODE_SOC_OFF) &&
+        (mode != TISCI_MSG_VALUE_SLEEP_MODE_IO_ONLY_PLUS_DDR))
     {
         ret = EINVAL;
     }
@@ -108,7 +109,7 @@ int32_t Sciclient_enterSleep(uint32_t *msg_recv)
     {
         (void)osal_hwip_disable();
 
-        S2R_goRetention();
+        S2R_goRetention(mode);
         /* We never reach this point as we enter into low power mode
          * and we reload the DM during resume.
          */
