@@ -1031,7 +1031,7 @@ int32_t Sciclient_serviceSecureProxy(const Sciclient_ReqPrm_t *pReqPrm,
     }
     Sciclient_osalReleaseSecureProxyAcess(&key);
     /* End of critical section */
-    
+
     return status;
 }
 

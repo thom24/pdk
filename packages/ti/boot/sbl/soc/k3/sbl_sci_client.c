@@ -42,6 +42,7 @@
 #include <sbl_soc_cfg.h>
 #include <sbl_err_trap.h>
 #include <sbl_sci_client.h>
+#include <ti/drv/sciclient/include/sciclient_firewall.h>
 
 #define CNTR_RELOAD_VALUE 0U
 
@@ -232,7 +233,7 @@ void SBL_SciclientBoardCfg(uint32_t devGroup, Sciclient_DefaultBoardCfgInfo_t *b
     sblBoardCfgPrms.boardConfigHigh = 0U;
     sblBoardCfgPrms.boardConfigSize = boardCfgInfo->boardCfgLowSize;
     sblBoardCfgPrms.devGrp = devGroup;
-    
+
 
     status = Sciclient_boardCfg(&sblBoardCfgPrms);
     if (status != CSL_PASS)
@@ -283,7 +284,7 @@ void SBL_SciclientCfgSec(uint32_t devGroup, Sciclient_DefaultBoardCfgInfo_t *boa
     sblBoardCfgSecPrms.boardConfigHigh = 0U;
     sblBoardCfgSecPrms.boardConfigSize = boardCfgInfo->boardCfgLowSecSize;
     sblBoardCfgSecPrms.devGrp = devGroup;
-    
+
     status = Sciclient_boardCfgSec(&sblBoardCfgSecPrms);
     if (status != CSL_PASS)
     {
@@ -516,7 +517,7 @@ void SBL_SciClientCombinedBootInit(uint32_t devGroup)
         SBL_log(SBL_LOG_ERR,"Sciclient get default board config...FAILED \n");
         SblErrLoop(__FILE__, __LINE__);
     }
-    
+
     CSL_armR5PmuSetCntr(CSL_ARM_R5_PMU_CYCLE_COUNTER_NUM, CNTR_RELOAD_VALUE);
     SBL_ADD_PROFILE_POINT;
 
@@ -639,7 +640,7 @@ int32_t SBL_disableFwlRegion(struct tisci_msg_fwl_get_firewall_region_req* reqGe
     memset(&respGetFwlCtrl, 0, sizeof(respGetFwlCtrl));
     memset(&respSetFwlCtrl, 0, sizeof(respSetFwlCtrl));
     memset(&reqSetFwlCtrl, 0, sizeof(reqSetFwlCtrl));
-    
+
     /* Looping over all the regions for that particular Firewall ID */
     for(uint32_t regionNum = 0; regionNum < numRegions; regionNum++)
     {
@@ -676,3 +677,28 @@ int32_t SBL_disableFwlRegion(struct tisci_msg_fwl_get_firewall_region_req* reqGe
     }
     return retVal;
 }
+
+int32_t SBL_SciclientReconfigureFirewalls()
+{
+    int32_t status = CSL_EFAIL;
+    const uint32_t testDevgrp = DEVGRP_01;
+    struct tisci_msg_init_fwl_devgrp_req initReq = {0};
+    struct tisci_msg_init_fwl_devgrp_resp initResp = {0};
+
+    /* Call Sciclient_firewallInitDevgrp with devgrp 1 */
+    initReq.dgrp = testDevgrp;
+
+    status = Sciclient_firewallInitDevgrp(&initReq, &initResp, SCICLIENT_SERVICE_WAIT_FOREVER);
+
+    if (status != CSL_PASS)
+    {
+        SBL_log(SBL_LOG_ERR,"ERROR: Sciclient_firewallInitDevgrp failed with status: %d\n", status);
+    }
+    else
+    {
+        SBL_log(SBL_LOG_MAX,"Firewall devgrp %d initialized successfully\n", testDevgrp);
+    }
+
+    return status;
+}
+

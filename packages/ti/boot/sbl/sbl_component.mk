@@ -66,7 +66,7 @@
 #
 # Index of all SBL images:
 # ~~~~~~~~~~~~~~~~~~~~~~~~
-# 
+#
 # +-------------+-------------+---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
 # |   Purpose   |  Boot Mode  |         Name of Target Image          |          Library Used           |                      Description of Image                  |                                     Applications Tested                                           |
 # +-------------+-------------+---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
@@ -114,7 +114,7 @@
 # +             +             +---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
 # |             |             |          sbl_ospi_img_hlos            |        sbl_lib_ospi_hlos        | [GP/HS-FS] High Level OS SBL to boot  via OSPI NOR Flash   | combined_opt.appimage - boots HLOS linux using HLOS application image                             |
 # |             |             |                                       |                                 |                                                            | combined_dev.appimage - boots HLOS u-boot using HLOS application image                            |
-# +             +             +---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+ 
+# +             +             +---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
 # |             |             |         sbl_ospi_img_hlos_hs          |      sbl_lib_ospi_hlos_hs       | [HS] High Level OS SBL to boot via OSPI NOR Flash          | combined_opt.appimage - boots HLOS linux using HLOS application image                             |
 # |             |             |                                       |                                 |                                                            | combined_dev.appimage - boots HLOS u-boot using HLOS application image                            |
 # +             +-------------+---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
@@ -130,20 +130,20 @@
 # +    UART     +    UART     +---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
 # |             |             |         sbl_hsm_boot_uart_img         |          sbl_lib_uart           | [GP/HS-FS] SBL to boot HSM Core image via UART             | sbl_multicore_boot_test : Simple app to boot all the cores                                        |
 # +             +             +---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
-# |             |             |       sbl_hsm_boot_uart_img_hs        |         sbl_lib_uart_hs         | [HS] SBL to boot HSM Core image via UART                   | sbl_multicore_boot_test : Simple app to boot all the cores                                        |  
+# |             |             |       sbl_hsm_boot_uart_img_hs        |         sbl_lib_uart_hs         | [HS] SBL to boot HSM Core image via UART                   | sbl_multicore_boot_test : Simple app to boot all the cores                                        |
 # +-------------+-------------+---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
 # |             |             |              sbl_xip_img              |        sbl_lib_cust_nondma      | [GP/HS-FS] OSPI SBL which executes app from OSPI NOR flash | sbl_xip_boot_test : core name printed directly from XIP-enabled OSPI Flash                        |
-# +             +             +---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+ 
+# +             +             +---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
 # |             |             |           sbl_xip_133_img             |        sbl_lib_cust_nondma      | [GP] Used the 133 MHz OSPI XIP Mode to execute application | sbl_xip_boot_test : core name printed directly from XIP-enabled OSPI Flash                        |
 # +             +             +---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
 # |             |             |             sbl_xip_img_hs            |      sbl_lib_cust_nondma_hs     | [HS] OSPI SBL configured to execute app from Flash Memory  | sbl_xip_boot_test : core name printed directly from XIP-enabled OSPI Flash                        |
-# +   CUSTOM    +   OSPI NOR  +---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+ 
+# +   CUSTOM    +   OSPI NOR  +---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
 # |             |             |              sbl_cust_img             |          sbl_lib_cust           | [GP/HS-FS] OSPI NOR SBL with custom flags used for boot app| sbl_multicore_boot_test : Simple app to boot all the cores                                        |
-# +             +             +---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+ 
+# +             +             +---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
 # |             |             |           sbl_cust_img_hs             |         sbl_lib_cust_hs         | [HS] OSPI NOR SBL with custom flags used for boot app      | sbl_multicore_boot_test : Simple app to boot all the cores                                        |
-# +             +             +---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+          
+# +             +             +---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
 # |             |             |       sbl_cust_rat_main_ocm_img       |       sbl_lib_cust_nondma       | [GP] CUST SBL which RAT maps Main OCM to DDR               | ocmc_memory_benchmarking_app_freertos : Memory Benchmarking Application for OCMC Memory           |
-# +-------------+-------------+---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+ 
+# +-------------+-------------+---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
 # |             |             |         sbl_boot_perf_cust_img        |     sbl_lib_boot_perf_cust      | [GP] Legacy SBL Early CAN Profiling of OSPI NOR SBL        | sbl_boot_perf_test : SBL Boot Time Profiling Test Application                                     |
 # |             |             |                                       |                                 |                                                            | sbl_boot_perf_early_can_test : SBL Boot Time Profiling test within CAN Response Time              |
 # +             +             +---------------------------------------+---------------------------------+------------------------------------------------------------+---------------------------------------------------------------------------------------------------+
@@ -225,7 +225,7 @@ endif
 ifeq ($(SOC),$(filter $(SOC), j721s2 j784s4))
   sbl_EXAMPLE_LIST = sbl_uart_img sbl_ospi_img sbl_mmcsd_img sbl_mmcsd_bist_img sbl_cust_bist_img sbl_emmc_boot0_img
   sbl_EXAMPLE_LIST += sbl_mmcsd_img_hlos sbl_ospi_img_hlos sbl_emmc_uda_img_hlos sbl_emmc_uda_img sbl_boot_perf_cust_img_combined
-  sbl_EXAMPLE_LIST += sbl_mmcsd_img_hs sbl_ospi_img_hs sbl_emmc_boot0_img_hs sbl_emmc_boot0_img_hlos_hs sbl_uart_img_hs sbl_ospi_img_hlos_hs
+  sbl_EXAMPLE_LIST += sbl_mmcsd_img_hs sbl_ospi_img_hs sbl_emmc_boot0_img_hs sbl_emmc_boot0_img_hlos_hs sbl_uart_img_hs sbl_ospi_img_hlos_hs sbl_mmcsd_bist_img_hs sbl_cust_bist_img_hs
   sbl_EXAMPLE_LIST += sbl_mmcsd_img_combined sbl_ospi_img_combined sbl_mmcsd_img_combined_hs sbl_ospi_img_combined_hs
   sbl_EXAMPLE_LIST += sbl_mmcsd_img_combined_hs_fs sbl_ospi_img_combined_hs_fs
   sbl_EXAMPLE_LIST += sbl_ospi_nand_img sbl_ospi_nand_img_hs
@@ -814,6 +814,30 @@ sbl_mmcsd_bist_img_$(SOC)_CORELIST = mcu1_0
 export sbl_mmcsd_bist_img_$(SOC)_CORELIST
 sbl_mmcsd_bist_img_SBL_IMAGEGEN = yes
 export sbl_mmcsd_bist_img_SBL_IMAGEGEN
+
+# SBL MMCSD BIST Image for HS-SE device
+sbl_mmcsd_bist_img_hs_COMP_LIST = sbl_mmcsd_bist_img_hs
+sbl_mmcsd_bist_img_hs_RELPATH = ti/boot/sbl/board/k3
+sbl_mmcsd_bist_img_hs_CUSTOM_BINPATH = $(PDK_SBL_COMP_PATH)/binary/$(BOARD)_hs/mmcsd/bin
+sbl_mmcsd_bist_img_hs_PATH = $(PDK_SBL_COMP_PATH)/board/k3
+sbl_mmcsd_bist_img_hs_MAKEFILE = -f$(PDK_SBL_COMP_PATH)/build/sbl_img.mk BOOTMODE=mmcsd SBL_USE_DMA=yes BUILD_HS=yes SBL_ENABLE_BIST=yes
+export sbl_mmcsd_bist_img_hs_MAKEFILE
+export sbl_mmcsd_bist_img_hs_SBL_CERT_KEY=$(SBL_CERT_KEY_HS)
+sbl_mmcsd_bist_img_hs_BOARD_DEPENDENCY = yes
+sbl_mmcsd_bist_img_hs_SOC_DEPENDENCY = yes
+sbl_mmcsd_bist_img_hs_CORE_DEPENDENCY = no
+export sbl_mmcsd_bist_img_COMP_LIST
+export sbl_mmcsd_bist_img_hs_BOARD_DEPENDENCY
+export sbl_mmcsd_bist_img_hs_SOC_DEPENDENCY
+export sbl_mmcsd_bist_img_hs_CORE_DEPENDENCY
+sbl_mmcsd_bist_img_hs_PKG_LIST = sbl
+sbl_mmcsd_bist_img_hs_INCLUDE = $(sbl_mmcsd_bist_img_hs_PATH)
+sbl_mmcsd_bist_img_hs_BOARDLIST = j721s2_evm
+export sbl_mmcsd_bist_img_hs_BOARDLIST
+sbl_mmcsd_bist_img_hs_$(SOC)_CORELIST = mcu1_0
+export sbl_mmcsd_bist_img_hs_$(SOC)_CORELIST
+sbl_mmcsd_bist_img_hs_SBL_IMAGEGEN = yes
+export sbl_mmcsd_bist_img_hs_SBL_IMAGEGEN
 
 # SBL MMCSD BIST Image for HS-FS device
 sbl_mmcsd_bist_img_hs_fs_COMP_LIST = sbl_mmcsd_bist_img_hs_fs
@@ -1788,7 +1812,7 @@ sbl_lib_cust_$(SOC)_CORELIST = mcu1_0
 export sbl_lib_cust_$(SOC)_CORELIST
 
 # SBL Custom LIB - HS build variant
-# This SBL target uses sbl_lib_cust_hs if SBL_USE_DMA=yes and sbl_lib_cust_nondma_hs if SBL_USE_DMA=no 
+# This SBL target uses sbl_lib_cust_hs if SBL_USE_DMA=yes and sbl_lib_cust_nondma_hs if SBL_USE_DMA=no
 sbl_lib_cust_hs_COMP_LIST = sbl_lib_cust_hs
 sbl_lib_cust_hs_RELPATH = ti/boot/sbl
 export sbl_lib_cust_hs_OBJPATH = ti/boot/sbl/cust_hs
@@ -1919,7 +1943,7 @@ sbl_xip_img_hs_SBL_IMAGEGEN = yes
 export sbl_xip_img_hs_SBL_IMAGEGEN
 
 # SBL custom image
-# This SBL target uses sbl_lib_cust if SBL_USE_DMA=yes and sbl_lib_cust_nondma if SBL_USE_DMA=no 
+# This SBL target uses sbl_lib_cust if SBL_USE_DMA=yes and sbl_lib_cust_nondma if SBL_USE_DMA=no
 sbl_cust_img_COMP_LIST = sbl_cust_img
 sbl_cust_img_RELPATH = ti/boot/sbl/board/k3
 sbl_cust_img_CUSTOM_BINPATH = $(PDK_SBL_COMP_PATH)/binary/$(BOARD)/cust/bin
@@ -1972,6 +1996,33 @@ sbl_cust_bist_img_$(SOC)_CORELIST = mcu1_0
 export sbl_cust_bist_img_$(SOC)_CORELIST
 sbl_cust_bist_img_SBL_IMAGEGEN = yes
 export sbl_cust_bist_img_SBL_IMAGEGEN
+
+# SBL custom image for BIST for HS-SE Devices
+# This SBL target uses sbl_lib_cust if SBL_USE_DMA=yes and sbl_lib_cust_nondma if SBL_USE_DMA=no
+sbl_cust_bist_img_hs_COMP_LIST = sbl_cust_bist_img_hs
+sbl_cust_bist_img_hs_RELPATH = ti/boot/sbl/board/k3
+sbl_cust_bist_img_hs_CUSTOM_BINPATH = $(PDK_SBL_COMP_PATH)/binary/$(BOARD)_hs/cust/bin
+sbl_cust_bist_img_hs_PATH = $(PDK_SBL_COMP_PATH)/board/k3
+sbl_cust_bist_img_hs_MAKEFILE = -f$(PDK_SBL_COMP_PATH)/build/sbl_img.mk BOOTMODE=cust SBL_USE_DMA=yes BUILD_HS=yes CUST_SBL_FLAGS=$(CUST_SBL_TEST_FLAGS) SBL_ENABLE_BIST=yes
+export sbl_cust_bist_img_hs_MAKEFILE
+export sbl_cust_bist_img_hs_SBL_CERT_KEY=$(SBL_CERT_KEY_HS)
+sbl_cust_bist_img_hs_BOARD_DEPENDENCY = yes
+sbl_cust_bist_img_hs_SOC_DEPENDENCY = yes
+sbl_cust_bist_img_hs_CORE_DEPENDENCY = no
+export sbl_cust_bist_img_hs_COMP_LIST
+export sbl_cust_bist_img_hs_BOARD_DEPENDENCY
+export sbl_cust_bist_img_hs_SOC_DEPENDENCY
+export sbl_cust_bist_img_hs_CORE_DEPENDENCY
+sbl_cust_bist_img_hs_PKG_LIST = sbl
+sbl_cust_bist_img_hs_INCLUDE = $(sbl_cust_bist_img_hs_PATH)
+sbl_cust_bist_img_hs_SOCLIST = j721s2
+sbl_cust_bist_img_hs_BOARDLIST = j721s2_evm
+export sbl_cust_bist_img_hs_SOCLIST
+export sbl_cust_bist_img_hs_BOARDLIST
+sbl_cust_bist_img_hs_$(SOC)_CORELIST = mcu1_0
+export sbl_cust_bist_img_hs_$(SOC)_CORELIST
+sbl_cust_bist_img_hs_SBL_IMAGEGEN = yes
+export sbl_cust_bist_img_hs_SBL_IMAGEGEN
 
 # SBL custom image for BIST for HS-FS Devices
 # This SBL target uses sbl_lib_cust if SBL_USE_DMA=yes and sbl_lib_cust_nondma if SBL_USE_DMA=no

@@ -71,7 +71,7 @@ else ifeq ($(RAT), 1)
   APP_NAME = sbl_cust_rat_main_ocm_img
   LOCAL_APP_NAME = sbl_cust_rat_main_ocm_img_$(CORE)
 else ifeq ($(SBL_ENABLE_BIST), yes)
-  APP_NAME = sbl_$(BOOTMODE)_bist_img$(HS_FS_SUFFIX)
+  APP_NAME = sbl_$(BOOTMODE)_bist_img$(HS_SUFFIX)$(HS_FS_SUFFIX)
   LOCAL_APP_NAME=sbl_$(BOOTMODE)_bist_img_$(CORE)
 else
   APP_NAME = sbl_$(SECURE_HSM_BOOT_SUFFIX)$(BOOTMODE)$(OSPI_NAND_SUFFIX)$(EMMC_SUFFIX)_img$(COMBINE_SUFFIX)$(HLOS_SUFFIX)$(HS_SUFFIX)$(HS_FS_SUFFIX)

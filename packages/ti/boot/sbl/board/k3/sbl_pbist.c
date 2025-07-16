@@ -92,191 +92,6 @@
 /*                          Function Definitions                              */
 /* ========================================================================== */
 
-static s32 wait_reset_done_with_timeout(domgrp_t domain)
-{
-	u16 timeout = RESET_WAIT_TIMEOUT;
-	s32 ret = SUCCESS;
-	u32 reg = 0U;
-	u32 mask;
-
-	mask = MAIN_RST_DONE_MASK;
-
-	/* Wait for reset to complete: */
-	do {
-		reg = readl(WKUP_CTRL_BASE + CTRLMMR_WKUP_RST_STAT);
-		reg &= mask;
-
-		if (reg == 0U)
-		{
-			osal_delay(RESET_DELAY_PER_ITERATION_US);
-		}
-		timeout--;
-	} while ((timeout != 0U) && (reg == 0U));
-
-	if (timeout == 0U)
-	{
-		ret = -ETIMEDOUT;
-	}
-
-	return ret;
-}
-
-#if defined (SOC_J721S2)
-static s32 j721s2_sys_reset_handler(domgrp_t domain)
-{
-	struct device *dev;
-	s32 ret = CSL_PASS;
-	u32 reset_reg_offset;
-	ret = devices_init_rw();
-	/* power management de-initialization
-	 * PM_DEVGRP_01 belongs to the MAIN domain in J721S2 
-     */
-	if (ret == CSL_PASS)
-    {
-		ret = devices_deinit(PM_DEVGRP_01);
-	}
-	if (ret == CSL_PASS)
-    {
-		ret = clk_deinit_pm_devgrp(PM_DEVGRP_01);
-	}
-	if (ret == CSL_PASS)
-    {
-		/* PSC0: Disable MAIN2WKUPMCU bridge */
-		dev = device_lookup(J721S2_DEV_MAIN2WKUPMCU_VD);
-		soc_device_disable(dev, BFALSE);
-		soc_device_ret_disable(dev);
-		/* Check device state of MAIN2WKUPMCU bridge */
-		while (device_get_state(dev) != 0U)
-        {
-			osal_delay(RESET_DELAY_PER_ITERATION_US);
-		}
-		/* WKUP_PSC0: Disable WKUPMCU2MAIN bridge */
-		dev = device_lookup(J721S2_DEV_WKUPMCU2MAIN_VD);
-		soc_device_disable(dev, BFALSE);
-		soc_device_ret_disable(dev);
-		/* Check device state of WKUPMCU2MAIN bridge */
-		while (device_get_state(dev) != 0U)
-        {
-			osal_delay(RESET_DELAY_PER_ITERATION_US);
-		}
-	}
-
-	reset_reg_offset = CTRLMMR_WKUP_MAIN_WARM_RST_CTRL;
-
-	if (ret == CSL_PASS)
-    {
-		/* Issue chosen domain warm reset. */
-		writel(WARM_RST_CTRL_VAL, WKUP_CTRL_BASE + reset_reg_offset);
-		ret = wait_reset_done_with_timeout(domain);
-	    if (ret == CSL_PASS)
-        {
-	    	/* WKUP_PSC0: Enable WKUPMCU2MAIN bridge */
-	    	dev = device_lookup(J721S2_DEV_WKUPMCU2MAIN_VD);
-	    	soc_device_ret_enable(dev);
-	    	device_enable(dev);
-	    	/* Check device state of WKUPMCU2MAIN bridge */
-	    	while (device_get_state(dev) != 1U)
-            {
-	    		osal_delay(RESET_DELAY_PER_ITERATION_US);
-	    	}
-	    	/* PSC0: Enable MAIN2WKUPMCU bridge */
-	    	dev = device_lookup(J721S2_DEV_MAIN2WKUPMCU_VD);
-	    	soc_device_ret_enable(dev);
-	    	device_enable(dev);
-	    	/* Check device state of MAIN2WKUPMCU bridge */
-	    	while (device_get_state(dev) != 1U)
-            {
-	    		osal_delay(RESET_DELAY_PER_ITERATION_US);
-	    	}
-	    	/* Wait till Main MMR is initialized*/
-	    	osal_delay(350);
-	    }
-    }
-    return ret;
-}
-#elif defined (SOC_J784S4) || defined (SOC_J742S2)
-static s32 j784s4_sys_reset_handler(domgrp_t domain)
-{
-	struct device *dev;
-	s32 ret = SUCCESS;
-	u32 reset_reg_offset;
-
-	/* Ensure devices are fully initialized to allow modification */
-	ret = devices_init_rw();
-	/* power management de-initialization
-	 * PM_DEVGRP_01 belongs to the MAIN domain in J784S4
-	 */
-	if (ret == SUCCESS)
-	{
-		ret = devices_deinit(PM_DEVGRP_01);
-	}
-	if (ret == SUCCESS)
-	{
-		ret = clk_deinit_pm_devgrp(PM_DEVGRP_01);
-	}
-	if (ret != SUCCESS)
-	{
-		/* PSC0: Disable MAIN2WKUPMCU bridge */
-		dev = device_lookup(J784S4_DEV_MAIN2WKUPMCU_VD);
-		soc_device_disable(dev, SFALSE);
-		soc_device_ret_disable(dev);
-		/* Check device state of MAIN2WKUPMCU bridge */
-		while (device_get_state(dev) != 0U)
-		{
-			osal_delay(RESET_DELAY_PER_ITERATION_US);
-		}
-		/* WKUP_PSC0: Disable WKUPMCU2MAIN bridge */
-		dev = device_lookup(J784S4_DEV_WKUPMCU2MAIN_VD);
-		soc_device_disable(dev, SFALSE);
-		soc_device_ret_disable(dev);
-		/* Check device state of WKUPMCU2MAIN bridge */
-		while (device_get_state(dev) != 0U)
-		{
-			osal_delay(RESET_DELAY_PER_ITERATION_US);
-		}
-	}
-
-	reset_reg_offset = CTRLMMR_WKUP_MAIN_WARM_RST_CTRL;
-
-	if (ret == SUCCESS)
-	{
-		/* Issue chosen domain warm reset. */
-		writel(WARM_RST_CTRL_VAL, WKUP_CTRL_BASE + reset_reg_offset);
-
-		ret = wait_reset_done_with_timeout(domain);
-	}
-
-	if (ret == SUCCESS)
-	{
-		/* WKUP_PSC0: Enable WKUPMCU2MAIN bridge */
-		dev = device_lookup(J784S4_DEV_WKUPMCU2MAIN_VD);
-		soc_device_ret_enable(dev);
-		device_enable(dev);
-
-		/* Check device state of WKUPMCU2MAIN bridge */
-		while (device_get_state(dev) != 1U)
-		{
-			osal_delay(RESET_DELAY_PER_ITERATION_US);
-		}
-
-		/* PSC0: Enable MAIN2WKUPMCU bridge */
-		dev = device_lookup(J784S4_DEV_MAIN2WKUPMCU_VD);
-		soc_device_ret_enable(dev);
-		device_enable(dev);
-
-		/* Check device state of MAIN2WKUPMCU bridge */
-		while (device_get_state(dev) != 1U)
-		{
-			osal_delay(RESET_DELAY_PER_ITERATION_US);
-		}
-
-		/* Wait till Main MMR is initialized*/
-		osal_delay(350);
-	}
-	return ret;
-}
-#endif
-
 void SBL_runPBIST(uint32_t instanceId)
 {
     int32_t testResult = 0;
@@ -296,15 +111,30 @@ int32_t SBL_swResetMainDomain(void)
 {
     int32_t retVal = E_FAIL;
 
-    mmr_unlock_all();
-#if defined (SOC_J721S2)
-    /* Custom Main Domain Reset sequence for J721S2 */
-    retVal = j721s2_sys_reset_handler(DEVGRP_01);
-#elif defined (SOC_J784S4) || defined (SOC_J742S2)
-    /* Custom Main Domain Reset sequence for J784S4 */
-    retVal = j784s4_sys_reset_handler(DEVGRP_01);
-#endif
-    mmr_lock_all();
+    struct tisci_msg_sys_reset_req  request;
+    struct tisci_msg_sys_reset_resp response = {0};
+
+    Sciclient_ReqPrm_t  reqParam  = {0};
+    Sciclient_RespPrm_t respParam = {0};
+
+    memset(&request, 0, sizeof(request));
+    request.domain = 0x2; /* 0x2 corresponds to the MAIN domain */
+
+    reqParam.messageType      = (uint16_t) TISCI_MSG_SYS_RESET;
+    reqParam.flags            = (uint32_t) TISCI_MSG_FLAG_AOP;
+    reqParam.pReqPayload      = (const uint8_t *) &request;
+    reqParam.reqPayloadSize   = (uint32_t) sizeof (request);
+    reqParam.timeout          = (uint32_t) SCICLIENT_SERVICE_WAIT_FOREVER;
+    respParam.flags           = (uint32_t) 0;   /* Populated by the API */
+    respParam.pRespPayload    = (uint8_t *) &response;
+    respParam.respPayloadSize = (uint32_t) sizeof (response);
+
+    retVal = Sciclient_service(&reqParam, &respParam);
+    if (((respParam.flags & TISCI_MSG_FLAG_ACK) == 0) || (retVal != CSL_PASS))
+    {
+        SBL_log(SBL_LOG_ERR,"SBL_swResetMainDomain failed, retVal = %d\n resp flag = 0x%08x\n",
+                     retVal, respParam.flags);
+    }
 
     return retVal;
 }
@@ -350,7 +180,7 @@ void SBL_mainDomainBootSetup(void)
                                                        .boardConfigSize = boardCfgInfo.boardCfgLowSecSize,
                                                        .devGrp = DEVGRP_01
                                                       };
-    
+
     retVal = Sciclient_boardCfg(&bootAppBoardCfgPrms);
     if (retVal != CSL_PASS)
     {
@@ -371,13 +201,13 @@ void SBL_mainDomainBootSetup(void)
     {
          SBL_log(SBL_LOG_MAX,"Sciclient_boardCfgSec() failed.\n");
     }
-    
+
     /* Init Pinmux */
     if(Board_init(BOARD_INIT_PINMUX_CONFIG) != BOARD_SOK)
 	{
        SBL_log(SBL_LOG_ERR,"Board_init failed for BOARD_INIT_PINMUX_CONFIG\n");
 	}
-	
+
     /* Init PLLS */
     Board_init(BOARD_INIT_PLL_MAIN);
 
@@ -391,7 +221,7 @@ void SBL_mainDomainBootSetup(void)
 	{
        SBL_log(SBL_LOG_ERR,"Board_init failed for BOARD_INIT_MODULE_CLOCK\n");
 	}
-	
+
 	/* Unlock CTRL MMR */
 	SBL_log(SBL_LOG_MAX, "Unlocking CTRL MMRs ...");
     if(Board_init(BOARD_INIT_UNLOCK_MMR) != BOARD_SOK)
@@ -404,11 +234,11 @@ void SBL_mainDomainBootSetup(void)
     /* Set eMMC1CLKSEL */
     #define EMMC1_CLKSEL_ADDR (0x001080B4)
     *(unsigned int *)(EMMC1_CLKSEL_ADDR) = 0x0;
-    
+
     /* Set VPACCLKSEL */
     #define VPAC_CLKSEL_ADDR (0x001080F0)
     *(unsigned int *)(VPAC_CLKSEL_ADDR) = 0x1;
-#endif 
+#endif
 }
 
 void SBL_unlockPllMmrs(void)
@@ -472,13 +302,13 @@ void SBL_bistMainDomainReset(void)
         };
     #elif defined(SOC_J721S2)
     uint32_t PBIST_INSTANCES[NUM_BIST_TESTS]= {
-        PBIST_INSTANCE_MAININFRA_1, 
+        PBIST_INSTANCE_MAININFRA_1,
         PBIST_INSTANCE_MAININFRA_0,
         PBIST_INSTANCE_HC,
         PBIST_INSTANCE_NAVSS,
         PBIST_INSTANCE_CODEC_1,
         PBIST_INSTANCE_DSS
-        };    
+        };
     #endif
 
     status = Sciclient_getDefaultBoardCfgInfo(&boardCfgInfo);
@@ -503,7 +333,7 @@ void SBL_bistMainDomainReset(void)
     {
         SBL_runPBIST(PBIST_INSTANCES[i]);
 	 }
-    
+
     /* Reset Main Domain */
     SBL_log(SBL_LOG_MIN, "Resetting Main Domain ...");
     status = SBL_swResetMainDomain();
@@ -535,6 +365,13 @@ void SBL_bistMainDomainReset(void)
     if(CSL_PASS != status)
     {
         SBL_log(SBL_LOG_ERR, "Board_moduleClockInitMain FAILED!!\n");
+    }
+
+    /* Re-configure Firewalls in Main Domain */
+    status = SBL_SciclientReconfigureFirewalls();
+    if(CSL_PASS != status)
+    {
+        SBL_log(SBL_LOG_ERR, "SBL_SciclientReconfigureFirewalls FAILED!!\n");
     }
 }
 

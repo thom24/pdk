@@ -78,7 +78,7 @@ typedef struct
 /**
  * @brief - SBL_SciClientInit() - function to do load DMSC firmware.
  *
- * @param   devGroup - Indicate which dev group to use  
+ * @param   devGroup - Indicate which dev group to use
  *
  * @return - none
  *      Loops forever if error occurs
@@ -134,6 +134,16 @@ uint32_t SBL_IsAuthReq(void);
  *
  */
 int32_t SBL_disableFwlRegion(struct tisci_msg_fwl_get_firewall_region_req* reqGetFwCtrl, uint32_t numRegions, uint32_t disableRegion);
+
+/**
+ * @brief - SBL_SciclientReconfigureFirewalls() - Function to reconfigure firewall regions
+ *
+ * @param none
+ *
+ * @return CSL_PASS on success, CSL_EFAIL failure
+ *
+ */
+int32_t SBL_SciclientReconfigureFirewalls();
 
 extern const struct tisci_boardcfg_pm gBoardConfigLow_pm;
 

@@ -317,7 +317,7 @@ int main()
     /* Profile point after sciclient boot notification and before sciclient init */
     SBL_ADD_PROFILE_POINT;
 #endif
-    
+
     /* Following profile points were added to remove SBL Revision print time */
     SBL_ADD_PROFILE_POINT;
     SBL_log(SBL_LOG_MIN, "%s (%s - %s)\n", SBL_VERSION_STR, __DATE__, __TIME__);
@@ -359,17 +359,17 @@ int main()
     SBL_enableEmmcBoot0();
 #endif
 
-/* Run BISTs and Reset Main Domain before loading TIFS */
-#if defined (SBL_ENABLE_BIST)
-    SBL_bistMainDomainReset();
-#endif
-
 #if defined(SBL_COMBINED_BOOT)
     /* SciClient init for ROM combined boot image */
     SBL_SciClientCombinedBootInit(devGroup);
 #else
     /* Load SYSFW. */
     SBL_SciClientInit(devGroup);
+#endif
+
+/* Run BISTs and Reset Main Domain after loading TIFS */
+#if defined (SBL_ENABLE_BIST)
+    SBL_bistMainDomainReset();
 #endif
 
 /* Patch for errata ID: i2437 */
@@ -426,7 +426,7 @@ SBL_log(SBL_LOG_MAX,"done.\n");
 #if !defined(SBL_USE_MCU_DOMAIN_ONLY)
 #if defined(SOC_J721S2) || defined(SOC_J784S4) || defined(SOC_J742S2)
 
-    /* Change the GTC Parent to MAIN_PLL3_HSDIV1_CLKOUT 
+    /* Change the GTC Parent to MAIN_PLL3_HSDIV1_CLKOUT
        Reason :
         - for J721S2
             - MAIN_PLL3 default frequency is 2 GHz
@@ -435,14 +435,14 @@ SBL_log(SBL_LOG_MAX,"done.\n");
             - MAIN_PLL3 default frequency is 2.5 GHz
             - MAIN_PLL3_HSDIV1_CLKOUT, MAIN_PLL3_HSDIV0_CLKOUT has the same divider value of 10
         - By defalult MAIN_PLL3_HSDIV1_CLKOUT (first input parent of the GTC mux) is given as an input to the GTC
-        - MAIN_PLL3_HSDIV0_CLKOUT is given as input to the CPSW2G RGMI. CPSW2G RGMI needs 250MHz and GTC needs 200 MHz 
+        - MAIN_PLL3_HSDIV0_CLKOUT is given as input to the CPSW2G RGMI. CPSW2G RGMI needs 250MHz and GTC needs 200 MHz
         - It is not possible to have 250 MHz for MAIN_PLL3_HSDIV0_CLKOUT (divider of 8 in case of J721S2 and 10 incase of J784S4/J742S2)
           and 200 MHz for MAIN_PLL3_HSDIV1_CLKOUT (divider of 8 in case of J721S2 and 10 incase of J784S4/J742S2) with the same MAIN_PLL3 frequency.
         - So change the parent of GTC clock to MAIN_PLL0_HSDIV6_CLKOUT */
-    
+
     SBL_log(SBL_LOG_MAX, "Setting GTC clock parent frequency.... \n");
-    retVal = Sciclient_pmSetModuleClkParent(TISCI_DEV_GTC0, 
-                                            TISCI_DEV_GTC0_GTC_CLK, 
+    retVal = Sciclient_pmSetModuleClkParent(TISCI_DEV_GTC0,
+                                            TISCI_DEV_GTC0_GTC_CLK,
                                             TISCI_DEV_GTC0_GTC_CLK_PARENT_POSTDIV3_16FFT_MAIN_0_HSDIVOUT6_CLK,
                                             SCICLIENT_SERVICE_WAIT_FOREVER);
     if (CSL_PASS != retVal)
@@ -544,8 +544,8 @@ SBL_log(SBL_LOG_MAX,"done.\n");
     /*Adding a profile point after EEPROM data copying and before HSM Core Boot Image copying*/
     SBL_ADD_PROFILE_POINT;
 
-/* Defined separate target for sbl uart i.e sbl_hsm_boot_uart_img to boot HSM core 
-   For MMCSD, OSPI NOR, OSPI NAND boot HSM core will be boot in with the normal sbl targets i.e 
+/* Defined separate target for sbl uart i.e sbl_hsm_boot_uart_img to boot HSM core
+   For MMCSD, OSPI NOR, OSPI NAND boot HSM core will be boot in with the normal sbl targets i.e
    sbl_mmcsd_img_hs, sbl_ospi_img_hs and sbl_ospi_nand_img_hs if hsm.bin is present else SBL proceeds to boot appimage */
 #if ((defined(SOC_J721S2) || defined(SOC_J784S4) || defined (SOC_J742S2)) && (defined(BOOT_OSPI) || defined(BOOT_MMCSD) || (defined(BOOT_UART) && defined(SECURE_HSM_BOOT))))
     SBL_log(SBL_LOG_MAX, "Booting HSM core ... \n");
@@ -572,7 +572,7 @@ SBL_log(SBL_LOG_MAX,"done.\n");
 #endif
 
     SBL_log(SBL_LOG_MAX, "Begin parsing user application\n");
-    
+
     if (retVal != CSL_PASS)
     {
 #if !defined(BOOT_PERF)

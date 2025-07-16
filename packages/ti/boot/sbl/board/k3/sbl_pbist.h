@@ -98,22 +98,6 @@ extern "C" {
 #define PLL28_LOCKKEY1                                 (0x0069C014U)
 #endif
 
-/* Main Domain Reset */
-#if defined (SOC_J721S2)
-#define J721S2_DEV_MAIN2WKUPMCU_VD                     (181U)
-#define J721S2_DEV_WKUPMCU2MAIN_VD                     (366U)
-#elif defined (SOC_J784S4) || defined (SOC_J742S2)
-#define J784S4_DEV_MAIN2WKUPMCU_VD                     (244U)
-#define J784S4_DEV_WKUPMCU2MAIN_VD                     (408U)
-#endif
-#define RESET_DELAY_PER_ITERATION_US                   (1U)
-#define RESET_WAIT_TIMEOUT                             (10000U)
-#define CTRLMMR_WKUP_RST_STAT                          (0x18178U)
-#define CTRLMMR_WKUP_MAIN_WARM_RST_CTRL                (0x18174U)
-#define WARM_RST_CTRL_VAL                              (0x60000)
-#define MAIN_RST_DONE_MASK                             (0x1U << 0U)
-#define WKUP_CTRL_BASE                                 (0x43000000U)
-
 /* ========================================================================== */
 /*                         Structure Declarations                             */
 /* ========================================================================== */
@@ -159,10 +143,10 @@ void SBL_mainDomainBootSetup(void);
 
 /**
  * \brief  Function to perform BIST and reset Main Domain before TIFS Load
- * 
+ *
  * \param  None
- * 
- * \return None 
+ *
+ * \return None
  */
 void SBL_bistMainDomainReset(void);
 
