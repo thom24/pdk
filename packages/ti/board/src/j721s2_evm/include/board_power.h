@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright (c) 2023 Texas Instruments Incorporated - http://www.ti.com
+ * Copyright (c) 2023-2025 Texas Instruments Incorporated - http://www.ti.com
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions
@@ -56,12 +56,17 @@ extern "C" {
 #include <stdio.h>
 #include <stdbool.h>
 
+/* PMIC Register offsets */
 #define TPS6594X_REG_DEV_REV                     (0x01U)
+#define TPS6594X_GPIO4_CONF                      (0x34U)
+#define TPS6594X_MASK_GPIO1_8_FALL               (0x4FU)
+#define TPS6594X_INT_GPIO1_8                     (0x64U)
 #define TPS6594X_INT_STARTUP                     (0x65U)
 #define TPS6594X_INT_MISC                        (0x66U)
-#define TPS6594X_CONFIG_1                        (0x7dU)
+#define TPS6594X_CONFIG_1                        (0x7DU)
 #define TPS6594X_FSM_I2C_TRIGGERS                (0x85U)
 #define TPS6594X_FSM_NSLEEP_TRIGGERS             (0x86U)
+#define TPS6594X_RTC_CTRL_2                      (0xC3U)
 
 #define TPS6594X_DEV_REV_DEV_ID                  (0xffU)
 
@@ -86,6 +91,14 @@ extern "C" {
 #define TPS6594X_RTC_CTRL_REG_GET_TIME           (1 << 6)
 #define TPS6594X_RTC_CTRL_REG_STOP_RTC           (1 << 0)
 #define TPS6594X_RTC_INTERRUPTS_REG_IT_ALARM     (1 << 3)
+
+#define TPS6594X_GPIO4_CONF_LP_WKUP1             (6 << 5)
+
+#define TPS6594X_RTC_CTRL_2_LP_STANDBY_SEL       (1 << 3)
+
+#define TPS6594X_INT_GPIO1_8_GPIO4_INT           (1 << 3)
+
+#define TPS6594X_I2C_WR_DELAY                    (20000U)
 
 /**
  *  \brief    Function to power off the PMIC.
