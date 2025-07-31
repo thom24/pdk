@@ -101,6 +101,13 @@ static bool Sciclient_s2rCleanL3Cache(void);
  * which is placed in BTCM at address SCICLIENT_S2R_SRAM_CODE_ADDRESS */
 static void Sciclient_jmpToS2R(uint32_t mode);
 
+Sciclient_LpmData gSciclientLpmData = {
+    .lpm_mode = 0xFFU,
+    .suspend_initiator = 0xFFU,
+    .lpm_rsvd1 = 0xFFFFU,
+    .lpm_rsvd2 = 0xFFFFFFFFU,
+};
+
 /* ========================================================================== */
 /*                          Function Definitions                              */
 /* ========================================================================== */
@@ -149,6 +156,24 @@ int32_t Sciclient_getWakeReason(uint32_t *msg_recv)
     return ret;
 }
 
+int32_t Sciclient_getSuspendMaster(uint32_t *msg_recv)
+{
+    int32_t ret = CSL_PASS;
+    struct tisci_msg_get_suspend_initiator_resp *resp =
+        (struct tisci_msg_get_suspend_initiator_resp *) msg_recv;
+
+    if (NULL == resp)
+    {
+        ret = CSL_EFAIL;
+    }
+    else
+    {
+        resp->current_initiator = gSciclientLpmData.suspend_initiator;
+    }
+
+    return ret;
+}
+
 static void Sciclient_s2rCleanAllDCache(void)
 {
     uint32_t set, way;
@@ -185,11 +210,11 @@ static bool Sciclient_s2rCleanL3Cache(void)
     return ret;
 }
 
-void S2R_goRetention(uint32_t mode)
+void Sciclient_goRetention(uint32_t mode)
 {
     if (!Sciclient_s2rCleanL3Cache())
     {
-        S2R_debugPrintf("Failed to clean L3 cache\n");
+        Sciclient_debugPrintf("Failed to clean L3 cache\n");
         Sciclient_pmDomainReset(DOMGRP_00, SCICLIENT_SERVICE_WAIT_FOREVER);
     }
 
@@ -200,7 +225,7 @@ void S2R_goRetention(uint32_t mode)
            (const void*)&gSciclientLpmSramCode[0],
            LPM_SRAM_S2R_SIZE_IN_BYTES);
 
-    S2R_debugPrintf("Suspending\n");
+    Sciclient_debugPrintf("Suspending\n");
 
     Sciclient_jmpToS2R(mode);
     /* We never reach this point as we enter into low power mode

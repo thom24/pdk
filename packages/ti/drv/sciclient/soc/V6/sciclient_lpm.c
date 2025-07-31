@@ -109,7 +109,7 @@ int32_t Sciclient_enterSleep(uint32_t *msg_recv)
     {
         (void)osal_hwip_disable();
 
-        S2R_goRetention(mode);
+        Sciclient_goRetention(mode);
         /* We never reach this point as we enter into low power mode
          * and we reload the DM during resume.
          */

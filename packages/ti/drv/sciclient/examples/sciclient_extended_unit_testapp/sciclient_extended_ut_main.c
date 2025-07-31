@@ -4760,6 +4760,67 @@ static int32_t SciclientApp_procbootTest(void)
     return sciclientProcbootTestStatus;
 }
 
+#if defined(BUILD_MCU1_0) && (defined(SOC_J7200) || defined(SOC_J784S4) || defined(SOC_J742S2))
+static int32_t SciclientApp_lpmMessagePosTest(void)
+{
+    int32_t   status                   = CSL_PASS;
+    int32_t   lpmMessagePosTestStatus  = CSL_PASS;
+
+    /* GET_SUSPEND_INITIATOR Positive test */
+    struct tisci_msg_get_suspend_initiator_req getReq = {};
+    struct tisci_msg_get_suspend_initiator_resp getResp = {};
+
+    Sciclient_RespPrm_t respPrm = {
+        .pRespPayload   = (uint8_t *) &getResp,
+        .respPayloadSize = (uint32_t) sizeof(getResp),
+    };
+
+    Sciclient_ReqPrm_t reqPrm = {
+        .messageType    = (uint16_t) TISCI_MSG_GET_SUSPEND_INITIATOR,
+        .flags          = (uint32_t) TISCI_MSG_FLAG_ACK,
+        .pReqPayload    = (const uint8_t *) &getReq,
+        .reqPayloadSize = (uint32_t) sizeof (getReq),
+        .timeout        = (uint32_t) SCICLIENT_SERVICE_WAIT_FOREVER
+    };
+
+    status = Sciclient_service(&reqPrm, &respPrm);
+
+    if(status == CSL_PASS)
+    {
+        lpmMessagePosTestStatus += CSL_PASS;
+        SciApp_printf("Sciclient_getSuspendMaster Test Passed\n");
+    }
+    else
+    {
+        lpmMessagePosTestStatus += CSL_EFAIL;
+        SciApp_printf("Sciclient_getSuspendMaster Test Failed\n");
+    }
+
+    return lpmMessagePosTestStatus;
+}
+
+static int32_t SciclientApp_lpmMessageNegTest(void)
+{
+    int32_t   status                    = CSL_PASS;
+    int32_t   lpmMessageNegTestStatus   = CSL_PASS;
+
+    /* GET_SUSPEND_INITIATOR Negative test */
+    status = Sciclient_getSuspendMaster(NULL);
+    if(status == CSL_EFAIL)
+    {
+        lpmMessageNegTestStatus += CSL_PASS;
+        SciApp_printf("Sciclient_getSuspendMaster NULL Negative Test Passed\n");
+    }
+    else
+    {
+        lpmMessageNegTestStatus += CSL_EFAIL;
+        SciApp_printf("Sciclient_getSuspendMaster NULL Negative Test Failed\n");
+    }
+
+    return lpmMessageNegTestStatus;
+}
+#endif
+
 #if !defined(BUILD_MCU1_1)
 static int32_t SciclientApp_pmMessagePosTest(void)
 {
@@ -5698,6 +5759,10 @@ static int32_t SciclientApp_pmTest(void)
         sciclientPmTestStatus += SciclientApp_pmSetMsgProxyPosTest();
         sciclientPmTestStatus += SciclientApp_pmSetCpuResetMsgProxyTest();
         sciclientPmTestStatus += SciclientApp_processPmMessageTest();
+        #if defined(BUILD_MCU1_0) && (defined(SOC_J7200) || defined(SOC_J784S4) || defined(SOC_J742S2))
+        sciclientPmTestStatus += SciclientApp_lpmMessagePosTest();
+        sciclientPmTestStatus += SciclientApp_lpmMessageNegTest();
+        #endif
         #if defined(BUILD_MCU1_0)
         sciclientPmTestStatus += SciclientApp_processRmMessageTest();
         #endif

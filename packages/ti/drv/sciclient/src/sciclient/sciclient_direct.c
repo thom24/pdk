@@ -60,6 +60,10 @@
 #include <ti/drv/sciclient/src/version/rmpmhal_version.h>
 #include <ti/drv/sciclient/src/sciclient/sciclient_trace_internal.h>
 
+#if defined(SOC_J7200) || defined(SOC_J784S4) || defined(SOC_J742S2)
+extern Sciclient_LpmData gSciclientLpmData;
+#endif
+
 /* ========================================================================== */
 /*                           Macros & Typedefs                                */
 /* ========================================================================== */
@@ -287,6 +291,7 @@ int32_t Sciclient_service (const Sciclient_ReqPrm_t *pReqPrm,
             case TISCI_MSG_ENTER_SLEEP:
             #if defined(SOC_J7200) || defined(SOC_J784S4) || defined(SOC_J742S2)
             case TISCI_MSG_LPM_WAKE_REASON:
+            case TISCI_MSG_GET_SUSPEND_INITIATOR:
             #endif
                 if (msgType == TISCI_MSG_BOARD_CONFIG_PM)
                 {
@@ -831,8 +836,17 @@ int32_t Sciclient_ProcessPmMessage(const uint32_t reqFlags  __attribute__((unuse
         case TISCI_MSG_LPM_WAKE_REASON:
             #if defined(SOC_J7200) || defined(SOC_J784S4) || defined(SOC_J742S2)
             ret = Sciclient_getWakeReason((uint32_t*)tx_msg);
-            break;
+            #else
+            ret = CSL_EFAIL;
             #endif
+            break;
+        case TISCI_MSG_GET_SUSPEND_INITIATOR:
+            #if defined(SOC_J7200) || defined(SOC_J784S4) || defined(SOC_J742S2)
+            ret = Sciclient_getSuspendMaster((uint32_t*)tx_msg);
+            #else
+            ret = CSL_EFAIL;
+            #endif
+            break;
         default:
             ret = CSL_EFAIL;
             msg_inval = (bool)true;

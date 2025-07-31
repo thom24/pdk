@@ -63,9 +63,9 @@ extern "C" {
 /* ========================================================================== */
 
 #ifdef DEBUG_SUSPEND
-#define S2R_debugPrintf UART_printf
+#define Sciclient_debugPrintf UART_printf
 #else
-#define S2R_debugPrintf(...) {};
+#define Sciclient_debugPrintf(...) {};
 #endif
 
 /* MCU_SCRATCHPAD refers to MCU_PSRAM0_RAM in MCU Domain memory map */
@@ -80,26 +80,67 @@ extern "C" {
 /*                         Structure Declarations                             */
 /* ========================================================================== */
 
-/* None */
+/**
+ * \struct Sciclient_LpmHeader
+ *
+ * \brief Lpm substructure header
+ *
+ * The structure is the header for the LPM part of PM-Boardcfg
+ *
+ * \param magic
+ * Unique value indicating this is the LPM part of PM-Boardcfg
+ *
+ * \param size
+ * Size of the entire LPM substructure including the size of this header
+ *
+ */
+typedef struct {
+    uint16_t    magic;
+    uint16_t    size;
+} __attribute__((__packed__))  Sciclient_LpmHeader;
+
+/**
+ * \struct Sciclient_LpmData
+ *
+ * \brief Lpm substructure extracted from the PM boardcfg
+ *
+ * The structure represents the LPM config part of the PM boardcfg.
+ *
+ * \param lpm_subhdr
+ * Sub-header for the LPM part of the PM-Boardcfg
+ *
+ * \param suspend_initiator
+ * Host ID of the suspend initiator
+ *
+ * \param lpm_mode
+ * Low power mode that the system will enter into
+ *
+ * \param lpm_rsvd1
+ * Reserved for future use
+ *
+ * \param lpm_rsvd2
+ * Reserved for future use
+ */
+typedef struct {
+    Sciclient_LpmHeader  lpm_subhdr;
+    uint8_t              suspend_initiator;
+    uint8_t              lpm_mode;
+    uint16_t             lpm_rsvd1;
+    uint32_t             lpm_rsvd2;
+} __attribute__((packed)) Sciclient_LpmData;
 
 /* ========================================================================== */
 /*                          Function Declarations                             */
 /* ========================================================================== */
 
 /**
- *  \brief S2R_goRetention Copy the suspend sequence to SRAM and jump to it.
+ *  \brief Sciclient_goRetention Copy the suspend sequence to SRAM and jump to it.
  *
  *  \param  mode      Low power mode that the system is entering into
  *
  *  \return None
  */
-void S2R_goRetention(uint32_t mode);
-
-/* ========================================================================== */
-/*                       Static Function Definitions                          */
-/* ========================================================================== */
-
-/* None */
+void Sciclient_goRetention(uint32_t mode);
 
 /**
  *  \brief Sciclient_getWakeReason Get the reason for wakeup from a low power mode
@@ -109,6 +150,21 @@ void S2R_goRetention(uint32_t mode);
  *  \return CSL_PASS on success, else failure
  */
 int32_t Sciclient_getWakeReason(uint32_t *msg);
+
+/**
+ *  \brief Sciclient_getSuspendMaster get the suspend master if it has been set before
+ *
+ *  \param  msg      Pointer to the tisci message
+ *
+ *  \return CSL_PASS on success, else failure
+ */
+int32_t Sciclient_getSuspendMaster(uint32_t *msg);
+
+/* ========================================================================== */
+/*                       Static Function Definitions                          */
+/* ========================================================================== */
+
+/* None */
 
 #ifdef __cplusplus
 }
