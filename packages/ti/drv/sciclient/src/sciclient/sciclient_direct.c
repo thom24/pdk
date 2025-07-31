@@ -670,6 +670,25 @@ static int32_t board_config_pm_handler(uint32_t *msg_recv)
         ret = pm_init();
     }
 
+    #if defined(SOC_J7200) || defined(SOC_J784S4) || defined(SOC_J742S2)
+    Sciclient_LpmData *lpmLocal;
+    bool lpmBcfgValid = is_lpm_boardcfg_valid();
+    if (lpmBcfgValid == true)
+    {
+        lpmLocal = (Sciclient_LpmData *) boardcfg_pm_extract_lpm_cfg();
+        if (lpmLocal == NULL)
+        {
+            ret = CSL_EFAIL;
+        }
+
+        if (ret == CSL_PASS)
+        {
+            gSciclientLpmData.suspend_initiator = lpmLocal->suspend_initiator;
+            gSciclientLpmData.lpm_mode = lpmLocal->lpm_mode;
+        }
+    }
+    #endif
+
     return ret;
 }
 
