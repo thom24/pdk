@@ -15,6 +15,11 @@
 
 #define CORE_TOTAL_SIZE 0x01000000 /* 16MB (IPC_DATA_SIZE + R5F_MEM_TEXT_SIZE + R5F_MEM_DATA_SIZE + DDR_SPACE_SIZE) */
 
+/* For MCU1_0, DDR_SPACE_SIZE = MCU1_0_EFFECTIVE_DDR_SIZE + MCU1_0_LPM_BUFFER_SIZE */
+
+#define MCU1_0_LPM_BUFFER_SIZE      0x40000  /* 256KB */
+#define MCU1_0_EFFECTIVE_DDR_SIZE   0xBC0000 /* (12MB - 256KB) */
+
 /*-----------------------------*/
 /* Start address for each core */ 
 /*-----------------------------*/
@@ -41,6 +46,7 @@
 #define MCU1_0_MEM_TEXT_BASE     MCU1_0_EXT_DATA_BASE     + EXT_DATA_SIZE
 #define MCU1_0_MEM_DATA_BASE     MCU1_0_MEM_TEXT_BASE     + MEM_TEXT_SIZE
 #define MCU1_0_DDR_SPACE_BASE    MCU1_0_MEM_DATA_BASE     + MEM_DATA_SIZE
+#define MCU1_0_LPM_SPACE_BASE    MCU1_0_DDR_SPACE_BASE    + MCU1_0_EFFECTIVE_DDR_SIZE
 /*--------------------------- MCU R5FSS0 CORE1 --------------------------*/
 #define MCU1_1_IPC_DATA_BASE     MCU1_1_ALLOCATED_START
 #define MCU1_1_EXT_DATA_BASE     MCU1_1_IPC_DATA_BASE     + IPC_DATA_SIZE

@@ -10,6 +10,7 @@
 --retain="*(.abortStack)"
 --retain="*(.undStack)"
 --retain="*(.svcStack)"
+--retain="*(.ctx_buffer)"
 
 --fill_value=0
 --stack_size=0x4000
@@ -112,6 +113,11 @@ SECTIONS
     /* USB or any other LLD buffer for benchmarking */
     .benchmark_buffer (NOLOAD) {} align (8)     > __CORE_DDR_SPACE
     ipc_data_buffer (NOINIT) : {} palign(128)	> __CORE_DDR_SPACE
+
+#ifdef __LPM_CTX_BUFFER
+    .ctx_buffer (NOLOAD) : { . = . + 256K; } palign(128) > __LPM_CTX_BUFFER
+#endif
+
     .resource_table          : 
     {
         __RESOURCE_TABLE = .;
