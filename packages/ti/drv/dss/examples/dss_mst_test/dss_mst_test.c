@@ -39,6 +39,11 @@
  *  Defaults for 4 Stream : VP1,VP3 - 1080P; VP2,VP4 - 720P
  */
 
+/* The default is for VP2 and VP4, uncomment any one of the below macro based the VP Choice you want */
+// #define MST_TEST_FOR_TWO_STREAMS_VP2_AND_3
+#define MST_TEST_FOR_TWO_STREAMS_VP2_AND_4
+// #define MST_TEST_FOR_TWO_STREAMS_VP1_AND_3
+
 /* ========================================================================== */
 /*                             Include Files                                  */
 /* ========================================================================== */
@@ -51,10 +56,15 @@
 #include <ti/drv/dss/examples/utils/app_utils.h>
 #include <dss_mst_buffer1.h>
 #include <dss_mst_buffer2.h>
-#if defined (MST_TEST_FOR_FOUR_STREAMS)
-#include <dss_mst_test4.h>
-#else /* for two streams */ 
-#include <dss_mst_test.h>
+
+#if defined (MST_TEST_FOR_TWO_STREAMS_VP2_AND_3)
+#include <dss_mst_test_vp23.h>
+#elif defined (MST_TEST_FOR_TWO_STREAMS_VP2_AND_4)
+#include <dss_mst_test_vp24.h>
+#elif defined (MST_TEST_FOR_TWO_STREAMS_VP1_AND_3)
+#include <dss_mst_test_vp13.h>
+#else 
+#include <dss_mst_test_vp12.h>
 #endif
 
 /* ========================================================================== */
@@ -82,8 +92,9 @@ static int32_t DssMst_runTest(void);
 static void DssMst_initParams(DssMst_testConfig *appObj, uint32_t streamId);
 static int32_t DssMst_allocAndQueueFrames(DssMst_dispInstObj *instObj, uint32_t streamId);
 static int32_t DssMst_pipeCbFxn(Fvid2_Handle handle, void *appData);
-static int32_t DssMst_configureClock(void);
 static int32_t DssMst_commonDctrlConfig(DssMst_testConfig *appObj, uint32_t streamId);
+static int32_t DssMst_configureClockN(uint64_t clk1Rate, uint64_t clk2Rate);
+static void DssMst_printClkFreq();
 void DssMst_frameUpdate(void *a0, void*a1);
 
 /* ========================================================================== */
@@ -111,7 +122,7 @@ int32_t DssMst_test(void)
 {
     int32_t retVal = FVID2_SOK;
 
-    retVal = DssMst_configureClock();    
+    retVal = DssMst_configureClockN(CLOCK1_RATE, CLOCK2_RATE);    
     DssMst_init();
 
     DssMst_print("DSS display application started...\r\n");
@@ -837,11 +848,9 @@ void DssMst_print(const char *format, ...)
     va_end(arguments);
 }
 
-static int32_t DssMst_configureClock()
+static int32_t DssMst_configureClockN(uint64_t clk1Rate, uint64_t clk2Rate)
 {
     int32_t status = CSL_PASS;
-    uint32_t clockStatus;
-    uint64_t minRate, respClkRate;
     
     /* Configure Clock for VP1 , PLL16 */
     /* Same PLL is used for VP1 and VP3 input */    
@@ -875,115 +884,101 @@ static int32_t DssMst_configureClock()
         DssMst_print("\n TISCI_DEV_DSS0 device shutdown NOT successful !!!\r\n");
     }
 
-    /* Checking if the required pixel clock can be set by the system firmware. */
-    minRate = DSS_MST_1080P_PIXEL_CLK;
-    status = Sciclient_pmQueryModuleClkFreq(TISCI_DEV_DSS0,
-                                        TISCI_DEV_DSS0_DSS_INST0_DPI_0_IN_2X_CLK_PARENT_HSDIV1_16FFT_MAIN_16_HSDIVOUT0_CLK,
-                                        minRate,
-                                        &respClkRate,
-                                        SCICLIENT_SERVICE_WAIT_FOREVER);
-    if(status == CSL_PASS)
-    {
-        DssMst_print("\n TISCI_DEV_DSS0_DSS_INST0_DPI_0_IN_2X_CLK_PARENT_HSDIV1_16FFT_MAIN_16_HSDIVOUT0_CLK possible rate = %lld Hz\r\n", respClkRate);
-    } else {
-        DssMst_print("\n TISCI_DEV_DSS0_DSS_INST0_DPI_0_IN_2X_CLK_PARENT_HSDIV1_16FFT_MAIN_16_HSDIVOUT0_CLK requested rate range NOT possible !!\r\n");
-    }
-    if(status == CSL_PASS)
-    {
-        /* Check if the clock is enabled or not. */
-        status = Sciclient_pmModuleGetClkStatus(TISCI_DEV_DSS0,
-                                                TISCI_DEV_DSS0_DSS_INST0_DPI_0_IN_2X_CLK_PARENT_HSDIV1_16FFT_MAIN_16_HSDIVOUT0_CLK,
-                                                &clockStatus,
-                                                SCICLIENT_SERVICE_WAIT_FOREVER);
-    }
-
-    if ((status == CSL_PASS) && (respClkRate >= minRate))
+    if (status == CSL_PASS)
     {
         /* Set the pixel clock. */
         status = Sciclient_pmSetModuleClkFreq(
                                     TISCI_DEV_DSS0,
-                                    TISCI_DEV_DSS0_DSS_INST0_DPI_0_IN_2X_CLK_PARENT_HSDIV1_16FFT_MAIN_16_HSDIVOUT0_CLK,
-                                    respClkRate,
-                                    TISCI_MSG_FLAG_CLOCK_ALLOW_FREQ_CHANGE,
+                                    CLOCK_ID_1,
+                                    clk1Rate,
+                                    0,
                                     SCICLIENT_SERVICE_WAIT_FOREVER);
-        if (status == CSL_PASS)
-        {
-            if (clockStatus == TISCI_MSG_VALUE_CLOCK_SW_STATE_UNREQ)
-            {
-                /* Enable the required clock. */
-                status = Sciclient_pmModuleClkRequest(
-                                                    TISCI_DEV_DSS0,
-                                                    TISCI_DEV_DSS0_DSS_INST0_DPI_0_IN_2X_CLK_PARENT_HSDIV1_16FFT_MAIN_16_HSDIVOUT0_CLK,
-                                                    TISCI_MSG_VALUE_CLOCK_SW_STATE_REQ,
-                                                    0U,
-                                                    SCICLIENT_SERVICE_WAIT_FOREVER);
-            }
-        }
     }
 
-    if(CSL_PASS == status)
+    
+    if (CSL_PASS == status)
     {
-        uint64_t clkFreq = 0;
-        status = Sciclient_pmSetModuleClkParent(TISCI_DEV_DSS0,
-            TISCI_DEV_DSS0_DSS_INST0_DPI_0_IN_2X_CLK,
-            TISCI_DEV_DSS0_DSS_INST0_DPI_0_IN_2X_CLK_PARENT_HSDIV1_16FFT_MAIN_16_HSDIVOUT0_CLK,
-            SCICLIENT_SERVICE_WAIT_FOREVER);
+        status = Sciclient_pmSetModuleClkFreq(TISCI_DEV_DSS0,
+                    CLOCK_ID_2,
+                    clk2Rate,
+                    0,
+                    SCICLIENT_SERVICE_WAIT_FOREVER);      
+    }
 
-        Sciclient_pmGetModuleClkFreq(TISCI_DEV_DSS0,
-                                    TISCI_DEV_DSS0_DSS_INST0_DPI_0_IN_2X_CLK_PARENT_HSDIV1_16FFT_MAIN_16_HSDIVOUT0_CLK,
-                                    &clkFreq,
-                                    SCICLIENT_SERVICE_WAIT_FOREVER);
-        DssMst_print("\n TISCI_DEV_DSS0_DSS_INST0_DPI_0_IN_2X_CLK_PARENT_HSDIV1_16FFT_MAIN_16_HSDIVOUT0_CLK Expected %lld and getting %lld Hz\r\n", minRate, clkFreq);
 
-        clkFreq = 0;
-        Sciclient_pmGetModuleClkFreq(TISCI_DEV_DSS0,
-                                    TISCI_DEV_DSS0_DSS_INST0_DPI_0_IN_2X_CLK,
-                                    &clkFreq,
-                                    SCICLIENT_SERVICE_WAIT_FOREVER);
-        DssMst_print("\n TISCI_DEV_DSS0_DSS_INST0_DPI_0_IN_2X_CLK Expected %lld and getting %lld Hz\r\n", minRate, clkFreq);
+    DssMst_printClkFreq();
 
-        DssMst_print("\nTISCI_DEV_DSS0_DSS_INST0_DPI_0_IN_CLK is now ENABLED !\r\n");
-        /* Enable the DSS device as clock configuration has been successful. */
-        status = Sciclient_pmSetModuleState(TISCI_DEV_DSS0,
+    status = Sciclient_pmSetModuleState(TISCI_DEV_DSS0,
             TISCI_MSG_VALUE_DEVICE_SW_STATE_ON,
             TISCI_MSG_FLAG_AOP,
             SCICLIENT_SERVICE_WAIT_FOREVER);
-    } else {
-        DssMst_print("\n TISCI_DEV_DSS0_DSS_INST0_DPI_0_IN_CLK is STILL DISABLED !!!\r\n");
-    }
 
-    /* Configure PLL17 for VP2 */
+    return status;
+}
+
+
+static void DssMst_printClkFreq()
+{
+    uint64_t clkFreq;
+    int32_t status = CSL_PASS;
+
+    printf("Finally getting the following clock frequencies !!! \n");
+
+    status = Sciclient_pmGetModuleClkFreq(TISCI_DEV_DSS0,
+        TISCI_DEV_DSS0_DSS_INST0_DPI_0_IN_2X_CLK,
+        &clkFreq,
+        SCICLIENT_SERVICE_WAIT_FOREVER);
+    
     if (CSL_PASS == status)
     {
-        uint64_t clkFreq = 0, minRate = DSS_MST_720P_PIXEL_CLK;
-        status = Sciclient_pmSetModuleClkFreq(TISCI_DEV_DSS0,
-                    TISCI_DEV_DSS0_DSS_INST0_DPI_1_IN_2X_CLK,
-                    minRate,
-                    0,
-                    SCICLIENT_SERVICE_WAIT_FOREVER);      
-        
-        if (CSL_PASS == status)
-        {
-            DssMst_print("\nSciclient_pmSetModuleClkFreq Passed for DPI1 clk \n");
-        }
-        else
-        {
-            DssMst_print("\nSciclient_pmSetModuleClkFreq failed for DPI1 clk \n");
-        }
-
-        status = Sciclient_pmGetModuleClkFreq(TISCI_DEV_DSS0,
-            TISCI_DEV_DSS0_DSS_INST0_DPI_1_IN_2X_CLK,
-            &clkFreq,
-            SCICLIENT_SERVICE_WAIT_FOREVER);
-        
-        if (CSL_PASS == status)
-        {
-            DssMst_print("\nSciclient_pmGetModuleClkFreq Passed, getting clock frequency = %lld Hz \n", clkFreq);
-        }
-        else
-        {
-            DssMst_print("\nSciclient_pmGetModuleClkFreq failed for DPI1 clk \n");
-        }
+        DssMst_print("\nSciclient_pmGetModuleClkFreq Passed, DPI0 getting clock frequency = %lld Hz \n", clkFreq);
     }
-    return status;
+    else
+    {
+        DssMst_print("\nSciclient_pmGetModuleClkFreq failed for DPI0 clk \n");
+    }
+
+
+    status = Sciclient_pmGetModuleClkFreq(TISCI_DEV_DSS0,
+        TISCI_DEV_DSS0_DSS_INST0_DPI_1_IN_2X_CLK,
+        &clkFreq,
+        SCICLIENT_SERVICE_WAIT_FOREVER);
+    
+    if (CSL_PASS == status)
+    {
+        DssMst_print("\nSciclient_pmGetModuleClkFreq Passed, DPI1 getting clock frequency = %lld Hz \n", clkFreq);
+    }
+    else
+    {
+        DssMst_print("\nSciclient_pmGetModuleClkFreq failed for DPI1 clk \n");
+    }
+
+    status = Sciclient_pmGetModuleClkFreq(TISCI_DEV_DSS0,
+        TISCI_DEV_DSS0_DSS_INST0_DPI_0_IN_2X_CLK,
+        &clkFreq,
+        SCICLIENT_SERVICE_WAIT_FOREVER);
+    
+    if (CSL_PASS == status)
+    {
+        DssMst_print("\nSciclient_pmGetModuleClkFreq Passed, DPI2 getting clock frequency = %lld Hz \n", clkFreq);
+    }
+    else
+    {
+        DssMst_print("\nSciclient_pmGetModuleClkFreq failed for DPI2 clk \n");
+    }
+
+
+    status = Sciclient_pmGetModuleClkFreq(TISCI_DEV_DSS0,
+        TISCI_DEV_DSS0_DSS_INST0_DPI_3_IN_2X_CLK,
+        &clkFreq,
+        SCICLIENT_SERVICE_WAIT_FOREVER);
+    
+    if (CSL_PASS == status)
+    {
+        DssMst_print("\nSciclient_pmGetModuleClkFreq Passed, DPI3 getting clock frequency = %lld Hz \n", clkFreq);
+    }
+    else
+    {
+        DssMst_print("\nSciclient_pmGetModuleClkFreq failed for DPI3 clk \n");
+    }
 }

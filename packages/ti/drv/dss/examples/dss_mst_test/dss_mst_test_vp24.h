@@ -69,6 +69,12 @@ extern "C" {
 #define DSS_MST_1080P_PIXEL_CLK         (148500000ULL) 
 #define DSS_MST_720P_PIXEL_CLK          (74250000U)
 
+#define CLOCK1_RATE                    (DSS_MST_1080P_PIXEL_CLK)
+#define CLOCK2_RATE                    (DSS_MST_720P_PIXEL_CLK)
+
+#define CLOCK_ID_1 TISCI_DEV_DSS0_DSS_INST0_DPI_1_IN_2X_CLK
+#define CLOCK_ID_2 TISCI_DEV_DSS0_DSS_INST0_DPI_3_IN_2X_CLK
+
 /* ========================================================================== */
 /*                         Structure Declarations                             */
 /* ========================================================================== */
@@ -389,22 +395,10 @@ Dss_DctrlPathInfo gDssMstDctrlPathInfo =
     {
         {
             .startNode = DSS_DCTRL_NODE_VID1,
-            .endNode = DSS_DCTRL_NODE_OVERLAY1,    
+            .endNode = DSS_DCTRL_NODE_OVERLAY2,    
         },
         {
             .startNode = DSS_DCTRL_NODE_VIDL1,
-            .endNode = DSS_DCTRL_NODE_OVERLAY1,
-        },
-        {
-            .startNode = DSS_DCTRL_NODE_OVERLAY1,
-            .endNode = DSS_DCTRL_NODE_VP1,
-        },
-        {
-            .startNode = DSS_DCTRL_NODE_VP1,
-            .endNode = DSS_DCTRL_NODE_EDP_MST,
-        },
-        {
-            .startNode = DSS_DCTRL_NODE_VID2,
             .endNode = DSS_DCTRL_NODE_OVERLAY2,
         },
         {
@@ -414,6 +408,18 @@ Dss_DctrlPathInfo gDssMstDctrlPathInfo =
         {
             .startNode = DSS_DCTRL_NODE_VP2,
             .endNode = DSS_DCTRL_NODE_EDP_MST,
+        },
+        {
+            .startNode = DSS_DCTRL_NODE_VID2,
+            .endNode = DSS_DCTRL_NODE_OVERLAY4,
+        },
+        {
+            .startNode = DSS_DCTRL_NODE_OVERLAY4,
+            .endNode = DSS_DCTRL_NODE_VP4,
+        },
+        {
+            .startNode = DSS_DCTRL_NODE_VP4,
+            .endNode = DSS_DCTRL_NODE_EDP_MST,
         }
     }
 };
@@ -421,13 +427,13 @@ Dss_DctrlPathInfo gDssMstDctrlPathInfo =
 DssMst_dctrlInfo gDssMstDctrlInfo[DSS_MST_NUM_STREAMS_MAX] = 
 {
     {
-        CSL_DSS_VP_ID_1,
-        CSL_DSS_OVERLAY_ID_1,
+        CSL_DSS_VP_ID_2,
+        CSL_DSS_OVERLAY_ID_2,
         FVID2_STD_1080P_60
     },
     {
-        CSL_DSS_VP_ID_2,
-        CSL_DSS_OVERLAY_ID_2,
+        CSL_DSS_VP_ID_4,
+        CSL_DSS_OVERLAY_ID_4,
         FVID2_STD_720P_60
     },
     {

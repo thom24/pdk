@@ -103,6 +103,7 @@ typedef struct
     uint32_t hpdInProgress;
     uint32_t hpdPending;
     uint32_t numStreams;
+    uint32_t streamIds[DP_MAX_NUMBER_OF_STREAMS];
     Dss_DctrlDisplayPortVideoState videoState;
     Dss_DctrlDisplayPortVideoMode videoMode[DP_MAX_NUMBER_OF_STREAMS];
     uint32_t isHpdSupported;
@@ -186,6 +187,7 @@ int32_t Dss_dctrlDrvDisableVideoDP(void)
 int32_t Dss_dctrlDrvEnableVideoDP(const Fvid2_ModeInfo *mInfo[DP_MAX_NUMBER_OF_STREAMS],
                                   uint32_t hsyncPolarity[DP_MAX_NUMBER_OF_STREAMS],
                                   uint32_t vsyncPolarity[DP_MAX_NUMBER_OF_STREAMS],
+                                  uint32_t streamIds[DP_MAX_NUMBER_OF_STREAMS],
                                   uint32_t numStreams)
 {
     int32_t retVal = FVID2_SOK;
@@ -216,25 +218,29 @@ int32_t Dss_dctrlDrvEnableVideoDP(const Fvid2_ModeInfo *mInfo[DP_MAX_NUMBER_OF_S
      * params passed by app, and when all parameters not
      * provided, make a good guess whether to continue or not
      */
-    for (uint32_t streamId = 0U; streamId < numStreams; streamId++)
+
+    GT_1trace(DssTrace, GT_INFO, "numStreams = %d\n\r", numStreams);
+
+    for (uint32_t streamCnt = 0U; streamCnt < numStreams; streamCnt++)
     {
-        if(FVID2_STD_CUSTOM != mInfo[streamId]->standard)
+        pObj->streamIds[streamCnt] = streamIds[streamCnt];
+        if(FVID2_STD_CUSTOM != mInfo[streamCnt]->standard)
         {
             numStdModes = sizeof (gDpStdModeInfo) / sizeof (Fvid2_ModeInfo);
             for (modeCnt = 0U; modeCnt < numStdModes; modeCnt++)
             {
-                if (mInfo[streamId]->standard == gDpStdModeInfo[modeCnt].standard)
+                if (mInfo[streamCnt]->standard == gDpStdModeInfo[modeCnt].standard)
                 {
-                    pObj->videoMode[streamId].width    = gDpStdModeInfo[modeCnt].width;
-                    pObj->videoMode[streamId].height   = gDpStdModeInfo[modeCnt].height;
-                    pObj->videoMode[streamId].hfp      = gDpStdModeInfo[modeCnt].hFrontPorch;
-                    pObj->videoMode[streamId].hsw      = gDpStdModeInfo[modeCnt].hSyncLen;
-                    pObj->videoMode[streamId].hbp      = gDpStdModeInfo[modeCnt].hBackPorch;
-                    pObj->videoMode[streamId].vfp      = gDpStdModeInfo[modeCnt].vFrontPorch;
-                    pObj->videoMode[streamId].vsw      = gDpStdModeInfo[modeCnt].vSyncLen;
-                    pObj->videoMode[streamId].vbp      = gDpStdModeInfo[modeCnt].vBackPorch;
-                    pObj->videoMode[streamId].pclk     = gDpStdModeInfo[modeCnt].pixelClock;
-                    pObj->videoMode[streamId].scanMode = gDpStdModeInfo[modeCnt].scanFormat;
+                    pObj->videoMode[streamCnt].width    = gDpStdModeInfo[modeCnt].width;
+                    pObj->videoMode[streamCnt].height   = gDpStdModeInfo[modeCnt].height;
+                    pObj->videoMode[streamCnt].hfp      = gDpStdModeInfo[modeCnt].hFrontPorch;
+                    pObj->videoMode[streamCnt].hsw      = gDpStdModeInfo[modeCnt].hSyncLen;
+                    pObj->videoMode[streamCnt].hbp      = gDpStdModeInfo[modeCnt].hBackPorch;
+                    pObj->videoMode[streamCnt].vfp      = gDpStdModeInfo[modeCnt].vFrontPorch;
+                    pObj->videoMode[streamCnt].vsw      = gDpStdModeInfo[modeCnt].vSyncLen;
+                    pObj->videoMode[streamCnt].vbp      = gDpStdModeInfo[modeCnt].vBackPorch;
+                    pObj->videoMode[streamCnt].pclk     = gDpStdModeInfo[modeCnt].pixelClock;
+                    pObj->videoMode[streamCnt].scanMode = gDpStdModeInfo[modeCnt].scanFormat;
                     break;
                 }
             }
@@ -245,20 +251,20 @@ int32_t Dss_dctrlDrvEnableVideoDP(const Fvid2_ModeInfo *mInfo[DP_MAX_NUMBER_OF_S
         }
         else
         {
-            pObj->videoMode[streamId].width    = mInfo[streamId]->width;
-            pObj->videoMode[streamId].height   = mInfo[streamId]->height;
-            pObj->videoMode[streamId].hfp      = mInfo[streamId]->hFrontPorch;
-            pObj->videoMode[streamId].hsw      = mInfo[streamId]->hSyncLen;
-            pObj->videoMode[streamId].hbp      = mInfo[streamId]->hBackPorch;
-            pObj->videoMode[streamId].vfp      = mInfo[streamId]->vFrontPorch;
-            pObj->videoMode[streamId].vsw      = mInfo[streamId]->vSyncLen;
-            pObj->videoMode[streamId].vbp      = mInfo[streamId]->vBackPorch;
-            pObj->videoMode[streamId].pclk     = mInfo[streamId]->pixelClock;
-            pObj->videoMode[streamId].scanMode = mInfo[streamId]->scanFormat;
+            pObj->videoMode[streamCnt].width    = mInfo[streamCnt]->width;
+            pObj->videoMode[streamCnt].height   = mInfo[streamCnt]->height;
+            pObj->videoMode[streamCnt].hfp      = mInfo[streamCnt]->hFrontPorch;
+            pObj->videoMode[streamCnt].hsw      = mInfo[streamCnt]->hSyncLen;
+            pObj->videoMode[streamCnt].hbp      = mInfo[streamCnt]->hBackPorch;
+            pObj->videoMode[streamCnt].vfp      = mInfo[streamCnt]->vFrontPorch;
+            pObj->videoMode[streamCnt].vsw      = mInfo[streamCnt]->vSyncLen;
+            pObj->videoMode[streamCnt].vbp      = mInfo[streamCnt]->vBackPorch;
+            pObj->videoMode[streamCnt].pclk     = mInfo[streamCnt]->pixelClock;
+            pObj->videoMode[streamCnt].scanMode = mInfo[streamCnt]->scanFormat;
         }
 
-        pObj->videoMode[streamId].hsyncPol = hsyncPolarity[streamId];
-        pObj->videoMode[streamId].vsyncPol = vsyncPolarity[streamId];
+        pObj->videoMode[streamCnt].hsyncPol = hsyncPolarity[streamCnt];
+        pObj->videoMode[streamCnt].vsyncPol = vsyncPolarity[streamCnt];
     }
     /*
      * We are supposed to be IDLE when this function is called
@@ -361,8 +367,11 @@ int32_t Dss_dctrlDrvInitDp(uint32_t isHpdSupported, uint32_t multilinkPhyType, u
     /* This is by default set to 0 for J784S4, still setting explicitly. */
     CSL_REG32_WR(CSL_CTRL_MMR0_CFG0_BASE + CSL_MAIN_CTRL_MMR_CFG0_SERDES4_CLKSEL, 0x0);
 #endif
-    /* Set DPTX_SRC_CFG, 0:vif0_en, 1:vif_1_en, 2:vif_2_en, 3: vif_3_en, 4: vif_0_sel, TBD */
-    CSL_REG32_WR(CSL_DSS_EDP0_INTG_CFG_VP_BASE + CSL_DPTX_DPTX_SRC_CFG, 0x1F);
+    /* Set DPTX_SRC_CFG, 0:vif0_en, 1:vif_1_en, 2:vif_2_en, 3: vif_3_en, 4: vif_0_sel, 
+     * 5: vif_1_sel, 6: vif_2_sel, 7: vif_3_sel
+     * For vif_i_sel we are setting the bit to 1 to select dpi2,3,4,5 viz vp1,2,3,4 
+     * respectively, dpi0,1 are tied off as per clocking architecture.*/
+    CSL_REG32_WR(CSL_DSS_EDP0_INTG_CFG_VP_BASE + CSL_DPTX_DPTX_SRC_CFG, 0xFF);
 
     retVal = Dss_dctrlDrvInitDPTX(isHpdSupported, multilinkPhyType, isMstEnabled);
 
@@ -615,50 +624,50 @@ static int32_t Dss_dctrlDrvDpStartVideo(Dss_DctrlDisplayPortDrvObj *pObj)
     DP_AudioVideoClkCfg clkCfg;
     uint32_t numStreams = pObj->numStreams;
     uint32_t isMstEnabled = pObj->isMstEnabled;
-    uint32_t streamId;
+    uint32_t streamCnt;
     DP_VideoParameters videoParams[DP_MAX_NUMBER_OF_STREAMS];
     clkCfg.videoClockEnable   = BTRUE;
     clkCfg.audioClockEnable   = BTRUE;
     clkCfg.pktDataClockEnable = BTRUE;
 
-    for (streamId = 0; streamId < numStreams; streamId++)
+    for (streamCnt = 0; streamCnt < numStreams; streamCnt++)
     {
-        videoParams[streamId].bitsPerSubpixel    = 8;
-        videoParams[streamId].pxEncFormat        = DP_PXENC_PXL_RGB;
-        videoParams[streamId].stereoVidAttr      = DP_STEREO_VIDEO_LEFT;
-        videoParams[streamId].btType             = DP_BT_601;
-        videoParams[streamId].forceMiscIgnoreBit = BFALSE;
-        videoParams[streamId].alignment          = DP_ALIGN_MSB;
-        videoParams[streamId].dscEnable          = BFALSE;
+        videoParams[streamCnt].bitsPerSubpixel    = 8;
+        videoParams[streamCnt].pxEncFormat        = DP_PXENC_PXL_RGB;
+        videoParams[streamCnt].stereoVidAttr      = DP_STEREO_VIDEO_LEFT;
+        videoParams[streamCnt].btType             = DP_BT_601;
+        videoParams[streamCnt].forceMiscIgnoreBit = BFALSE;
+        videoParams[streamCnt].alignment          = DP_ALIGN_MSB;
+        videoParams[streamCnt].dscEnable          = BFALSE;
 
         /* fill the ones the driver does not care about */
-        videoParams[streamId].vicParams.vic   = 0U;
-        videoParams[streamId].vicParams.hFreq = 0.0;
-        videoParams[streamId].vicParams.vFreq = 0.0;
-        videoParams[streamId].vicParams.vicR  = 0;
-        videoParams[streamId].vicParams.vicPR = 0;
+        videoParams[streamCnt].vicParams.vic   = 0U;
+        videoParams[streamCnt].vicParams.hFreq = 0.0;
+        videoParams[streamCnt].vicParams.vFreq = 0.0;
+        videoParams[streamCnt].vicParams.vicR  = 0;
+        videoParams[streamCnt].vicParams.vicPR = 0;
 
         /* and, now the actually important ones */
-        videoParams[streamId].vicParams.hActive       = pObj->videoMode[streamId].width;
-        videoParams[streamId].vicParams.hSync         = pObj->videoMode[streamId].hsw;
-        videoParams[streamId].vicParams.hFrontPorch   = pObj->videoMode[streamId].hfp;
-        videoParams[streamId].vicParams.hBackPorch    = pObj->videoMode[streamId].hbp;
-        videoParams[streamId].vicParams.hBlank        = pObj->videoMode[streamId].hbp + pObj->videoMode[streamId].hfp + pObj->videoMode[streamId].hsw;
-        videoParams[streamId].vicParams.hTotal        = videoParams[streamId].vicParams.hBlank + videoParams[streamId].vicParams.hActive;
-        videoParams[streamId].vicParams.vActive       = pObj->videoMode[streamId].height;
-        videoParams[streamId].vicParams.vSync         = pObj->videoMode[streamId].vsw;
-        videoParams[streamId].vicParams.vFrontPorch   = pObj->videoMode[streamId].vfp;
-        videoParams[streamId].vicParams.vBackPorch    = pObj->videoMode[streamId].vbp;
-        videoParams[streamId].vicParams.vBlank        = pObj->videoMode[streamId].vbp + pObj->videoMode[streamId].vfp + pObj->videoMode[streamId].vsw;
-        videoParams[streamId].vicParams.vTotal        = videoParams[streamId].vicParams.vBlank + videoParams[streamId].vicParams.vActive;
-        videoParams[streamId].vicParams.pxlFreq       = pObj->videoMode[streamId].pclk / (float64_t)1000;
-        videoParams[streamId].vicParams.scanMode      = ((FVID2_SF_PROGRESSIVE == pObj->videoMode[streamId].scanMode) ? DP_SM_PROGRESSIVE : DP_SM_INTERLACED);
-        videoParams[streamId].vicParams.hSyncPolarity = ((FVID2_POL_HIGH == pObj->videoMode[streamId].hsyncPol) ? DP_SP_ACTIVE_HIGH : DP_SP_ACTIVE_LOW);
-        videoParams[streamId].vicParams.vSyncPolarity = ((FVID2_POL_HIGH == pObj->videoMode[streamId].vsyncPol) ? DP_SP_ACTIVE_HIGH : DP_SP_ACTIVE_LOW);
+        videoParams[streamCnt].vicParams.hActive       = pObj->videoMode[streamCnt].width;
+        videoParams[streamCnt].vicParams.hSync         = pObj->videoMode[streamCnt].hsw;
+        videoParams[streamCnt].vicParams.hFrontPorch   = pObj->videoMode[streamCnt].hfp;
+        videoParams[streamCnt].vicParams.hBackPorch    = pObj->videoMode[streamCnt].hbp;
+        videoParams[streamCnt].vicParams.hBlank        = pObj->videoMode[streamCnt].hbp + pObj->videoMode[streamCnt].hfp + pObj->videoMode[streamCnt].hsw;
+        videoParams[streamCnt].vicParams.hTotal        = videoParams[streamCnt].vicParams.hBlank + videoParams[streamCnt].vicParams.hActive;
+        videoParams[streamCnt].vicParams.vActive       = pObj->videoMode[streamCnt].height;
+        videoParams[streamCnt].vicParams.vSync         = pObj->videoMode[streamCnt].vsw;
+        videoParams[streamCnt].vicParams.vFrontPorch   = pObj->videoMode[streamCnt].vfp;
+        videoParams[streamCnt].vicParams.vBackPorch    = pObj->videoMode[streamCnt].vbp;
+        videoParams[streamCnt].vicParams.vBlank        = pObj->videoMode[streamCnt].vbp + pObj->videoMode[streamCnt].vfp + pObj->videoMode[streamCnt].vsw;
+        videoParams[streamCnt].vicParams.vTotal        = videoParams[streamCnt].vicParams.vBlank + videoParams[streamCnt].vicParams.vActive;
+        videoParams[streamCnt].vicParams.pxlFreq       = pObj->videoMode[streamCnt].pclk / (float64_t)1000;
+        videoParams[streamCnt].vicParams.scanMode      = ((FVID2_SF_PROGRESSIVE == pObj->videoMode[streamCnt].scanMode) ? DP_SM_PROGRESSIVE : DP_SM_INTERLACED);
+        videoParams[streamCnt].vicParams.hSyncPolarity = ((FVID2_POL_HIGH == pObj->videoMode[streamCnt].hsyncPol) ? DP_SP_ACTIVE_HIGH : DP_SP_ACTIVE_LOW);
+        videoParams[streamCnt].vicParams.vSyncPolarity = ((FVID2_POL_HIGH == pObj->videoMode[streamCnt].vsyncPol) ? DP_SP_ACTIVE_HIGH : DP_SP_ACTIVE_LOW);
 
         if(CDN_EOK == dpApiRet)
         {
-            dpApiRet = DP_SetVic(pObj->dpPrivData, streamId, &videoParams[streamId]);
+            dpApiRet = DP_SetVic(pObj->dpPrivData, pObj->streamIds[streamCnt], &videoParams[streamCnt]);
             if(CDN_EOK != dpApiRet)
             {
                 GT_0trace(DssTrace, GT_ERR, "error : DP_SetVic\r\n");
@@ -677,11 +686,12 @@ static int32_t Dss_dctrlDrvDpStartVideo(Dss_DctrlDisplayPortDrvObj *pObj)
         }
     }
 
-    for (streamId = 0; streamId < numStreams; streamId++)
+    for (streamCnt = 0; streamCnt < numStreams; streamCnt++)
     {
         if(CDN_EOK == dpApiRet)
         {
-            dpApiRet = DP_SetAudioVideoClkCfg(pObj->dpPrivData, streamId, &clkCfg);
+            GT_1trace(DssTrace, GT_INFO, "Clock config for stream %d\n", pObj->streamIds[streamCnt]);
+            dpApiRet = DP_SetAudioVideoClkCfg(pObj->dpPrivData, pObj->streamIds[streamCnt], &clkCfg);
             if(CDN_EOK != dpApiRet)
             {
                 GT_0trace(DssTrace, GT_ERR, "error : DP_SetAudioVideoClkCfg\r\n");
@@ -698,11 +708,12 @@ static int32_t Dss_dctrlDrvDpStartVideo(Dss_DctrlDisplayPortDrvObj *pObj)
         const DP_SinkDevice **sinkListPtr = (const DP_SinkDevice **)sinkList;
         DP_SinkDevice *sinkDevice;
         
-        for (streamId = 0; streamId < numStreams; streamId++)
+        for (streamCnt = 0; streamCnt < numStreams; streamCnt++)
         {
             if(CDN_EOK == dpApiRet)
             {
-                dpApiRet = DP_MstStreamEnable(pObj->dpPrivData, streamId);
+                GT_1trace(DssTrace, GT_INFO, "Enable stream %d\n", pObj->streamIds[streamCnt]);
+                dpApiRet = DP_MstStreamEnable(pObj->dpPrivData, pObj->streamIds[streamCnt]);
                 if (CDN_EOK != dpApiRet)
                 {
                     GT_0trace(DssTrace, GT_ERR, "error : DP_MstStreamEnable \r\n");
@@ -725,6 +736,7 @@ static int32_t Dss_dctrlDrvDpStartVideo(Dss_DctrlDisplayPortDrvObj *pObj)
         if (CDN_EOK == dpApiRet)
         {
             dpApiRet = DP_MstGetSinkCount(pObj->dpPrivData, &sinkCount);
+            GT_1trace(DssTrace, GT_INFO, "sinkCount = %d\n", sinkCount);
             if (CDN_EOK != dpApiRet || sinkCount != numStreams)
             {
                 GT_0trace(DssTrace, GT_ERR, "error : DP_MstGetSinkCount \r\n");
@@ -744,13 +756,14 @@ static int32_t Dss_dctrlDrvDpStartVideo(Dss_DctrlDisplayPortDrvObj *pObj)
 
         /* Allocate VCPI for each stream */
         
-        for (streamId = 0; streamId < numStreams; streamId++)
+        for (streamCnt = 0; streamCnt < numStreams; streamCnt++)
         {
-            sinkDevice = sinkList[streamId];
+            sinkDevice = sinkList[streamCnt];
             
             if(CDN_EOK == dpApiRet)
             {
-                dpApiRet = DP_MstAllocateVcpi(pObj->dpPrivData, streamId, sinkDevice);
+                GT_1trace(DssTrace, GT_INFO, "Allocate VCPI for stream %d\n", pObj->streamIds[streamCnt]);
+                dpApiRet = DP_MstAllocateVcpi(pObj->dpPrivData, pObj->streamIds[streamCnt], sinkDevice);
                 if (CDN_EOK != dpApiRet)
                 {
                     GT_0trace(DssTrace, GT_ERR, "error : DP_MstAllocateVcpi \r\n");

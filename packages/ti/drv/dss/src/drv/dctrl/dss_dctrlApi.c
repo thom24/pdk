@@ -1181,6 +1181,7 @@ static int32_t Dss_dctrlDrvSetVpParamsIoctl(
     const Fvid2_ModeInfo* mstModeInfo[CSL_DSS_VP_ID_MAX];
     uint32_t hsyncPolarity[CSL_DSS_VP_ID_MAX];
     uint32_t vsyncPolarity[CSL_DSS_VP_ID_MAX];
+    uint32_t streamIds[CSL_DSS_VP_ID_MAX];
     uint32_t numStreams;
 
     /* Single Stream Transport Mode */
@@ -1190,7 +1191,8 @@ static int32_t Dss_dctrlDrvSetVpParamsIoctl(
         mstModeInfo[0] = &lcdOpTimingCfg->mInfo;
         hsyncPolarity[0] = lcdPolarityCfg->hsPolarity;
         vsyncPolarity[0] = lcdPolarityCfg->vsPolarity;
-        retVal = Dss_dctrlDrvEnableVideoDP(mstModeInfo, hsyncPolarity, vsyncPolarity, numStreams);
+        streamIds[0] = vpId;
+        retVal = Dss_dctrlDrvEnableVideoDP(mstModeInfo, hsyncPolarity, vsyncPolarity, streamIds, numStreams);
     }
 #endif
 
@@ -1308,11 +1310,12 @@ static uint32_t Dss_dctrlEnableDpMstIoctl(Dss_DctrlDrvInstObj *instObj,
 {
     int32_t retVal = FVID2_SOK;
     uint32_t vpId;
-    uint32_t streamId;
+    uint32_t streamCnt;
     uint32_t numStreams = mstParams->numStreams;
     const Fvid2_ModeInfo *mstModeInfo[CSL_DSS_VP_ID_MAX];
     uint32_t hsyncPolarity[CSL_DSS_VP_ID_MAX];
     uint32_t vsyncPolarity[CSL_DSS_VP_ID_MAX];
+    uint32_t streamIds[CSL_DSS_VP_ID_MAX];
     const CSL_DssVpLcdOpTimingCfg *lcdOpTimingCfg;
     const CSL_DssVpLcdSignalPolarityCfg *lcdPolarityCfg;
 
@@ -1326,32 +1329,18 @@ static uint32_t Dss_dctrlEnableDpMstIoctl(Dss_DctrlDrvInstObj *instObj,
         retVal = FVID2_EINVALID_PARAMS;
     }
 
-    /* VP IDs must be in order as per HW mapping from DSS to DP
-     * i.e VP1,2 if num of streams = 2
-     * VP1,2,3 if num of streams = 3 and VP1,2,3,4 if num of streams = 4 
-     */
-    vpId = CSL_DSS_VP_ID_1;
-    for (streamId = 0; streamId < numStreams; streamId++)
+    for (streamCnt = 0; streamCnt < numStreams; streamCnt++)
     {
-        if (vpId != mstParams->vpIds[streamId])
-        {
-            retVal = FVID2_EINVALID_PARAMS;
-            break;
-        }
-        vpId++;
-    }
-
-    for (streamId = 0; streamId < numStreams; streamId++)
-    {
-        vpId = mstParams->vpIds[streamId];
+        vpId = mstParams->vpIds[streamCnt];
+        streamIds[streamCnt] = vpId;
         lcdOpTimingCfg = &gDss_DctrlDrvInfo.vpParams[vpId].lcdOpTimingCfg;
         lcdPolarityCfg = &gDss_DctrlDrvInfo.vpParams[vpId].lcdPolarityCfg;
-        mstModeInfo[streamId] = &lcdOpTimingCfg->mInfo;
-        hsyncPolarity[streamId] = lcdPolarityCfg->hsPolarity;
-        vsyncPolarity[streamId] = lcdPolarityCfg->vsPolarity;
+        mstModeInfo[streamCnt] = &lcdOpTimingCfg->mInfo;
+        hsyncPolarity[streamCnt] = lcdPolarityCfg->hsPolarity;
+        vsyncPolarity[streamCnt] = lcdPolarityCfg->vsPolarity;
     }
 
-    retVal = Dss_dctrlDrvEnableVideoDP(mstModeInfo, hsyncPolarity, vsyncPolarity, numStreams);
+    retVal = Dss_dctrlDrvEnableVideoDP(mstModeInfo, hsyncPolarity, vsyncPolarity, streamIds, numStreams);
     return retVal;
 }
 

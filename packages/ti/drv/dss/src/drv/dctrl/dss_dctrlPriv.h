@@ -216,6 +216,7 @@ int32_t Dss_dctrlDrvDisableVideoDP(void);
 int32_t Dss_dctrlDrvEnableVideoDP(const Fvid2_ModeInfo *mInfo[CSL_DSS_VP_ID_MAX],
                                   uint32_t hsyncPolarity[CSL_DSS_VP_ID_MAX],
                                   uint32_t vsyncPolarity[CSL_DSS_VP_ID_MAX],
+                                  uint32_t streamIds[CSL_DSS_VP_ID_MAX],
                                   uint32_t numStreams);
 
 int32_t Dss_dctrlDrvInitDp(uint32_t isHpdSupported, uint32_t multilinkPhyType, uint32_t isMstEnabled);
