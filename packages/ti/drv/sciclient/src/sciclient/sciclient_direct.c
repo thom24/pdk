@@ -696,8 +696,22 @@ static int32_t Sciclient_queryFwCapsHandler(const uint32_t reqFlags __attribute_
 {
     int32_t ret = CSL_PASS;
     uint32_t flags = ((struct tisci_header *) tx_msg)->flags;
+    bool lpmBcfgValid = false;
 
     ret = query_fw_caps_handler((uint32_t*)tx_msg);
+	struct tisci_query_fw_caps_resp *resp = (struct tisci_query_fw_caps_resp *)((uint32_t*)tx_msg);
+
+    /* If the lpm_config is not valid inside the pm-boardcfg,
+     * then remove the LPM_BOARDCFG_MANAGED capability as it is invalid now
+     */
+    if (ret == CSL_PASS)
+    {
+        lpmBcfgValid = is_lpm_boardcfg_valid();
+        if (lpmBcfgValid == false)
+        {
+            resp->fw_caps &= ~TISCI_MSG_FLAG_FW_CAP_LPM_BOARDCFG_MANAGED;
+        }
+    }
 
     if ((flags & TISCI_MSG_FLAG_AOP) != 0UL) {
         if (ret == CSL_PASS) {
