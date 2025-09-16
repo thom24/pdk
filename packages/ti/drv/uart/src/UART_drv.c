@@ -6,7 +6,7 @@
  *         transmission and reception of data.
  */
 /*
- * Copyright (c) 2014-2019, Texas Instruments Incorporated
+ * Copyright (c) 2014-2025, Texas Instruments Incorporated
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -42,7 +42,7 @@
 
 #include <stdint.h>
 #include <ti/drv/uart/UART.h>
-
+#include <ti/drv/uart/soc/UART_soc.h>
 #include <ti/drv/uart/src/UART_osal.h>
 
 /* Externs */
@@ -129,11 +129,17 @@ void UART_init(void)
 UART_Handle UART_open(uint32_t index, UART_Params *params)
 {
     UART_Handle         handle;
-
+    UART_HwAttrs        *hwAttrs;
 
 
     /* Get handle for this driver instance */
     handle = (UART_Handle)&(UART_config[index]);
+    hwAttrs = (UART_HwAttrs *)handle->hwAttrs;
+
+    if(params->baudRate >= 460800)
+    {
+        hwAttrs->operMode = UART13x_OPER_MODE;
+    }
 
     return (handle->fxnTablePtr->openFxn(handle, params));
 }
