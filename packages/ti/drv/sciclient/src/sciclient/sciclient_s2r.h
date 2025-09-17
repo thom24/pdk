@@ -68,6 +68,14 @@ extern "C" {
 #define S2R_debugPrintf(...) {};
 #endif
 
+/* MCU_SCRATCHPAD refers to MCU_PSRAM0_RAM in MCU Domain memory map */
+#define SCICLIENT_MCU_SCRATCHPAD        (0x40280000U)
+#define SCICLIENT_WAKE_REASON_OFFSET    (0x0U)
+
+/* Low power mode wakeup sources */
+#define SCICLIENT_LPM_WAKE_SOURCE_PMIC_GPIO (0x91U)
+#define SCICLIENT_LPM_WAKE_SOURCE_INVALID   (0xFFFFFFFFU)
+
 /* ========================================================================== */
 /*                         Structure Declarations                             */
 /* ========================================================================== */
@@ -92,6 +100,15 @@ void S2R_goRetention(uint32_t mode);
 /* ========================================================================== */
 
 /* None */
+
+/**
+ *  \brief Sciclient_getWakeReason Get the reason for wakeup from a low power mode
+ *
+ *  \param  msg       Pointer to TISCI request
+ *
+ *  \return CSL_PASS on success, else failure
+ */
+int32_t Sciclient_getWakeReason(uint32_t *msg);
 
 #ifdef __cplusplus
 }

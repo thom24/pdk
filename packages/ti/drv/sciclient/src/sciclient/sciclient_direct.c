@@ -283,6 +283,9 @@ int32_t Sciclient_service (const Sciclient_ReqPrm_t *pReqPrm,
             case TISCI_MSG_SYS_RESET:
             case TISCI_MSG_PREPARE_SLEEP:
             case TISCI_MSG_ENTER_SLEEP:
+            #if defined(SOC_J7200) || defined(SOC_J784S4) || defined(SOC_J742S2)
+            case TISCI_MSG_LPM_WAKE_REASON:
+            #endif
                 memcpy(message, pReqPrm->pReqPayload, pReqPrm->reqPayloadSize);
                 Sciclient_printf("This request is releated to Power Management and will be processed by DM core\n");
                 ret = Sciclient_ProcessPmMessage(pReqPrm->flags, message);
@@ -786,6 +789,11 @@ int32_t Sciclient_ProcessPmMessage(const uint32_t reqFlags  __attribute__((unuse
             Sciclient_printf("TISCI_MSG_ENTER_SLEEP : Device enters into low power mode \n");
             ret = Sciclient_enterSleep((uint32_t*)tx_msg);
             break;
+        case TISCI_MSG_LPM_WAKE_REASON:
+            #if defined(SOC_J7200) || defined(SOC_J784S4) || defined(SOC_J742S2)
+            ret = Sciclient_getWakeReason((uint32_t*)tx_msg);
+            break;
+            #endif
         default:
             ret = CSL_EFAIL;
             msg_inval = (bool)true;

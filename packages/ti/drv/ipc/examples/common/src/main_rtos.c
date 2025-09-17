@@ -167,6 +167,10 @@ TaskP_Params gTrace_taskParams;
 static uint8_t  gTrace_TskStackMain[APP_TSK_STACK_MAIN];
 #endif
 
+#if (defined (BUILD_MCU1_0) && (defined (SOC_J7200) || defined (SOC_J784S4) || defined (SOC_J742S2)))
+extern uint32_t gLpmWakeReason;
+#endif
+
 /* Test application stack */
 /* For SafeRTOS on R5F with FFI Support, task stack should be aligned to the stack size */
 #if defined(SAFERTOS) && defined (BUILD_MCU)
@@ -301,6 +305,13 @@ int main(void)
 
 static void taskFxn(void* a0, void* a1)
 {
+#if (defined (BUILD_MCU1_0) && (defined (SOC_J7200) || defined (SOC_J784S4) || defined (SOC_J742S2)))
+    if (gLpmWakeReason == 0xFFFFFFFFU)
+    {
+        /* The first two bytes store the wakeup reason */
+        gLpmWakeReason = (CSL_REG32_RD_OFF(SCICLIENT_MCU_SCRATCHPAD, SCICLIENT_WAKE_REASON_OFFSET)) & 0xFFFFU;
+    }
+#endif
 
     /* Initialize SCI Client - It must be called before board init */
     ipc_initSciclient();

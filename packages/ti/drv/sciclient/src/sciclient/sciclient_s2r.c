@@ -83,6 +83,8 @@
 /*                            Global Variables                                */
 /* ========================================================================== */
 
+uint32_t gLpmWakeReason = SCICLIENT_LPM_WAKE_SOURCE_INVALID;
+
 const uint32_t gSciclientLpmSramCode[] __attribute__ ((section (".rodata"))) = LPM_SRAM_S2R;
 
 /* ========================================================================== */
@@ -102,6 +104,50 @@ static void Sciclient_jmpToS2R(uint32_t mode);
 /* ========================================================================== */
 /*                          Function Definitions                              */
 /* ========================================================================== */
+
+int32_t Sciclient_getWakeReason(uint32_t *msg_recv)
+{
+    int32_t ret = CSL_PASS;
+    uint32_t mode;
+    struct tisci_msg_lpm_wake_reason_resp *resp = (struct tisci_msg_lpm_wake_reason_resp *) msg_recv;
+
+    if (NULL == resp)
+    {
+        ret = CSL_EFAIL;
+    }
+
+    if (SCICLIENT_LPM_WAKE_SOURCE_INVALID == gLpmWakeReason)
+    {
+        ret = CSL_EFAIL;
+    }
+
+    if (ret == CSL_PASS)
+    {
+        resp->wake_source = gLpmWakeReason;
+
+        if (SCICLIENT_LPM_WAKE_SOURCE_PMIC_GPIO == gLpmWakeReason)
+        {
+            mode = TISCI_MSG_VALUE_SLEEP_MODE_SOC_OFF;
+        }
+        else if ((TISCI_MSG_VALUE_LPM_WAKE_SOURCE_MCU_IO == gLpmWakeReason) ||
+                 (TISCI_MSG_VALUE_LPM_WAKE_SOURCE_MAIN_IO == gLpmWakeReason))
+        {
+            mode = TISCI_MSG_VALUE_SLEEP_MODE_IO_ONLY_PLUS_DDR;
+        }
+        else
+        {
+            ret = CSL_EFAIL;
+        }
+    }
+
+    if (ret == CSL_PASS)
+    {
+        resp->mode = mode;
+        resp->wake_pin = TISCI_MSG_VALUE_LPM_WAKE_PIN_INVALID;
+    }
+
+    return ret;
+}
 
 static void Sciclient_s2rCleanAllDCache(void)
 {
