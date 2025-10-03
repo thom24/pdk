@@ -56,6 +56,10 @@
 #include <ti/board/src/j784s4_evm/include/board_cfg.h>
 #include <ti/board/src/j784s4_evm/include/board_pll.h>
 #include <ti/board/src/j784s4_evm/include/board_ddr.h>
+#elif defined(SOC_J742S2)
+#include <ti/board/src/j742s2_evm/include/board_cfg.h>
+#include <ti/board/src/j742s2_evm/include/board_pll.h>
+#include <ti/board/src/j742s2_evm/include/board_ddr.h>
 #endif
 #include <ti/drv/lpm/include/io_retention/dmsc_cm.h>
 #include <ti/drv/pmic/src/pmic_fsm_priv.h>
@@ -224,6 +228,32 @@ static const struct Lpm_DdrInstanceConfig gLpmDdr[] =
         .clkChngAck = CSL_MAIN_CTRL_MMR_CFG0_DDR4_FSP_CLKCHNG_ACK3,
         .pllCtrl = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL28_CTRL,
         .pllHsdiv0 = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL28_HSDIV_CTRL0,
+        .pllFreq = { 19200000U, 1066500000U, 1066500000U }
+    },
+    { },
+};
+
+#elif defined (SOC_J742S2)
+static const struct Lpm_DdrInstanceConfig gLpmDdr[] =
+{
+    {
+        .ddrBase = CSL_STD_FW_COMPUTE_CLUSTER0_CFG_WRAP_0__VBUSP_DDRSS0_DDRSS0_CTLCFG_VBUSP_DDRSS0_CTLCFG_START,
+        .chngReq = CSL_MAIN_CTRL_MMR_CFG0_CHNG_DDR4_FSP_REQ0,
+        .chngAck = CSL_MAIN_CTRL_MMR_CFG0_CHNG_DDR4_FSP_ACK0,
+        .clkChngReq = CSL_MAIN_CTRL_MMR_CFG0_DDR4_FSP_CLKCHNG_REQ0,
+        .clkChngAck = CSL_MAIN_CTRL_MMR_CFG0_DDR4_FSP_CLKCHNG_ACK0,
+        .pllCtrl = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL12_CTRL,
+        .pllHsdiv0 = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL12_HSDIV_CTRL0,
+        .pllFreq = { 19200000U, 1066500000U, 1066500000U }
+    },
+    {
+        .ddrBase = CSL_STD_FW_COMPUTE_CLUSTER0_CFG_WRAP_0__VBUSP_DDRSS1_DDRSS1_CTLCFG_VBUSP_DDRSS1_CTLCFG_START,
+        .chngReq = CSL_MAIN_CTRL_MMR_CFG0_CHNG_DDR4_FSP_REQ1,
+        .chngAck = CSL_MAIN_CTRL_MMR_CFG0_CHNG_DDR4_FSP_ACK1,
+        .clkChngReq = CSL_MAIN_CTRL_MMR_CFG0_DDR4_FSP_CLKCHNG_REQ1,
+        .clkChngAck = CSL_MAIN_CTRL_MMR_CFG0_DDR4_FSP_CLKCHNG_ACK1,
+        .pllCtrl = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL26_CTRL,
+        .pllHsdiv0 = CSL_PLL0_CFG_BASE + CSL_MAIN_PLL_MMR_CFG_PLL26_HSDIV_CTRL0,
         .pllFreq = { 19200000U, 1066500000U, 1066500000U }
     },
     { },
