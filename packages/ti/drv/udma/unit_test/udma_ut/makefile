@@ -65,7 +65,6 @@ SRCS_COMMON += udma_test_bug.c udma_test_misc.c
 SRCS_COMMON += udma_test_soc.c
 SRCS_COMMON += udma_test_proxy.c udma_test_ring_monitor.c
 SRCS_COMMON += utils_trace.c
-SRCS_COMMON += utils_mem.c
 SRCS_COMMON += udma_test_drv_neg.c
 SRCS_COMMON += udma_test_utils_neg.c
 SRCS_COMMON += udma_test_flow_neg.c
@@ -97,6 +96,11 @@ ifeq ($(SOC),$(filter $(SOC), j721e j721s2 j784s4 j742s2))
 SRCS_COMMON += udma_test_utc.c
 endif
 
+ifeq ($(BUILD_OS_TYPE), safertos)
+  SRCS_COMMON += utils_mem_baremetal.c
+else
+  SRCS_COMMON += utils_mem.c
+endif
 ifeq ($(BUILD_OS_TYPE), freertos)
   SRCS_COMMON += utils_prf.c
 else

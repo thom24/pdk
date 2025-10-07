@@ -63,7 +63,9 @@
 
 #include "deviceloopback.h"
 
+#if !defined(SAFERTOS)
 extern HeapP_Handle myHeap;
+#endif
 
 /* The Serializer/timeslot information, one for each direction TX/RX */
 dlbTestInfo_t dlbTestInfo[2];
@@ -72,6 +74,47 @@ rampSynchState_e rampRxSynchStatePrev = RX_LOOPBACK_NOT_SYNCHED;
 
 /* Queue for events */
 QueueP_Handle dlbEventsQueue;
+
+#if defined(SAFERTOS)
+
+/* Static storage to avoid dynamic HeapP allocations */
+/* Max samples per timeslot used as conservative upper bound */
+#ifndef DLB_SAMPLES_MAX
+#define DLB_SAMPLES_MAX (128U)
+#endif
+
+static uint32_t dlb_unpacked_buf[2][MAX_NUM_SERIALIZERS][MAX_NUM_TIMESLOTS][DLB_SAMPLES_MAX];
+static uint32_t dlb_sample_offsets[2][MAX_NUM_SERIALIZERS][MAX_NUM_TIMESLOTS][DLB_SAMPLES_MAX];
+
+/* Static pool for dlbEvent_t objects */
+#ifndef DLB_EVENT_POOL_SIZE
+#define DLB_EVENT_POOL_SIZE (64U)
+#endif
+static dlbEvent_t dlbEventPool[DLB_EVENT_POOL_SIZE];
+static uint8_t dlbEventPool_used[DLB_EVENT_POOL_SIZE];
+
+static dlbEvent_t *dlbEvent_alloc(void)
+{
+  uint32_t i=0;
+  for (i = 0; i < DLB_EVENT_POOL_SIZE; i++) {
+    if (dlbEventPool_used[i] == 0U) {
+      dlbEventPool_used[i] = 1U;
+      memset(&dlbEventPool[i], 0, sizeof(dlbEvent_t));
+      return &dlbEventPool[i];
+    }
+  }
+  return NULL;
+}
+
+static void dlbEvent_free(dlbEvent_t *evt)
+{
+  uintptr_t base = (uintptr_t)&dlbEventPool[0];
+  uintptr_t cur = (uintptr_t)evt;
+  if (cur < base || cur >= (base + sizeof(dlbEventPool))) return;
+  uint32_t idx = (uint32_t)((cur - base) / sizeof(dlbEvent_t));
+  dlbEventPool_used[idx] = 0U;
+}
+#endif
 /******************************************************************************************
  * Print the events from the events queue.
  */
@@ -116,7 +159,12 @@ void dlb_process_events()
             break;
       }
 
+      #if !defined(SAFERTOS)
       HeapP_free(myHeap,dlbEvent,sizeof(dlbEvent_t));
+      #else
+      /* return event to static pool */
+      dlbEvent_free(dlbEvent);
+      #endif
     }
 
 }
@@ -222,6 +270,7 @@ void initialize_dlbTestInfo(uint32_t frame_size_in_bytes_tx, uint32_t frame_size
                int index;
 
                tsInfoPtr->index = timeslot;
+              #if !defined(SAFERTOS)
 
                /* Allocate the unpacked buffer. Each 'word' will be represented in 32 bit words in the unpacked buffer */
                tsInfoPtr->buf = HeapP_alloc(myHeap,samples_per_timeslot_words*4);
@@ -245,6 +294,14 @@ void initialize_dlbTestInfo(uint32_t frame_size_in_bytes_tx, uint32_t frame_size
                {
                    memset(tsInfoPtr->sample_word_offsets,0x00,samples_per_timeslot_words*4);
                }
+              #else
+                /* Use static pre-allocated per-dir/serializer/timeslot buffers */
+                tsInfoPtr->buf = &dlb_unpacked_buf[dir][ser][timeslot][0];
+                memset(tsInfoPtr->buf, 0x00, samples_per_timeslot_words*4);
+
+                tsInfoPtr->sample_word_offsets = &dlb_sample_offsets[dir][ser][timeslot][0];
+                memset(tsInfoPtr->sample_word_offsets, 0x00, samples_per_timeslot_words*4);
+              #endif
 
                tsInfoPtr->buf_num_samples = samples_per_timeslot_words;
 
@@ -481,7 +538,12 @@ void analyze_received_samples(uint32_t frame_size_in_bytes)
   	                  /* Push the event in to the event queue */
   	                  {
   	                      dlbEvent_t *dlbEvent;
+                          #if !defined(SAFERTOS)
                           dlbEvent = (dlbEvent_t *) HeapP_alloc(myHeap, sizeof(dlbEvent_t));
+                          #else
+                          /* Allocate from static pool */
+                          dlbEvent = dlbEvent_alloc();
+                          #endif
 
                           if(dlbEvent)
                           {
@@ -505,7 +567,12 @@ void analyze_received_samples(uint32_t frame_size_in_bytes)
  	                    /* Push the event in to the event queue */
  	                      {
  	                          dlbEvent_t *dlbEvent;
+                              #if !defined(SAFERTOS)
                               dlbEvent = (dlbEvent_t *) HeapP_alloc(myHeap, sizeof(dlbEvent_t));
+                              #else
+                              /* Allocate from static pool */
+                              dlbEvent = dlbEvent_alloc();
+                              #endif
 
  	                          if(dlbEvent)
  	                          {
@@ -536,7 +603,12 @@ void analyze_received_samples(uint32_t frame_size_in_bytes)
                     {
                       {
                           dlbEvent_t *dlbEvent;
+                          #if !defined(SAFERTOS)
                           dlbEvent = (dlbEvent_t *) HeapP_alloc(myHeap, sizeof(dlbEvent_t));
+                          #else
+                          /* Allocate from static pool */
+                          dlbEvent = dlbEvent_alloc();
+                          #endif
 
                           if(dlbEvent!=NULL) {
                             dlbEvent->statusChange=LOST_SYNC_SER_TS_MISMATCH;

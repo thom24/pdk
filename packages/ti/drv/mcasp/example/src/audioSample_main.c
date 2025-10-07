@@ -78,8 +78,9 @@
 #endif
 
 #include <ti/drv/mcasp/soc/mcasp_soc.h>
-
+#ifndef MCASP_AUD_SAMPLE_HEAP_SIZE
 #define MCASP_AUD_SAMPLE_HEAP_SIZE  (200000U)
+#endif
 /**< McASP buffers */
 #define MCASP_APP_TASK_STACK_SIZE   (16U * 1024U)
 /**< Application stack size */
@@ -90,7 +91,9 @@
 /* Application heap for McASP buffers*/
 uint8_t mcaspEgAppHeap[MCASP_AUD_SAMPLE_HEAP_SIZE] __attribute__((aligned(128)));
 /* Heap handle */
+#if !defined(SAFERTOS)
 HeapP_Handle myHeap;
+#endif
 /* Application task stack */
 /* For SafeRTOS on R5F with FFI Support, task stack should be aligned to the stack size */
 #if defined(SAFERTOS) && defined (BUILD_MCU)
@@ -132,11 +135,14 @@ extern void Audio_echo_Task(void *arg0, void *arg1);
  */
 int main(void)
 {
+#if !defined(SAFERTOS)
     HeapP_Params params;
+#endif
     TaskP_Params tskParms;
 
     OS_init();
 
+#if !defined(SAFERTOS)
     myHeap = NULL;
     HeapP_Params_init(&params);
 
@@ -144,6 +150,7 @@ int main(void)
     params.size = MCASP_AUD_SAMPLE_HEAP_SIZE;
 
     myHeap = HeapP_create (&params);
+#endif
 
 #if defined(AIC_CODEC)
     Aic31_init();

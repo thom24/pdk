@@ -189,6 +189,17 @@ I2C_Handle  I2C_handle = NULL;
 Ptr rxbuf[NUM_BUFS];
 Ptr txbuf[NUM_BUFS];
 
+#if defined(SAFERTOS)
+/* Static RX buffers to avoid runtime heap allocations. Size chosen as
+ * worst-case: BUFLEN samples * max serializers * 4 bytes per sample.
+ * Aligned to BUFALIGN for cache friendliness.
+ */
+#define STATIC_RX_FRAME_MAX_BYTES (BUFLEN * MCASP_TEST_MAX_SERIALIZERS * 4U)
+static uint8_t rxbuf_static[NUM_BUFS][(STATIC_RX_FRAME_MAX_BYTES + (BUFALIGN - 1U)) & ~(BUFALIGN - 1U)] __attribute__((aligned(BUFALIGN)));
+/* Static TX buffers (same sizing) */
+#define STATIC_TX_FRAME_MAX_BYTES STATIC_RX_FRAME_MAX_BYTES
+static uint8_t txbuf_static[NUM_BUFS][(STATIC_TX_FRAME_MAX_BYTES + (BUFALIGN - 1U)) & ~(BUFALIGN - 1U)] __attribute__((aligned(BUFALIGN)));
+#endif
 /* McASP Device handles */
 Ptr  hMcaspDev;
 #if defined(AUDIO_DC_DIGITAL_TEST)
@@ -660,21 +671,32 @@ static void prime()
     /* Allocate buffers for the SIO buffer exchanges                          */
     for(count = 0; count < (NUM_BUFS ); count ++)
     {
+	#if !defined(SAFERTOS)
         rxbuf[count] = HeapP_alloc(myHeap, rx_frame_size);
         if(NULL == rxbuf[count])
         {
             MCASP_log("\r\nMEM_calloc failed.\n");
         }
+	#else
+	/* Assign pointer into pre-allocated static buffer */
+        rxbuf[count] = (Ptr)&rxbuf_static[count][0];
+        /* Clear only the used portion of the frame */
+        (void)memset(rxbuf[count], 0x00, rx_frame_size);
+	#endif
     }
 
     /* Allocate buffers for the SIO buffer exchanges                          */
     for(count = 0; count < test_num_bufs; count ++)
     {
+	#if !defined(SAFERTOS)
         txbuf[count] = HeapP_alloc(myHeap, tx_frame_size);
         if(NULL == txbuf[count])
         {
             MCASP_log("\r\nMEM_calloc failed.\n");
         }
+	#else
+	txbuf[count] = (Ptr)&txbuf_static[count][0];
+	#endif
         memset(txbuf[count],0x00,tx_frame_size);
     }
 
@@ -1305,6 +1327,7 @@ void Audio_echo_Task(void *arg0, void *arg1)
 
 			for(i32Count = 0; i32Count < (test_num_bufs); i32Count ++)
 				{
+                    #if !defined(SAFERTOS)
                     if (NULL != rxbuf[i32Count])
                     {
                         HeapP_free(myHeap,rxbuf[i32Count],rx_frame_size);
@@ -1316,6 +1339,11 @@ void Audio_echo_Task(void *arg0, void *arg1)
                         HeapP_free(myHeap,txbuf[i32Count],tx_frame_size);
                         txbuf[i32Count] = NULL;
                     }
+                    #else
+                    /* rxbuf and txbuf use static storage - no HeapP_free required */
+				    rxbuf[i32Count] = NULL;
+				    txbuf[i32Count] = NULL;
+                    #endif
 				}
 		}
 	  /* Display profiling results */

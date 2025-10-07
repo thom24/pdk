@@ -69,7 +69,9 @@ void GblErrRcv(Mcasp_errCbStatus errCbStat);
 /* ========================================================================== */
 
 
+#if !defined(SAFERTOS)
 extern HeapP_Handle myHeap;
+#endif
 
 /* ========================================================================== */
 /*                          McASP Init config                                 */
