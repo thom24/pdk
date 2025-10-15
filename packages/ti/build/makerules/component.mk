@@ -778,6 +778,11 @@ ifneq ($(safety_checkers_EXAMPLE_LIST),)
   pdk_EXAMPLE_LIST += $(safety_checkers_EXAMPLE_LIST)
 endif
 
+-include $(C7X_SAFETY_EXAMPLE_COMP_PATH)/ip_fma_component.mk
+ifneq ($(ip_fma_EXAMPLE_LIST),)
+ pdk_EXAMPLE_LIST += $(ip_fma_EXAMPLE_LIST)
+endif
+
 # - used to ignore include if component not present
 -include $(PDM_UTILS_COMP_PATH)/pdm_utils_component.mk
 ifneq ($(pdm_utils_LIB_LIST),)
