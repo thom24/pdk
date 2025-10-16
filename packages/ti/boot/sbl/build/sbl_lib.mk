@@ -193,11 +193,11 @@ SRCS_j742s2 += j784s4_qos_data.c
 
 # User needs to change below macro to boot app with size more than 500 KB.
 # E.g. If app is x KB then give MAX_APP_SIZE_EMMC as (x * 1024) in hexadecimal
-ifeq ($(HLOS_BOOT), no)
-MAX_APP_SIZE_EMMC ?= 0x7D000
-else
+ifeq ($(HLOS_BOOT), yes)
 # HLOS Image size - 24 MB
 MAX_APP_SIZE_EMMC ?= 0x1800000
+else
+MAX_APP_SIZE_EMMC ?= 0x7D000
 endif
 
 SBL_CFLAGS += -DMAX_APP_SIZE_EMMC=$(MAX_APP_SIZE_EMMC)
