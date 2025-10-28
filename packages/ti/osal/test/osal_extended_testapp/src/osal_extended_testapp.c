@@ -359,7 +359,6 @@ int main(void)
 
 /* Loading before Task is created */
 #if defined(FREERTOS)
-LoadP_update();
 extern void vPortTimerTickHandler(void);
 vPortTimerTickHandler();
 #endif
@@ -386,6 +385,9 @@ OsalCfgClecAccessCtrl(BFALSE);
     {
         TaskP_create(&OSAL_tests, &taskParams);
         OS_start();
+#if defined(FREERTOS)
+        LoadP_update();
+#endif
     }
 #endif
     return (0);
