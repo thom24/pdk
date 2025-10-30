@@ -350,19 +350,19 @@ const Sciclient_MapStruct_t gSciclientMap[SCICLIENT_CONTEXT_MAX_NUM] =
         /** Context **/
         SCICLIENT_NON_SECURE_CONTEXT,
         /** CPU ID of the A53/A72/R5F/DSP */
-        TISCI_HOST_ID_GPU_0,
+        TISCI_HOST_ID_A72_5,
         /** Thread ID of the high priority thread(write) allowed for the CPU */
-        TISCI_SEC_PROXY_GPU_0_WRITE_HIGH_PRIORITY_THREAD_ID,
+        TISCI_SEC_PROXY_A72_5_WRITE_HIGH_PRIORITY_THREAD_ID,
         /** Thread ID of the low priority thread(write) allowed for the CPU */
-        TISCI_SEC_PROXY_GPU_0_WRITE_LOW_PRIORITY_THREAD_ID,
+        TISCI_SEC_PROXY_A72_5_WRITE_LOW_PRIORITY_THREAD_ID,
         /** Thread ID of the thread(write) for sending a notification to the firmware */
-        TISCI_SEC_PROXY_GPU_0_WRITE_NOTIFY_RESP_THREAD_ID,
+        TISCI_SEC_PROXY_A72_5_WRITE_NOTIFY_RESP_THREAD_ID,
         /** Thread ID of the response thread(read) available for the CPU */
-        TISCI_SEC_PROXY_GPU_0_READ_RESPONSE_THREAD_ID,
+        TISCI_SEC_PROXY_A72_5_READ_RESPONSE_THREAD_ID,
         /** Thread ID of the notification thread(read) available for the CPU */
-        TISCI_SEC_PROXY_GPU_0_READ_NOTIFY_THREAD_ID,
+        TISCI_SEC_PROXY_A72_5_READ_NOTIFY_THREAD_ID,
         /** Notification Interrupt Number.  */
-        0
+        CSLR_COMPUTE_CLUSTER0_GIC500SS_SPI_NAVSS0_INTR_ROUTER_0_OUTL_INTR_187
     },
     {
         /** Context **/
