@@ -491,33 +491,33 @@
 #define TISCI_SEC_PROXY_C6X_1_1_WRITE_NOTIFY_RESP_NUM_MESSAGES (2U)
 
 /*
- * Secure Proxy configurations for GPU_0 host
+ * Secure Proxy configurations for A72_5 host
  */
 
-/** Thread ID macro for GPU_0 notify */
-#define TISCI_SEC_PROXY_GPU_0_READ_NOTIFY_THREAD_ID (55U)
-/** Num messages macro for GPU_0 notify */
-#define TISCI_SEC_PROXY_GPU_0_READ_NOTIFY_NUM_MESSAGES (2U)
+/** Thread ID macro for A72_5 notify */
+#define TISCI_SEC_PROXY_A72_5_READ_NOTIFY_THREAD_ID (55U)
+/** Num messages macro for A72_5 notify */
+#define TISCI_SEC_PROXY_A72_5_READ_NOTIFY_NUM_MESSAGES (2U)
 
-/** Thread ID macro for GPU_0 response */
-#define TISCI_SEC_PROXY_GPU_0_READ_RESPONSE_THREAD_ID (56U)
-/** Num messages macro for GPU_0 response */
-#define TISCI_SEC_PROXY_GPU_0_READ_RESPONSE_NUM_MESSAGES (7U)
+/** Thread ID macro for A72_5 response */
+#define TISCI_SEC_PROXY_A72_5_READ_RESPONSE_THREAD_ID (56U)
+/** Num messages macro for A72_5 response */
+#define TISCI_SEC_PROXY_A72_5_READ_RESPONSE_NUM_MESSAGES (7U)
 
-/** Thread ID macro for GPU_0 high_priority */
-#define TISCI_SEC_PROXY_GPU_0_WRITE_HIGH_PRIORITY_THREAD_ID (57U)
-/** Num messages macro for GPU_0 high_priority */
-#define TISCI_SEC_PROXY_GPU_0_WRITE_HIGH_PRIORITY_NUM_MESSAGES (2U)
+/** Thread ID macro for A72_5 high_priority */
+#define TISCI_SEC_PROXY_A72_5_WRITE_HIGH_PRIORITY_THREAD_ID (57U)
+/** Num messages macro for A72_5 high_priority */
+#define TISCI_SEC_PROXY_A72_5_WRITE_HIGH_PRIORITY_NUM_MESSAGES (2U)
 
-/** Thread ID macro for GPU_0 low_priority */
-#define TISCI_SEC_PROXY_GPU_0_WRITE_LOW_PRIORITY_THREAD_ID (58U)
-/** Num messages macro for GPU_0 low_priority */
-#define TISCI_SEC_PROXY_GPU_0_WRITE_LOW_PRIORITY_NUM_MESSAGES (5U)
+/** Thread ID macro for A72_5 low_priority */
+#define TISCI_SEC_PROXY_A72_5_WRITE_LOW_PRIORITY_THREAD_ID (58U)
+/** Num messages macro for A72_5 low_priority */
+#define TISCI_SEC_PROXY_A72_5_WRITE_LOW_PRIORITY_NUM_MESSAGES (5U)
 
-/** Thread ID macro for GPU_0 notify_resp */
-#define TISCI_SEC_PROXY_GPU_0_WRITE_NOTIFY_RESP_THREAD_ID (59U)
-/** Num messages macro for GPU_0 notify_resp */
-#define TISCI_SEC_PROXY_GPU_0_WRITE_NOTIFY_RESP_NUM_MESSAGES (2U)
+/** Thread ID macro for A72_5 notify_resp */
+#define TISCI_SEC_PROXY_A72_5_WRITE_NOTIFY_RESP_THREAD_ID (59U)
+/** Num messages macro for A72_5 notify_resp */
+#define TISCI_SEC_PROXY_A72_5_WRITE_NOTIFY_RESP_NUM_MESSAGES (2U)
 
 /*
  * Secure Proxy configurations for MAIN_0_R5_0 host

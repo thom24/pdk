@@ -262,7 +262,8 @@ struct tisci_boardcfg_dkek {
  *                            authentication resources
  * \param enable_saul_psil_global_config_writes Flag for allowing pairing requests
  *                                              from PSIL. Set to 0x5A to enable
- * \param rsvd Reserved
+ * \param safety_host_present If safety host is defined. Set to 0x5A to enable
+ * \param safety_host ID of the host designated as safety host in the system
  */
 struct tisci_boardcfg_sa2ul_cfg {
     struct tisci_boardcfg_substructure_header    subhdr;
@@ -422,6 +423,9 @@ struct tisci_boardcfg_sec {
  *
  * \def TISCI_BOARDCFG_TRACE_SRC_SUPR
  * Traces from supervisor tasks are allowed.
+ *
+ * \def TISCI_BOARDCFG_TRACE_SRC_LPM
+ * Traces from low power sequence are allowed.
  */
 #define TISCI_BOARDCFG_TRACE_SRC_PM                   TISCI_BIT(0)
 #define TISCI_BOARDCFG_TRACE_SRC_RM                   TISCI_BIT(1)
@@ -429,6 +433,7 @@ struct tisci_boardcfg_sec {
 #define TISCI_BOARDCFG_TRACE_SRC_BASE                 TISCI_BIT(3)
 #define TISCI_BOARDCFG_TRACE_SRC_USER                 TISCI_BIT(4)
 #define TISCI_BOARDCFG_TRACE_SRC_SUPR                 TISCI_BIT(5)
+#define TISCI_BOARDCFG_TRACE_SRC_LPM                  TISCI_BIT(6)
 
 /**
  * \brief Debug console configuration.

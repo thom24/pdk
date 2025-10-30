@@ -490,6 +490,35 @@
 /** Num messages macro for DMSC2DM notify_resp */
 #define TISCI_SEC_PROXY_DMSC2DM_WRITE_NOTIFY_RESP_NUM_MESSAGES (2U)
 
+/*
+ * Secure Proxy configurations for A72_5 host
+ */
+
+/** Thread ID macro for A72_5 notify */
+#define TISCI_SEC_PROXY_A72_5_READ_NOTIFY_THREAD_ID (45U)
+/** Num messages macro for A72_5 notify */
+#define TISCI_SEC_PROXY_A72_5_READ_NOTIFY_NUM_MESSAGES (2U)
+
+/** Thread ID macro for A72_5 response */
+#define TISCI_SEC_PROXY_A72_5_READ_RESPONSE_THREAD_ID (46U)
+/** Num messages macro for A72_5 response */
+#define TISCI_SEC_PROXY_A72_5_READ_RESPONSE_NUM_MESSAGES (7U)
+
+/** Thread ID macro for A72_5 high_priority */
+#define TISCI_SEC_PROXY_A72_5_WRITE_HIGH_PRIORITY_THREAD_ID (47U)
+/** Num messages macro for A72_5 high_priority */
+#define TISCI_SEC_PROXY_A72_5_WRITE_HIGH_PRIORITY_NUM_MESSAGES (2U)
+
+/** Thread ID macro for A72_5 low_priority */
+#define TISCI_SEC_PROXY_A72_5_WRITE_LOW_PRIORITY_THREAD_ID (48U)
+/** Num messages macro for A72_5 low_priority */
+#define TISCI_SEC_PROXY_A72_5_WRITE_LOW_PRIORITY_NUM_MESSAGES (5U)
+
+/** Thread ID macro for A72_5 notify_resp */
+#define TISCI_SEC_PROXY_A72_5_WRITE_NOTIFY_RESP_THREAD_ID (49U)
+/** Num messages macro for A72_5 notify_resp */
+#define TISCI_SEC_PROXY_A72_5_WRITE_NOTIFY_RESP_NUM_MESSAGES (2U)
+
 
 #endif /* J7200_TISCI_SEC_PROXY_H */
 
