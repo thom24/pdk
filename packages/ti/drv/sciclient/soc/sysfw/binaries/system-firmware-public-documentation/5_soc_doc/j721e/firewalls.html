@@ -79,7 +79,7 @@
             
             
               <div class="version">
-                11.01.08
+                11.02.02
               </div>
             
           
@@ -1577,7 +1577,7 @@ firewalls, refer to the “Interconnect Firewalls” section of the TRM and
 <td>SOC_DEVGRP_MAIN</td>
 <td>55</td>
 <td>59</td>
-<td>gpu_0,rwcd</td>
+<td>a72_non_secure_user,rwcd</td>
 <td>&#160;</td>
 <td>&#160;</td>
 </tr>
@@ -2037,7 +2037,15 @@ firewalls, refer to the “Interconnect Firewalls” section of the TRM and
 <td>False</td>
 <td>10,11</td>
 </tr>
-<tr class="row-even"><td>sproxy_private</td>
+<tr class="row-even"><td>a72_non_secure_user</td>
+<td>1</td>
+<td>False</td>
+<td>True</td>
+<td>False</td>
+<td>True</td>
+<td>30</td>
+</tr>
+<tr class="row-odd"><td>sproxy_private</td>
 <td>11</td>
 <td>True</td>
 <td>True</td>
@@ -2045,7 +2053,7 @@ firewalls, refer to the “Interconnect Firewalls” section of the TRM and
 <td>True</td>
 <td>N/A</td>
 </tr>
-<tr class="row-odd"><td>main_0_c7x_0_secure</td>
+<tr class="row-even"><td>main_0_c7x_0_secure</td>
 <td>21</td>
 <td>True</td>
 <td>False</td>
@@ -2053,7 +2061,7 @@ firewalls, refer to the “Interconnect Firewalls” section of the TRM and
 <td>True</td>
 <td>20</td>
 </tr>
-<tr class="row-even"><td>main_0_c7x_0_nonsecure</td>
+<tr class="row-odd"><td>main_0_c7x_0_nonsecure</td>
 <td>21</td>
 <td>False</td>
 <td>True</td>
@@ -2061,7 +2069,7 @@ firewalls, refer to the “Interconnect Firewalls” section of the TRM and
 <td>True</td>
 <td>21</td>
 </tr>
-<tr class="row-odd"><td>pulsar_0</td>
+<tr class="row-even"><td>pulsar_0</td>
 <td>96</td>
 <td>True</td>
 <td>True</td>
@@ -2069,7 +2077,7 @@ firewalls, refer to the “Interconnect Firewalls” section of the TRM and
 <td>False</td>
 <td>3,4</td>
 </tr>
-<tr class="row-even"><td>dm</td>
+<tr class="row-odd"><td>dm</td>
 <td>96</td>
 <td>True</td>
 <td>True</td>
@@ -2077,7 +2085,7 @@ firewalls, refer to the “Interconnect Firewalls” section of the TRM and
 <td>False</td>
 <td>N/A</td>
 </tr>
-<tr class="row-odd"><td>pulsar_1</td>
+<tr class="row-even"><td>pulsar_1</td>
 <td>97</td>
 <td>True</td>
 <td>True</td>
@@ -2085,21 +2093,13 @@ firewalls, refer to the “Interconnect Firewalls” section of the TRM and
 <td>False</td>
 <td>5,6</td>
 </tr>
-<tr class="row-even"><td>main_0_icssg_0</td>
+<tr class="row-odd"><td>main_0_icssg_0</td>
 <td>136</td>
 <td>False</td>
 <td>True</td>
 <td>True</td>
 <td>True</td>
 <td>50</td>
-</tr>
-<tr class="row-odd"><td>gpu_0</td>
-<td>187</td>
-<td>False</td>
-<td>True</td>
-<td>True</td>
-<td>True</td>
-<td>30</td>
 </tr>
 <tr class="row-even"><td>everyone</td>
 <td>195</td>
@@ -2274,7 +2274,7 @@ firewalls, refer to the “Interconnect Firewalls” section of the TRM and
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'11.01.08',
+            VERSION:'11.02.02',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true

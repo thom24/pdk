@@ -495,6 +495,10 @@ Populating the certificate fields
      | value    |                                                                 |
      +----------+-----------------------------------------------------------------+
 
+.. attention::
+   **HSM Boot:** For J721S2, J784S4 and J722S devices, **copy_as_host** field 
+   must be set to **HSM Host ID** as part of HSM Boot flow.
+
 .. _sysfw_encryption_ext:
 
 |sysfw| Encryption Extension

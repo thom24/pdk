@@ -323,6 +323,8 @@ boardcfg_dbg_src
 +----------------+--------+---------------------------------------------+
 | TRACE_SRC_SUPR | 0x0020 | Traces from supervisor tasks are allowed    |
 +----------------+--------+---------------------------------------------+
+| TRACE_SRC_LPM  | 0x0040 | Traces from low power sequence are allowed  |
++----------------+--------+---------------------------------------------+
 
 .. _pub_boardcfg_dbg_cfg:
 

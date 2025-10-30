@@ -317,7 +317,11 @@ The below entry controls the SAUL configuration on the SOC.
 | enable_saul_psil_global_config_writes | u8                         | Flag for allowing pairing requests from PSIL.        |
 |                                       |                            | Set to 0x5A to enable                                |
 +---------------------------------------+----------------------------+------------------------------------------------------+
-| rsvd                                  | u8[2]                      | Reserved for future use. Set to 0                    |
+| safety_host_present                   | u8                         | Set to 0x5A if a safety host is present.             |
+|                                       |                            |                                                      |
+|                                       |                            | Set to 0 otherwise                                   |
++---------------------------------------+----------------------------+------------------------------------------------------+
+| safety_host                           | u8                         | ID of the host designated as safety host             |
 +---------------------------------------+----------------------------+------------------------------------------------------+
 
 The magic number to be populated in the ``subhdr`` is ``0x23BE``.

@@ -79,7 +79,7 @@
             
             
               <div class="version">
-                11.01.08
+                11.02.02
               </div>
             
           
@@ -127,6 +127,7 @@
 <li class="toctree-l3"><a class="reference internal" href="keyring.html">KEYRING TISCI Description</a></li>
 <li class="toctree-l3"><a class="reference internal" href="csp.html">Crypto Service TISCI Description</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fwl_safety_core.html">FIREWALL READ ACCESS SAFETY CORE TISCI Description</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cc_register.html">Compute Cluster Register Configuration TISCI Description</a></li>
 </ul>
 </li>
 </ul>
@@ -833,6 +834,60 @@ control flags in specific cases.</p>
 </p>
 <div class="admonition attention">
 <p class="first admonition-title">Attention</p>
+<p><strong>HSM Boot:</strong> On J721S2, J784S4, and J722S non-gp devices, <strong>PROC_SET_CONTROL</strong> for HSM boot performs the following:</p>
+<ul class="simple">
+<li>When <strong>PROC_SET_CONTROL</strong> is used to <strong>HALT</strong> the HSM core prior to <strong>PROC_AUTH_BOOT</strong> as part of HSM Boot flow, If the current onwer of HSM SRAM firewalls is <strong>NONE</strong> HSM SRAM’s firewall policy is modified to protect HSM SRAM such that it is accessible only by HSM core.</li>
+<li>When <strong>PROC_SET_CONTROL</strong> is used to <strong>UNHALT</strong> the HSM core after <strong>PROC_AUTH_BOOT</strong> as part of HSM Boot flow post, If the current onwer of HSM SRAM firewalls is <strong>NONE</strong> Owner of the HSM SRAM firewalls is changed to HSM core.</li>
+</ul>
+<p>The new firewall policy applied as part of HSM boot flow (if the current onwer of HSM SRAM firewall was <strong>NONE</strong>) is depicted below</p>
+<table border="1" class="last docutils">
+<colgroup>
+<col width="11%" />
+<col width="8%" />
+<col width="7%" />
+<col width="11%" />
+<col width="12%" />
+<col width="11%" />
+<col width="14%" />
+<col width="14%" />
+<col width="14%" />
+</colgroup>
+<tbody valign="top">
+<tr class="row-odd"><td><strong>Firewall ID</strong></td>
+<td><strong>Region</strong></td>
+<td><strong>Owner</strong></td>
+<td><strong>Region Type</strong></td>
+<td><strong>Start Address</strong></td>
+<td><strong>End Address</strong></td>
+<td><strong>CBA_PERMISSION_0</strong></td>
+<td><strong>CBA_PERMISSION_1</strong></td>
+<td><strong>CBA_PERMISSION_2</strong></td>
+</tr>
+<tr class="row-even"><td>641</td>
+<td>0</td>
+<td>hsm</td>
+<td>Background</td>
+<td>0x43C00000</td>
+<td>0x43C2FFFF</td>
+<td>hsm,rwcd</td>
+<td>hsm,rwcd</td>
+<td>hsm,rwcd</td>
+</tr>
+<tr class="row-odd"><td>642</td>
+<td>0</td>
+<td>hsm</td>
+<td>Background</td>
+<td>0x43C30000</td>
+<td>0x43C3FFFF</td>
+<td>hsm,rwcd</td>
+<td>hsm,rwcd</td>
+<td>hsm,rwcd</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition attention">
+<p class="first admonition-title">Attention</p>
 <p class="last">Reason for failure is NOT provided to prevent security attacks by
 scan. If permitted, System firmware logs shall provide relevant failure
 information.</p>
@@ -914,6 +969,11 @@ configured. Ownership would be transfered to this host. It is mandatory
 to specify a host in the certificate to configure firewalls. Skipping this
 would result in the API failure.</li>
 </ul>
+</div>
+<div class="admonition attention">
+<p class="first admonition-title">Attention</p>
+<p class="last"><strong>HSM Boot:</strong> When generating X509 certificates for HSM binaries on J721S2, J784S4, and J722S platforms,
+in <a class="reference internal" href="sec_cert_format.html#sysfw-load-ext"><span class="std std-ref">sysfw-load-extension</span></a>, the <strong>copy_as_host</strong> field must be set to <strong>HSM Host ID</strong>.</p>
 </div>
 <div class="admonition attention">
 <p class="first admonition-title">Attention</p>
@@ -2183,7 +2243,7 @@ gatekeeper for HSM reset control. This is not appicable to general purpose M4 pr
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'11.01.08',
+            VERSION:'11.02.02',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true

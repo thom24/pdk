@@ -72,3 +72,4 @@ Secure Management
    security/keyring
    security/csp
    security/fwl_safety_core
+   security/cc_register

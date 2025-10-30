@@ -3585,8 +3585,10 @@ NAVSS0_INTR_ROUTER_0 Interrupt Router Input Sources
 | J7200_DEV_NAVSS0_INTR_ROUTER_0    |            213 |              253 | J7200_DEV_NAVSS0_UDMASS_INTA_0 | intaggr_vintr_pend | 253            |
 +-----------------------------------+----------------+------------------+--------------------------------+--------------------+----------------+
 | J7200_DEV_NAVSS0_INTR_ROUTER_0    |            213 |              254 | J7200_DEV_NAVSS0_UDMASS_INTA_0 | intaggr_vintr_pend | 254            |
+| (**Reserved by System Firmware**) |                |                  |                                |                    |                |
 +-----------------------------------+----------------+------------------+--------------------------------+--------------------+----------------+
 | J7200_DEV_NAVSS0_INTR_ROUTER_0    |            213 |              255 | J7200_DEV_NAVSS0_UDMASS_INTA_0 | intaggr_vintr_pend | 255            |
+| (**Reserved by System Firmware**) |                |                  |                                |                    |                |
 +-----------------------------------+----------------+------------------+--------------------------------+--------------------+----------------+
 | J7200_DEV_NAVSS0_INTR_ROUTER_0    |            213 |              256 | J7200_DEV_NAVSS0_MODSS_INTA_1  | intaggr_vintr_pend | 0              |
 +-----------------------------------+----------------+------------------+--------------------------------+--------------------+----------------+
@@ -4368,8 +4370,10 @@ NAVSS0_INTR_ROUTER_0 Interrupt Router Output Destinations
 | J7200_DEV_NAVSS0_INTR_ROUTER_0    | 213            | 189               | J7200_DEV_COMPUTE_CLUSTER0_GIC500SS | spi                     | 733                 |
 +-----------------------------------+----------------+-------------------+-------------------------------------+-------------------------+---------------------+
 | J7200_DEV_NAVSS0_INTR_ROUTER_0    | 213            | 190               | J7200_DEV_COMPUTE_CLUSTER0_GIC500SS | spi                     | 734                 |
+| (**Reserved by System Firmware**) |                |                   |                                     |                         |                     |
 +-----------------------------------+----------------+-------------------+-------------------------------------+-------------------------+---------------------+
 | J7200_DEV_NAVSS0_INTR_ROUTER_0    | 213            | 191               | J7200_DEV_COMPUTE_CLUSTER0_GIC500SS | spi                     | 735                 |
+| (**Reserved by System Firmware**) |                |                   |                                     |                         |                     |
 +-----------------------------------+----------------+-------------------+-------------------------------------+-------------------------+---------------------+
 | J7200_DEV_NAVSS0_INTR_ROUTER_0    | 213            | 192               | J7200_DEV_R5FSS0_CORE0              | intr                    | 224                 |
 | (**Reserved by System Firmware**) |                |                   |                                     |                         |                     |
@@ -5797,7 +5801,10 @@ interrupts are used in interrupt management based TISCI messages.
 | J7200_DEV_NAVSS0_UDMASS_INTA_0     | 0 to 17                   |
 | (**RESERVED BY SYSTEM FIRMWARE**)  |                           |
 +------------------------------------+---------------------------+
-| J7200_DEV_NAVSS0_UDMASS_INTA_0     | 18 to 255                 |
+| J7200_DEV_NAVSS0_UDMASS_INTA_0     | 18 to 253                 |
++------------------------------------+---------------------------+
+| J7200_DEV_NAVSS0_UDMASS_INTA_0     | 254 to 255                |
+| (**RESERVED BY SYSTEM FIRMWARE**)  |                           |
 +------------------------------------+---------------------------+
 | J7200_DEV_MCU_NAVSS0_UDMASS_INTA_0 | 0 to 14                   |
 | (**RESERVED BY SYSTEM FIRMWARE**)  |                           |
@@ -6638,8 +6645,10 @@ NAVSS0_UDMASS_INTA_0 Interrupt Aggregator Virtual Interrupt Destinations
 | J7200_DEV_NAVSS0_UDMASS_INTA_0    |            209 |             253 | J7200_DEV_NAVSS0_INTR_ROUTER_0 | in_intr                 |                 253 |
 +-----------------------------------+----------------+-----------------+--------------------------------+-------------------------+---------------------+
 | J7200_DEV_NAVSS0_UDMASS_INTA_0    |            209 |             254 | J7200_DEV_NAVSS0_INTR_ROUTER_0 | in_intr                 |                 254 |
+| (**Reserved by System Firmware**) |                |                 |                                |                         |                     |
 +-----------------------------------+----------------+-----------------+--------------------------------+-------------------------+---------------------+
 | J7200_DEV_NAVSS0_UDMASS_INTA_0    |            209 |             255 | J7200_DEV_NAVSS0_INTR_ROUTER_0 | in_intr                 |                 255 |
+| (**Reserved by System Firmware**) |                |                 |                                |                         |                     |
 +-----------------------------------+----------------+-----------------+--------------------------------+-------------------------+---------------------+
 
 .. _pub_soc_j7200_mcu_navss0_udmass_inta_0_vint_output_dst_list:
@@ -7208,7 +7217,10 @@ interrupt management based TISCI messages.
 | NAVSS0_UDMASS_INTA_0 SEVT         | 0 to 17              |
 | (**RESERVED BY SYSTEM FIRMWARE**) |                      |
 +-----------------------------------+----------------------+
-| NAVSS0_UDMASS_INTA_0 SEVT         | 18 to 4607           |
+| NAVSS0_UDMASS_INTA_0 SEVT         | 18 to 4605           |
++-----------------------------------+----------------------+
+| NAVSS0_UDMASS_INTA_0 SEVT         | 4606 to 4607         |
+| (**RESERVED BY SYSTEM FIRMWARE**) |                      |
 +-----------------------------------+----------------------+
 | MCU_NAVSS0_UDMASS_INTA_0 SEVT     | 16384 to 16398       |
 | (**RESERVED BY SYSTEM FIRMWARE**) |                      |

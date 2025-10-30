@@ -1,0 +1,78 @@
+=========================================================
+Compute Cluster Register Configuration TISCI Description
+=========================================================
+
+.. note::
+
+  This document is only applicable to J721S2 and J784S4 SoC.
+
+.. _sec_api_cc_register_tisci_dec:
+
+This chapter provides information on available TISCI messages for configuring
+compute cluster registers on K3 devices, including MSMC (Multicore Shared Memory Controller) 
+timeout gasket registers and other compute cluster functionality.
+
+For all supported platforms:
+
++------------------+------------------------------------------------------------------------------+-----------------+--------------------+
+| TISCI Message ID |                        Message Name                                          | Available in GP | Available in HS-FS |
++==================+==============================================================================+=================+====================+
+| 0xC125           | :ref:`TISCI_MSG_CONFIGURE_CC_REGISTER <sec-api-configure-cc-register>`       | Yes             | Yes                |
++------------------+------------------------------------------------------------------------------+-----------------+--------------------+
+
+API Description
+===============
+
+.. _sec-api-configure-cc-register:
+
+TISCI_MSG_CONFIGURE_CC_REGISTER - Configure Compute Cluster Register
+------------------------------------------------------------------------
+
+Usage
+^^^^^^^
+
++------------------------+--------+
+| **Message Type**       | Secure |
++------------------------+--------+
+| **Secure Queue Only?** | Yes    |
++------------------------+--------+
+
+Description
+^^^^^^^^^^^^^
+
+This message allows for reading from or writing to compute cluster registers that control various functionality,
+including MSMC timeout gasket behavior which can help detect a CPU crash in ASIL-B domain.
+
+The following functions can be achieved with this message:
+    * Setting/getting the MSMC gasket timeout value
+    * Enabling the MSMC snoop timeout detection counter 
+    * Forcing the MSMC gasket timeout interrupt generation
+    * Configuring other compute cluster registers
+
+TISCI Message ID
+^^^^^^^^^^^^^^^^^^
+
+.. sysfwapimacro:: TISCI_MSG_CONFIGURE_CC_REGISTER
+
+Request
+^^^^^^^
+
+.. sysfwapistruct:: tisci_msg_cc_configuration_req
+
+The request type parameter (req_type) must be one of the following values:
+    
+    * 0xAA : Read operation
+    * 0xBB : Write operation
+
+Response
+^^^^^^^^
+
+.. sysfwapistruct:: tisci_msg_cc_configuration_resp
+
+For both operations, the response will contain the current value of the requested register in the reg_val field.
+For write operations, the response indicates whether the write was successful.
+
+.. note::
+
+    1. Access to compute cluster registers is limited to a predefined set of registers for security reasons.
+    2. Write operations are verified to ensure the value was correctly written to the register.

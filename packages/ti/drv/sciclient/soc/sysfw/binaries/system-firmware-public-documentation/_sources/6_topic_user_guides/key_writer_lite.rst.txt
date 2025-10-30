@@ -9,6 +9,8 @@ be followed to populate customer keys in eFuses of the SoC.
 
     This document must be read along side :doc:`../2_tisci_msgs/security/keywriter_lite`
 
+    Currently, this service is available only on AM62Lx device.
+
 High Security (HS) Device Sub-types
 ===================================
 #. **HS-FS (High Security - Field Securable)**:

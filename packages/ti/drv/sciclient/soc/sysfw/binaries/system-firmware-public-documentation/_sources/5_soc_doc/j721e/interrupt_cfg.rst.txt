@@ -10202,8 +10202,10 @@ NAVSS0_INTR_ROUTER_0 Interrupt Router Input Sources
 | J721E_DEV_NAVSS0_INTR_ROUTER_0    |            213 |              253 | J721E_DEV_NAVSS0_UDMASS_INTAGGR_0 | intaggr_vintr_pend   | 253            |
 +-----------------------------------+----------------+------------------+-----------------------------------+----------------------+----------------+
 | J721E_DEV_NAVSS0_INTR_ROUTER_0    |            213 |              254 | J721E_DEV_NAVSS0_UDMASS_INTAGGR_0 | intaggr_vintr_pend   | 254            |
+| (**Reserved by System Firmware**) |                |                  |                                   |                      |                |
 +-----------------------------------+----------------+------------------+-----------------------------------+----------------------+----------------+
 | J721E_DEV_NAVSS0_INTR_ROUTER_0    |            213 |              255 | J721E_DEV_NAVSS0_UDMASS_INTAGGR_0 | intaggr_vintr_pend   | 255            |
+| (**Reserved by System Firmware**) |                |                  |                                   |                      |                |
 +-----------------------------------+----------------+------------------+-----------------------------------+----------------------+----------------+
 | J721E_DEV_NAVSS0_INTR_ROUTER_0    |            213 |              256 | J721E_DEV_NAVSS0_MODSS_INTAGGR_1  | intaggr_vintr_pend   | 0              |
 +-----------------------------------+----------------+------------------+-----------------------------------+----------------------+----------------+
@@ -11377,10 +11379,12 @@ NAVSS0_INTR_ROUTER_0 Interrupt Router Output Destinations
 |                                   |                |                   | J721E_DEV_COMPUTE_CLUSTER0_GIC500SS | spi                     | 729                 |
 +-----------------------------------+----------------+-------------------+-------------------------------------+-------------------------+---------------------+
 | J721E_DEV_NAVSS0_INTR_ROUTER_0    | 213            | 186               | J721E_DEV_COMPUTE_CLUSTER0_CLEC     | soc_events_in           | 730                 |
+| (**Reserved by System Firmware**) |                |                   |                                     |                         |                     |
 +-----------------------------------+----------------+-------------------+-------------------------------------+-------------------------+---------------------+
 |                                   |                |                   | J721E_DEV_COMPUTE_CLUSTER0_GIC500SS | spi                     | 730                 |
 +-----------------------------------+----------------+-------------------+-------------------------------------+-------------------------+---------------------+
 | J721E_DEV_NAVSS0_INTR_ROUTER_0    | 213            | 187               | J721E_DEV_COMPUTE_CLUSTER0_CLEC     | soc_events_in           | 731                 |
+| (**Reserved by System Firmware**) |                |                   |                                     |                         |                     |
 +-----------------------------------+----------------+-------------------+-------------------------------------+-------------------------+---------------------+
 |                                   |                |                   | J721E_DEV_COMPUTE_CLUSTER0_GIC500SS | spi                     | 731                 |
 +-----------------------------------+----------------+-------------------+-------------------------------------+-------------------------+---------------------+
@@ -12848,7 +12852,10 @@ interrupts are used in interrupt management based TISCI messages.
 | J721E_DEV_NAVSS0_UDMASS_INTAGGR_0  | 0 to 37                   |
 | (**RESERVED BY SYSTEM FIRMWARE**)  |                           |
 +------------------------------------+---------------------------+
-| J721E_DEV_NAVSS0_UDMASS_INTAGGR_0  | 38 to 255                 |
+| J721E_DEV_NAVSS0_UDMASS_INTAGGR_0  | 38 to 253                 |
++------------------------------------+---------------------------+
+| J721E_DEV_NAVSS0_UDMASS_INTAGGR_0  | 254 to 255                |
+| (**RESERVED BY SYSTEM FIRMWARE**)  |                           |
 +------------------------------------+---------------------------+
 | J721E_DEV_MCU_NAVSS0_UDMASS_INTA_0 | 0 to 15                   |
 | (**RESERVED BY SYSTEM FIRMWARE**)  |                           |
@@ -13709,8 +13716,10 @@ NAVSS0_UDMASS_INTAGGR_0 Interrupt Aggregator Virtual Interrupt Destinations
 | J721E_DEV_NAVSS0_UDMASS_INTAGGR_0 |            209 |             253 | J721E_DEV_NAVSS0_INTR_ROUTER_0 | in_intr                 |                 253 |
 +-----------------------------------+----------------+-----------------+--------------------------------+-------------------------+---------------------+
 | J721E_DEV_NAVSS0_UDMASS_INTAGGR_0 |            209 |             254 | J721E_DEV_NAVSS0_INTR_ROUTER_0 | in_intr                 |                 254 |
+| (**Reserved by System Firmware**) |                |                 |                                |                         |                     |
 +-----------------------------------+----------------+-----------------+--------------------------------+-------------------------+---------------------+
 | J721E_DEV_NAVSS0_UDMASS_INTAGGR_0 |            209 |             255 | J721E_DEV_NAVSS0_INTR_ROUTER_0 | in_intr                 |                 255 |
+| (**Reserved by System Firmware**) |                |                 |                                |                         |                     |
 +-----------------------------------+----------------+-----------------+--------------------------------+-------------------------+---------------------+
 
 .. _pub_soc_j721e_mcu_navss0_udmass_inta_0_vint_output_dst_list:
@@ -14280,7 +14289,10 @@ interrupt management based TISCI messages.
 | NAVSS0_UDMASS_INTAGGR_0 SEVT      | 0 to 37              |
 | (**RESERVED BY SYSTEM FIRMWARE**) |                      |
 +-----------------------------------+----------------------+
-| NAVSS0_UDMASS_INTAGGR_0 SEVT      | 38 to 4607           |
+| NAVSS0_UDMASS_INTAGGR_0 SEVT      | 38 to 4605           |
++-----------------------------------+----------------------+
+| NAVSS0_UDMASS_INTAGGR_0 SEVT      | 4606 to 4607         |
+| (**RESERVED BY SYSTEM FIRMWARE**) |                      |
 +-----------------------------------+----------------------+
 | MCU_NAVSS0_UDMASS_INTA_0 SEVT     | 16384 to 16399       |
 | (**RESERVED BY SYSTEM FIRMWARE**) |                      |

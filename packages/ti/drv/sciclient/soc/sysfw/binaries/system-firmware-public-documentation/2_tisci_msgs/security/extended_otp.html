@@ -79,7 +79,7 @@
             
             
               <div class="version">
-                11.01.08
+                11.02.02
               </div>
             
           
@@ -126,6 +126,7 @@
 <li class="toctree-l3"><a class="reference internal" href="keyring.html">KEYRING TISCI Description</a></li>
 <li class="toctree-l3"><a class="reference internal" href="csp.html">Crypto Service TISCI Description</a></li>
 <li class="toctree-l3"><a class="reference internal" href="fwl_safety_core.html">FIREWALL READ ACCESS SAFETY CORE TISCI Description</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cc_register.html">Compute Cluster Register Configuration TISCI Description</a></li>
 </ul>
 </li>
 </ul>
@@ -182,7 +183,7 @@
 <h1>Extended OTP TISCI Description<a class="headerlink" href="#extended-otp-tisci-description" title="Permalink to this headline">¶</a></h1>
 <p id="sec-api-ext-otp-tisci-dec">This chapter provides information on available TISCI messages for managing
 the extended one time programmable (OTP) efuse array on K3 devices.</p>
-<p>For K3 devices except AM64x, AM62x and AM62Ax:</p>
+<p>For J721e, J7200, J721S2, J784S4 and J722S:</p>
 <table border="1" class="docutils">
 <colgroup>
 <col width="14%" />
@@ -201,31 +202,31 @@ the extended one time programmable (OTP) efuse array on K3 devices.</p>
 <tr class="row-even"><td>0x9022</td>
 <td><a class="reference internal" href="#sec-api-ext-otp-read-otp-mmr"><span class="std std-ref">TISCI_MSG_READ_OTP_MMR</span></a></td>
 <td>No</td>
-<td>No</td>
+<td>Yes</td>
 </tr>
 <tr class="row-odd"><td>0x9023</td>
 <td><a class="reference internal" href="#write-otp-row"><span class="std std-ref">TISCI_MSG_WRITE_OTP_ROW</span></a></td>
 <td>No</td>
-<td>No</td>
+<td>Yes</td>
 </tr>
 <tr class="row-even"><td>0x9024</td>
 <td><a class="reference internal" href="#lock-otp-row"><span class="std std-ref">TISCI_MSG_LOCK_OTP_ROW</span></a></td>
 <td>No</td>
-<td>No</td>
+<td>Yes</td>
 </tr>
 <tr class="row-odd"><td>0x9025</td>
 <td><a class="reference internal" href="#soft-lock-otp-write-global"><span class="std std-ref">TISCI_MSG_SOFT_LOCK_OTP_WRITE_GLOBAL</span></a></td>
 <td>No</td>
-<td>No</td>
+<td>Yes</td>
 </tr>
 <tr class="row-even"><td>0x9026</td>
 <td><a class="reference internal" href="#get-otp-row-lock-status"><span class="std std-ref">TISCI_MSG_GET_OTP_ROW_LOCK_STATUS</span></a></td>
 <td>No</td>
-<td>No</td>
+<td>Yes</td>
 </tr>
 </tbody>
 </table>
-<p>For AM64x, AM62x and AM62Ax:</p>
+<p>For AM64x, AM62x, AM62Ax, AM62Px, AM275x and AM62Lx:</p>
 <table border="1" class="docutils">
 <colgroup>
 <col width="14%" />
@@ -731,7 +732,7 @@ the extended one time programmable (OTP) efuse array on K3 devices.</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'11.01.08',
+            VERSION:'11.02.02',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true

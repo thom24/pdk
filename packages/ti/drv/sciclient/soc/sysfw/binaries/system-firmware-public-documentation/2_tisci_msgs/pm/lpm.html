@@ -79,7 +79,7 @@
             
             
               <div class="version">
-                11.01.08
+                11.02.02
               </div>
             
           
@@ -185,7 +185,7 @@
 <h1>TISCI PM Low Power Mode API Documentation<a class="headerlink" href="#tisci-pm-low-power-mode-api-documentation" title="Permalink to this headline">¶</a></h1>
 <div class="admonition note">
 <p class="first admonition-title">Note</p>
-<p class="last">This document is applicable to AM62x, AM62Ax, AM62Px, J7200 and J784S4 devices.</p>
+<p class="last">This document is applicable to AM62x, AM62Ax, AM62Px, AM275x, J7200, J784S4 and AM62Lx devices.</p>
 </div>
 <div class="section" id="introduction">
 <h2>Introduction<a class="headerlink" href="#introduction" title="Permalink to this headline">¶</a></h2>
@@ -211,10 +211,13 @@ supported by the SOC.</p>
 <p><p><code class="docutils literal"><span class="pre">TISCI_MSG_VALUE_SLEEP_MODE_SOC_OFF</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">0x5U</span></code></p>
 <p>Sleep mode in which the complete SOC except the DDR is turned off.</p>
 </p>
+<p><p><code class="docutils literal"><span class="pre">TISCI_MSG_VALUE_SLEEP_MODE_RTC_PLUS_DDR</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">0x6U</span></code></p>
+<p>Sleep mode in which complete SOC except the RTC and DDR is off</p>
+</p>
 <table border="1" class="docutils">
 <colgroup>
-<col width="44%" />
-<col width="56%" />
+<col width="47%" />
+<col width="53%" />
 </colgroup>
 <thead valign="bottom">
 <tr class="row-odd"><th class="head">Low power mode</th>
@@ -223,7 +226,7 @@ supported by the SOC.</p>
 </thead>
 <tbody valign="top">
 <tr class="row-even"><td>DEEP_SLEEP</td>
-<td>am62x, am62ax, am62px</td>
+<td>am62x, am62ax, am62px, am62lx</td>
 </tr>
 <tr class="row-odd"><td>MCU_ONLY</td>
 <td>am62x, am62ax, am62px</td>
@@ -231,14 +234,17 @@ supported by the SOC.</p>
 <tr class="row-even"><td>IO_ONLY_PLUS_DDR</td>
 <td>am62ax, am62px</td>
 </tr>
-<tr class="row-odd"><td>PARTIAL_IO</td>
-<td>am62x, am62ax, am62px</td>
+<tr class="row-odd"><td>PARTIAL_IO / IO_RETENTION</td>
+<td>am62x, am62ax, am62px, am275x</td>
 </tr>
 <tr class="row-even"><td>STANDBY</td>
 <td>None</td>
 </tr>
 <tr class="row-odd"><td>SOC_OFF</td>
 <td>j7200, j784s4</td>
+</tr>
+<tr class="row-even"><td>RTC_PLUS_DDR</td>
+<td>am62lx</td>
 </tr>
 </tbody>
 </table>
@@ -259,56 +265,72 @@ supported by the SOC.</p>
 <h3>Device configuration and control APIs<a class="headerlink" href="#device-configuration-and-control-apis" title="Permalink to this headline">¶</a></h3>
 <table border="1" class="docutils">
 <colgroup>
-<col width="29%" />
-<col width="71%" />
+<col width="20%" />
+<col width="48%" />
+<col width="33%" />
 </colgroup>
 <thead valign="bottom">
 <tr class="row-odd"><th class="head">TISCI Message ID</th>
 <th class="head">Message Name</th>
+<th class="head">Supported For</th>
 </tr>
 </thead>
 <tbody valign="top">
 <tr class="row-even"><td>0x0300</td>
 <td><a class="reference internal" href="#pm-lpm-msg-prepare-sleep"><span class="std std-ref">TISCI_MSG_PREPARE_SLEEP</span></a></td>
+<td>All listed SoCs</td>
 </tr>
 <tr class="row-odd"><td>0x0301</td>
 <td><a class="reference internal" href="#pm-lpm-msg-enter-sleep"><span class="std std-ref">TISCI_MSG_ENTER_SLEEP</span></a></td>
+<td>All listed SoCs except am275x</td>
 </tr>
 <tr class="row-even"><td>0x0306</td>
 <td><a class="reference internal" href="#pm-lpm-msg-wake-reason"><span class="std std-ref">TISCI_MSG_LPM_WAKE_REASON</span></a></td>
+<td>am62x, am62ax, am62px</td>
 </tr>
 <tr class="row-odd"><td>0x0307</td>
 <td><a class="reference internal" href="#pm-lpm-msg-set-io-isolation"><span class="std std-ref">TISCI_MSG_SET_IO_ISOLATION</span></a></td>
+<td>am62x, am62ax, am62px</td>
 </tr>
 <tr class="row-even"><td>0x0308</td>
 <td><a class="reference internal" href="#pm-lpm-msg-min-context-restore"><span class="std std-ref">TISCI_MSG_MIN_CONTEXT_RESTORE</span></a></td>
+<td>All listed SoCs except am275x</td>
 </tr>
 <tr class="row-odd"><td>0x0309</td>
 <td><a class="reference internal" href="#pm-lpm-msg-set-device-constraint"><span class="std std-ref">TISCI_MSG_LPM_SET_DEVICE_CONSTRAINT</span></a></td>
+<td>am62x, am62ax, am62px</td>
 </tr>
 <tr class="row-even"><td>0x030A</td>
 <td><a class="reference internal" href="#pm-lpm-msg-set-latency-constraint"><span class="std std-ref">TISCI_MSG_LPM_SET_LATENCY_CONSTRAINT</span></a></td>
+<td>am62x, am62ax, am62px</td>
 </tr>
 <tr class="row-odd"><td>0x030B</td>
 <td><a class="reference internal" href="#pm-lpm-msg-get-device-constraint"><span class="std std-ref">TISCI_MSG_LPM_GET_DEVICE_CONSTRAINT</span></a></td>
+<td>am62x, am62ax, am62px</td>
 </tr>
 <tr class="row-even"><td>0x030C</td>
 <td><a class="reference internal" href="#pm-lpm-msg-get-latency-constraint"><span class="std std-ref">TISCI_MSG_LPM_GET_LATENCY_CONSTRAINT</span></a></td>
+<td>am62x, am62ax, am62px</td>
 </tr>
 <tr class="row-odd"><td>0x030D</td>
 <td><a class="reference internal" href="#pm-lpm-msg-get-next-sys-mode"><span class="std std-ref">TISCI_MSG_LPM_GET_NEXT_SYS_MODE</span></a></td>
+<td>am62x, am62ax, am62px</td>
 </tr>
 <tr class="row-even"><td>0x030E</td>
 <td><a class="reference internal" href="#pm-lpm-msg-get-next-host-state"><span class="std std-ref">TISCI_MSG_LPM_GET_NEXT_HOST_STATE</span></a></td>
+<td>am62x, am62ax, am62px</td>
 </tr>
 <tr class="row-odd"><td>0x030F</td>
 <td><a class="reference internal" href="#lpm-msg-lpm-encrypt"><span class="std std-ref">TISCI_MSG_LPM_ENCRYPT</span></a></td>
+<td>j7200, j784s4</td>
 </tr>
 <tr class="row-even"><td>0x0310</td>
 <td><a class="reference internal" href="#lpm-msg-lpm-decrypt"><span class="std std-ref">TISCI_MSG_LPM_DECRYPT</span></a></td>
+<td>j7200, j784s4</td>
 </tr>
 <tr class="row-odd"><td>0x0311</td>
 <td><a class="reference internal" href="#pm-lpm-msg-lpm-abort"><span class="std std-ref">TISCI_MSG_LPM_ABORT</span></a></td>
+<td>am62x, am62ax, am62px, am62lx</td>
 </tr>
 </tbody>
 </table>
@@ -346,6 +368,10 @@ supported by the SOC.</p>
 <div class="section" id="objective">
 <h3>Objective<a class="headerlink" href="#objective" title="Permalink to this headline">¶</a></h3>
 <p>Prepare the SOC for entering into a low power mode.</p>
+<div class="admonition note">
+<p class="first admonition-title">Note</p>
+<p class="last">This message is also used to trigger entry into partial IO or IO Retention low power mode.</p>
+</div>
 </div>
 <div class="section" id="usage">
 <h3>Usage<a class="headerlink" href="#usage" title="Permalink to this headline">¶</a></h3>
@@ -810,8 +836,8 @@ smaller padcfg number will be returned.</p>
 <p>Restore the minimal context saved during lpm entry.</p>
 <div class="admonition note">
 <p class="first admonition-title">Note</p>
-<p class="last">This message is registered only if IO Only Plus DDR low power mode
-exit is detected from MMR read.</p>
+<p class="last">This message is registered only if IO Only Plus DDR or RTC Plus DDR
+low power mode exit is detected from MMR read.</p>
 </div>
 </div>
 <div class="section" id="id14">
@@ -1618,10 +1644,6 @@ one of the following system modes.</p>
 </div>
 <div class="section" id="tisci-msg-lpm-encrypt">
 <span id="lpm-msg-lpm-encrypt"></span><h2>TISCI_MSG_LPM_ENCRYPT<a class="headerlink" href="#tisci-msg-lpm-encrypt" title="Permalink to this headline">¶</a></h2>
-<div class="admonition note">
-<p class="first admonition-title">Note</p>
-<p class="last">This service is applicable to only J7200 and J784S4.</p>
-</div>
 <div class="section" id="id45">
 <h3>Objective<a class="headerlink" href="#id45" title="Permalink to this headline">¶</a></h3>
 <p>Encrypt the ATF binary present in MSMC and place it in DDR before going into low power mode.
@@ -1716,10 +1738,6 @@ This service does require the user/caller to specify a Key and an Initialization
 </div>
 <div class="section" id="tisci-msg-lpm-decrypt">
 <span id="lpm-msg-lpm-decrypt"></span><h2>TISCI_MSG_LPM_DECRYPT<a class="headerlink" href="#tisci-msg-lpm-decrypt" title="Permalink to this headline">¶</a></h2>
-<div class="admonition note">
-<p class="first admonition-title">Note</p>
-<p class="last">This service is applicable to only J7200 and J784S4.</p>
-</div>
 <div class="section" id="id49">
 <h3>Objective<a class="headerlink" href="#id49" title="Permalink to this headline">¶</a></h3>
 <p>Encrypt the ATF binary present in DDR and place it in MSMC after resuming from low power mode.
@@ -1847,7 +1865,7 @@ This service does require the user/caller to specify a Key and an Initialization
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'11.01.08',
+            VERSION:'11.02.02',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true

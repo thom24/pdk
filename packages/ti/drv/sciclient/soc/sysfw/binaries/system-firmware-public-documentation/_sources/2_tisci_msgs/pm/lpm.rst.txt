@@ -3,7 +3,7 @@ TISCI PM Low Power Mode API Documentation
 =========================================
 .. note::
 
-  This document is applicable to AM62x, AM62Ax, AM62Px, J7200 and J784S4 devices.
+  This document is applicable to AM62x, AM62Ax, AM62Px, AM275x, J7200, J784S4 and AM62Lx devices.
 
 Introduction
 ============
@@ -26,21 +26,25 @@ Supported low power modes
 
 .. sysfwapimacro:: TISCI_MSG_VALUE_SLEEP_MODE_SOC_OFF
 
-+------------------+-----------------------+
-| Low power mode   |  Supported by         | 
-+==================+=======================+
-| DEEP_SLEEP       | am62x, am62ax, am62px | 
-+------------------+-----------------------+
-| MCU_ONLY         | am62x, am62ax, am62px | 
-+------------------+-----------------------+
-| IO_ONLY_PLUS_DDR | am62ax, am62px        | 
-+------------------+-----------------------+
-| PARTIAL_IO       | am62x, am62ax, am62px | 
-+------------------+-----------------------+
-| STANDBY          | None                  | 
-+------------------+-----------------------+
-| SOC_OFF          | j7200, j784s4         | 
-+------------------+-----------------------+
+.. sysfwapimacro:: TISCI_MSG_VALUE_SLEEP_MODE_RTC_PLUS_DDR
+
++---------------------------+-------------------------------+
+| Low power mode            |  Supported by                 | 
++===========================+===============================+
+| DEEP_SLEEP                | am62x, am62ax, am62px, am62lx | 
++---------------------------+-------------------------------+
+| MCU_ONLY                  | am62x, am62ax, am62px         | 
++---------------------------+-------------------------------+
+| IO_ONLY_PLUS_DDR          | am62ax, am62px                | 
++---------------------------+-------------------------------+
+| PARTIAL_IO / IO_RETENTION | am62x, am62ax, am62px, am275x | 
++---------------------------+-------------------------------+
+| STANDBY                   | None                          | 
++---------------------------+-------------------------------+
+| SOC_OFF                   | j7200, j784s4                 | 
++---------------------------+-------------------------------+
+| RTC_PLUS_DDR              | am62lx                        | 
++---------------------------+-------------------------------+
 
 Intermediate mode values
 ------------------------
@@ -54,37 +58,37 @@ Intermediate mode values
 Device configuration and control APIs
 -------------------------------------
 
-+------------------+--------------------------------------------+
-| TISCI Message ID |             Message Name                   |
-+==================+============================================+
-| 0x0300           | :ref:`pm_lpm_msg_prepare_sleep`            |
-+------------------+--------------------------------------------+
-| 0x0301           | :ref:`pm_lpm_msg_enter_sleep`              |
-+------------------+--------------------------------------------+
-| 0x0306           | :ref:`pm_lpm_msg_wake_reason`              |
-+------------------+--------------------------------------------+
-| 0x0307           | :ref:`pm_lpm_msg_set_io_isolation`         |
-+------------------+--------------------------------------------+
-| 0x0308           | :ref:`pm_lpm_msg_min_context_restore`      |
-+------------------+--------------------------------------------+
-| 0x0309           | :ref:`pm_lpm_msg_set_device_constraint`    |
-+------------------+--------------------------------------------+
-| 0x030A           | :ref:`pm_lpm_msg_set_latency_constraint`   |
-+------------------+--------------------------------------------+
-| 0x030B           | :ref:`pm_lpm_msg_get_device_constraint`    |
-+------------------+--------------------------------------------+
-| 0x030C           | :ref:`pm_lpm_msg_get_latency_constraint`   |
-+------------------+--------------------------------------------+
-| 0x030D           | :ref:`pm_lpm_msg_get_next_sys_mode`        |
-+------------------+--------------------------------------------+
-| 0x030E           | :ref:`pm_lpm_msg_get_next_host_state`      |
-+------------------+--------------------------------------------+
-| 0x030F           | :ref:`lpm_msg_lpm_encrypt`                 |
-+------------------+--------------------------------------------+
-| 0x0310           | :ref:`lpm_msg_lpm_decrypt`                 |
-+------------------+--------------------------------------------+   
-| 0x0311           | :ref:`pm_lpm_msg_lpm_abort`                |
-+------------------+--------------------------------------------+ 
++------------------+--------------------------------------------+------------------------------+
+| TISCI Message ID |             Message Name                   |      Supported For           |
++==================+============================================+==============================+
+| 0x0300           | :ref:`pm_lpm_msg_prepare_sleep`            | All listed SoCs              |
++------------------+--------------------------------------------+------------------------------+
+| 0x0301           | :ref:`pm_lpm_msg_enter_sleep`              | All listed SoCs except am275x|
++------------------+--------------------------------------------+------------------------------+
+| 0x0306           | :ref:`pm_lpm_msg_wake_reason`              | am62x, am62ax, am62px        |
++------------------+--------------------------------------------+------------------------------+
+| 0x0307           | :ref:`pm_lpm_msg_set_io_isolation`         | am62x, am62ax, am62px        |
++------------------+--------------------------------------------+------------------------------+
+| 0x0308           | :ref:`pm_lpm_msg_min_context_restore`      | All listed SoCs except am275x|
++------------------+--------------------------------------------+------------------------------+
+| 0x0309           | :ref:`pm_lpm_msg_set_device_constraint`    | am62x, am62ax, am62px        |
++------------------+--------------------------------------------+------------------------------+
+| 0x030A           | :ref:`pm_lpm_msg_set_latency_constraint`   | am62x, am62ax, am62px        |
++------------------+--------------------------------------------+------------------------------+
+| 0x030B           | :ref:`pm_lpm_msg_get_device_constraint`    | am62x, am62ax, am62px        |
++------------------+--------------------------------------------+------------------------------+
+| 0x030C           | :ref:`pm_lpm_msg_get_latency_constraint`   | am62x, am62ax, am62px        |
++------------------+--------------------------------------------+------------------------------+
+| 0x030D           | :ref:`pm_lpm_msg_get_next_sys_mode`        | am62x, am62ax, am62px        |
++------------------+--------------------------------------------+------------------------------+
+| 0x030E           | :ref:`pm_lpm_msg_get_next_host_state`      | am62x, am62ax, am62px        |
++------------------+--------------------------------------------+------------------------------+
+| 0x030F           | :ref:`lpm_msg_lpm_encrypt`                 | j7200, j784s4                |
++------------------+--------------------------------------------+------------------------------+
+| 0x0310           | :ref:`lpm_msg_lpm_decrypt`                 | j7200, j784s4                |
++------------------+--------------------------------------------+------------------------------+   
+| 0x0311           | :ref:`pm_lpm_msg_lpm_abort`                | am62x, am62ax, am62px, am62lx|
++------------------+--------------------------------------------+------------------------------+ 
 
 Macros Used in this Document
 ----------------------------
@@ -107,6 +111,9 @@ Objective
 ----------
 
 Prepare the SOC for entering into a low power mode.
+
+.. note::
+  This message is also used to trigger entry into partial IO or IO Retention low power mode.
 
 Usage
 -----
@@ -289,8 +296,8 @@ Objective
 Restore the minimal context saved during lpm entry.
 
 .. note::
-  This message is registered only if IO Only Plus DDR low power mode 
-  exit is detected from MMR read.
+  This message is registered only if IO Only Plus DDR or RTC Plus DDR
+  low power mode exit is detected from MMR read.
 
 Usage
 -----
@@ -599,9 +606,6 @@ Message Data Structures
 TISCI_MSG_LPM_ENCRYPT
 =======================
 
-.. note::
-  This service is applicable to only J7200 and J784S4.
-
 Objective
 ----------
 
@@ -634,9 +638,6 @@ Message Data Structures
 
 TISCI_MSG_LPM_DECRYPT
 ======================
-
-.. note::
-  This service is applicable to only J7200 and J784S4.
 
 Objective
 ----------

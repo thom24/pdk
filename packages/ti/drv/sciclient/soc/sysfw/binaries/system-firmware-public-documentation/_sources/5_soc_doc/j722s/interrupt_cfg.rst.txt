@@ -990,7 +990,10 @@ interrupts are used in interrupt management based TISCI messages.
 | J722S_DEV_DMASS0_INTAGGR_0        | 0 to 6                    |
 | (**RESERVED BY SYSTEM FIRMWARE**) |                           |
 +-----------------------------------+---------------------------+
-| J722S_DEV_DMASS0_INTAGGR_0        | 7 to 39                   |
+| J722S_DEV_DMASS0_INTAGGR_0        | 7 to 38                   |
++-----------------------------------+---------------------------+
+| J722S_DEV_DMASS0_INTAGGR_0        | 39 to 39                  |
+| (**RESERVED BY SYSTEM FIRMWARE**) |                           |
 +-----------------------------------+---------------------------+
 | J722S_DEV_DMASS0_INTAGGR_0        | 40 to 43                  |
 | (**RESERVED BY SYSTEM FIRMWARE**) |                           |
@@ -1275,10 +1278,12 @@ DMASS0_INTAGGR_0 Interrupt Aggregator Virtual Interrupt Destinations
 | J722S_DEV_DMASS0_INTAGGR_0        | 28             | 38              | J722S_DEV_C7X256V1_CLEC        | gic_spi                 | 102                 |
 +-----------------------------------+----------------+-----------------+--------------------------------+-------------------------+---------------------+
 | J722S_DEV_DMASS0_INTAGGR_0        | 28             | 39              | J722S_DEV_GICSS0               | spi                     | 103                 |
+| (**Reserved by System Firmware**) |                |                 |                                |                         |                     |
 +-----------------------------------+----------------+-----------------+--------------------------------+-------------------------+---------------------+
 |                                   |                |                 | J722S_DEV_C7X256V0_CLEC        | gic_spi                 | 103                 |
 +-----------------------------------+----------------+-----------------+--------------------------------+-------------------------+---------------------+
 | J722S_DEV_DMASS0_INTAGGR_0        | 28             | 39              | J722S_DEV_C7X256V1_CLEC        | gic_spi                 | 103                 |
+| (**Reserved by System Firmware**) |                |                 |                                |                         |                     |
 +-----------------------------------+----------------+-----------------+--------------------------------+-------------------------+---------------------+
 | J722S_DEV_DMASS0_INTAGGR_0        | 28             | 40              | J722S_DEV_WKUP_R5FSS0_CORE0    | intr                    | 64                  |
 | (**Reserved by System Firmware**) |                |                 |                                |                         |                     |
@@ -1738,7 +1743,10 @@ interrupt management based TISCI messages.
 | DMASS0_INTAGGR_0 SEVT             | 0 to 16              |
 | (**RESERVED BY SYSTEM FIRMWARE**) |                      |
 +-----------------------------------+----------------------+
-| DMASS0_INTAGGR_0 SEVT             | 17 to 1535           |
+| DMASS0_INTAGGR_0 SEVT             | 17 to 1534           |
++-----------------------------------+----------------------+
+| DMASS0_INTAGGR_0 SEVT             | 1535 to 1535         |
+| (**RESERVED BY SYSTEM FIRMWARE**) |                      |
 +-----------------------------------+----------------------+
 | DMASS0_INTAGGR_0 MEVT             | 8192 to 8319         |
 +-----------------------------------+----------------------+

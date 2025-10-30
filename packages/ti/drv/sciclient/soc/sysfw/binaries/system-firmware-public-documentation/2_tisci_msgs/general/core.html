@@ -79,7 +79,7 @@
             
             
               <div class="version">
-                11.01.08
+                11.02.02
               </div>
             
           
@@ -687,8 +687,8 @@ query TIFS for debug trace configuration.</p>
 <p>Each bit in the response indicating a certain functionality is present or not.</p>
 <table border="1" class="docutils">
 <colgroup>
-<col width="64%" />
-<col width="36%" />
+<col width="71%" />
+<col width="29%" />
 </colgroup>
 <thead valign="bottom">
 <tr class="row-odd"><th class="head">Feature Present</th>
@@ -708,7 +708,7 @@ query TIFS for debug trace configuration.</p>
 <tr class="row-odd"><td>Standby low power mode</td>
 <td>3</td>
 </tr>
-<tr class="row-even"><td>Partial IO on low power mode</td>
+<tr class="row-even"><td>Partial IO on / IO Retention low power mode</td>
 <td>4</td>
 </tr>
 <tr class="row-odd"><td>DM Managed low power mode</td>
@@ -723,8 +723,11 @@ query TIFS for debug trace configuration.</p>
 <tr class="row-even"><td>DM split mode</td>
 <td>8</td>
 </tr>
-<tr class="row-odd"><td>Reserved</td>
-<td>9-63</td>
+<tr class="row-odd"><td>Low power entry abort capability</td>
+<td>9</td>
+</tr>
+<tr class="row-even"><td>Reserved</td>
+<td>10-63</td>
 </tr>
 </tbody>
 </table>
@@ -943,7 +946,7 @@ whether <strong>DM split mode</strong> capability is present or not.</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'11.01.08',
+            VERSION:'11.02.02',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true

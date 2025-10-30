@@ -298,6 +298,23 @@ control flags in specific cases.
 
 .. sysfwapistruct:: tisci_msg_proc_set_control_resp
 
+.. attention:: 
+
+   **HSM Boot:** On J721S2, J784S4, and J722S non-gp devices, **PROC_SET_CONTROL** for HSM boot performs the following:
+
+   - When **PROC_SET_CONTROL** is used to **HALT** the HSM core prior to **PROC_AUTH_BOOT** as part of HSM Boot flow, If the current onwer of HSM SRAM firewalls is **NONE** HSM SRAM's firewall policy is modified to protect HSM SRAM such that it is accessible only by HSM core.
+   - When **PROC_SET_CONTROL** is used to **UNHALT** the HSM core after **PROC_AUTH_BOOT** as part of HSM Boot flow post, If the current onwer of HSM SRAM firewalls is **NONE** Owner of the HSM SRAM firewalls is changed to HSM core.  
+
+   The new firewall policy applied as part of HSM boot flow (if the current onwer of HSM SRAM firewall was **NONE**) is depicted below
+
+   +-----------------+------------+-----------+-----------------+-------------------+-----------------+----------------------+----------------------+----------------------+
+   | **Firewall ID** | **Region** | **Owner** | **Region Type** | **Start Address** | **End Address** | **CBA_PERMISSION_0** | **CBA_PERMISSION_1** | **CBA_PERMISSION_2** |
+   +-----------------+------------+-----------+-----------------+-------------------+-----------------+----------------------+----------------------+----------------------+
+   | 641             | 0          | hsm       | Background      | 0x43C00000        | 0x43C2FFFF      | hsm,rwcd             | hsm,rwcd             | hsm,rwcd             |
+   +-----------------+------------+-----------+-----------------+-------------------+-----------------+----------------------+----------------------+----------------------+
+   | 642             | 0          | hsm       | Background      | 0x43C30000        | 0x43C3FFFF      | hsm,rwcd             | hsm,rwcd             | hsm,rwcd             |
+   +-----------------+------------+-----------+-----------------+-------------------+-----------------+----------------------+----------------------+----------------------+
+
 .. attention::
    Reason for failure is NOT provided to prevent security attacks by
    scan. If permitted, System firmware logs shall provide relevant failure
@@ -345,6 +362,10 @@ TISCI_MSG_PROC_AUTH_BOOT - Authenticate Image and Configure Processor
       configured. Ownership would be transfered to this host. It is mandatory 
       to specify a host in the certificate to configure firewalls. Skipping this
       would result in the API failure.
+
+.. attention:: 
+   **HSM Boot:** When generating X509 certificates for HSM binaries on J721S2, J784S4, and J722S platforms, 
+   in :ref:`sysfw-load-extension <sysfw_load_ext>`, the **copy_as_host** field must be set to **HSM Host ID**.
 
 .. attention::
 

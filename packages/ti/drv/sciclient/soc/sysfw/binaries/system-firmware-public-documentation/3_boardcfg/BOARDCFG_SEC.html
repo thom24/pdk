@@ -79,7 +79,7 @@
             
             
               <div class="version">
-                11.01.08
+                11.02.02
               </div>
             
           
@@ -705,9 +705,15 @@ authentication resources</p>
 <td>Flag for allowing pairing requests from PSIL.
 Set to 0x5A to enable</td>
 </tr>
-<tr class="row-odd"><td>rsvd</td>
-<td>u8[2]</td>
-<td>Reserved for future use. Set to 0</td>
+<tr class="row-odd"><td>safety_host_present</td>
+<td>u8</td>
+<td><p class="first">Set to 0x5A if a safety host is present.</p>
+<p class="last">Set to 0 otherwise</p>
+</td>
+</tr>
+<tr class="row-even"><td>safety_host</td>
+<td>u8</td>
+<td>ID of the host designated as safety host</td>
 </tr>
 </tbody>
 </table>
@@ -926,7 +932,7 @@ be transferred</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'11.01.08',
+            VERSION:'11.02.02',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true
