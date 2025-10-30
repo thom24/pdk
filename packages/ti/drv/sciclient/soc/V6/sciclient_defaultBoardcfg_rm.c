@@ -2,7 +2,7 @@
  * K3 System Firmware Resource Management Configuration Data
  * Auto generated from K3 Resource Partitioning tool
  *
- * Copyright (c) 2025, Texas Instruments Incorporated
+ * Copyright (c) 2018-2025, Texas Instruments Incorporated
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -33,7 +33,7 @@
  * EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 /**
- *  \file V6/sciclient_defaultBoardcfg_rm.c
+ *  \file V6/sciclient_defaultBoardcfg.c
  *
  *  \brief File containing the boardcfg default data structure to
  *      send TISCI_MSG_BOARD_CONFIG message.
@@ -347,55 +347,55 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
             .host_id = TISCI_HOST_ID_ALL,
         },
         {
-            .num_resource = 16,
+            .num_resource = 32,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_RING_SPLIT_TR_RX_CHAN),
             .start_resource = 16,
             .host_id = TISCI_HOST_ID_A72_2,
         },
         {
-            .num_resource = 16,
+            .num_resource = 32,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_RING_SPLIT_TR_RX_CHAN),
-            .start_resource = 32,
-            .host_id = TISCI_HOST_ID_MAIN_0_R5_0,
-        },
-        {
-            .num_resource = 8,
-            .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_RING_SPLIT_TR_TX_CHAN),
-            .start_resource = 0,
-            .host_id = TISCI_HOST_ID_A72_2,
-        },
-        {
-            .num_resource = 8,
-            .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_RING_SPLIT_TR_TX_CHAN),
-            .start_resource = 8,
-            .host_id = TISCI_HOST_ID_MAIN_0_R5_0,
-        },
-        {
-            .num_resource = 16,
-            .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_SPLIT_TR_RX_CHAN),
-            .start_resource = 0,
-            .host_id = TISCI_HOST_ID_A72_2,
-        },
-        {
-            .num_resource = 16,
-            .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_SPLIT_TR_RX_CHAN),
             .start_resource = 16,
             .host_id = TISCI_HOST_ID_MAIN_0_R5_0,
         },
         {
-            .num_resource = 8,
+            .num_resource = 16,
+            .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_RING_SPLIT_TR_TX_CHAN),
+            .start_resource = 0,
+            .host_id = TISCI_HOST_ID_A72_2,
+        },
+        {
+            .num_resource = 16,
+            .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_RING_SPLIT_TR_TX_CHAN),
+            .start_resource = 0,
+            .host_id = TISCI_HOST_ID_MAIN_0_R5_0,
+        },
+        {
+            .num_resource = 32,
+            .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_SPLIT_TR_RX_CHAN),
+            .start_resource = 0,
+            .host_id = TISCI_HOST_ID_A72_2,
+        },
+        {
+            .num_resource = 32,
+            .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_SPLIT_TR_RX_CHAN),
+            .start_resource = 0,
+            .host_id = TISCI_HOST_ID_MAIN_0_R5_0,
+        },
+        {
+            .num_resource = 16,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_SPLIT_TR_TX_CHAN),
             .start_resource = 0,
             .host_id = TISCI_HOST_ID_A72_2,
         },
         {
-            .num_resource = 8,
+            .num_resource = 16,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_SPLIT_TR_TX_CHAN),
-            .start_resource = 8,
+            .start_resource = 0,
             .host_id = TISCI_HOST_ID_MAIN_0_R5_0,
         },
         {
-            .num_resource = 80,
+            .num_resource = 78,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_INTR_0, TISCI_RESASG_SUBTYPE_IR_OUTPUT),
             .start_resource = 16,
             .host_id = TISCI_HOST_ID_A72_2,
@@ -403,31 +403,31 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
         {
             .num_resource = 14,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_INTR_0, TISCI_RESASG_SUBTYPE_IR_OUTPUT),
-            .start_resource = 96,
+            .start_resource = 94,
             .host_id = TISCI_HOST_ID_A72_3,
         },
         {
             .num_resource = 21,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_INTR_0, TISCI_RESASG_SUBTYPE_IR_OUTPUT),
-            .start_resource = 110,
+            .start_resource = 108,
             .host_id = TISCI_HOST_ID_C7X_0_1,
         },
         {
             .num_resource = 21,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_INTR_0, TISCI_RESASG_SUBTYPE_IR_OUTPUT),
-            .start_resource = 131,
+            .start_resource = 129,
             .host_id = TISCI_HOST_ID_C7X_1_1,
         },
         {
             .num_resource = 12,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_INTR_0, TISCI_RESASG_SUBTYPE_IR_OUTPUT),
-            .start_resource = 152,
+            .start_resource = 150,
             .host_id = TISCI_HOST_ID_C7X_2_1,
         },
         {
             .num_resource = 12,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_INTR_0, TISCI_RESASG_SUBTYPE_IR_OUTPUT),
-            .start_resource = 164,
+            .start_resource = 162,
             .host_id = TISCI_HOST_ID_C7X_3_1,
         },
         {
@@ -1661,7 +1661,7 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
             .host_id = TISCI_HOST_ID_MAIN_0_R5_0,
         },
         {
-            .num_resource = 56,
+            .num_resource = 54,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
             .start_resource = 56,
             .host_id = TISCI_HOST_ID_A72_2,
@@ -1669,67 +1669,67 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
         {
             .num_resource = 24,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-            .start_resource = 112,
+            .start_resource = 110,
             .host_id = TISCI_HOST_ID_A72_3,
         },
         {
             .num_resource = 12,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-            .start_resource = 136,
+            .start_resource = 134,
             .host_id = TISCI_HOST_ID_C7X_0_1,
         },
         {
             .num_resource = 12,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-            .start_resource = 148,
+            .start_resource = 146,
             .host_id = TISCI_HOST_ID_C7X_1_1,
         },
         {
             .num_resource = 10,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-            .start_resource = 160,
+            .start_resource = 158,
             .host_id = TISCI_HOST_ID_C7X_2_1,
         },
         {
             .num_resource = 10,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-            .start_resource = 170,
+            .start_resource = 168,
             .host_id = TISCI_HOST_ID_C7X_3_1,
         },
         {
             .num_resource = 28,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-            .start_resource = 180,
+            .start_resource = 178,
             .host_id = TISCI_HOST_ID_MAIN_0_R5_0,
         },
         {
             .num_resource = 8,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-            .start_resource = 208,
+            .start_resource = 206,
             .host_id = TISCI_HOST_ID_MAIN_0_R5_2,
         },
         {
             .num_resource = 12,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-            .start_resource = 216,
+            .start_resource = 214,
             .host_id = TISCI_HOST_ID_MAIN_1_R5_0,
         },
         {
             .num_resource = 8,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-            .start_resource = 228,
+            .start_resource = 226,
             .host_id = TISCI_HOST_ID_MAIN_1_R5_2,
         },
         {
             .num_resource = 10,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-            .start_resource = 236,
+            .start_resource = 234,
             .host_id = TISCI_HOST_ID_MAIN_2_R5_0,
         },
         {
             .num_resource = 10,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-            .start_resource = 246,
+            .start_resource = 244,
             .host_id = TISCI_HOST_ID_MAIN_2_R5_2,
         },
         {
@@ -1817,7 +1817,7 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
             .host_id = TISCI_HOST_ID_MCU_0_R5_2,
         },
         {
-            .num_resource = 136,
+            .num_resource = 134,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_GLOBAL_EVENT_SEVT),
             .start_resource = 4472,
             .host_id = TISCI_HOST_ID_ALL,

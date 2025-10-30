@@ -413,7 +413,7 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
             .host_id = TISCI_HOST_ID_MAIN_0_R5_2,
         },
         {
-            .num_resource = 4,
+            .num_resource = 2,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTAGGR_0, TISCI_RESASG_SUBTYPE_IA_VINT),
             .start_resource = 252,
             .host_id = TISCI_HOST_ID_ALL,
@@ -485,7 +485,7 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
             .host_id = TISCI_HOST_ID_MAIN_0_R5_2,
         },
         {
-            .num_resource = 922,
+            .num_resource = 920,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTAGGR_0, TISCI_RESASG_SUBTYPE_GLOBAL_EVENT_SEVT),
             .start_resource = 3686,
             .host_id = TISCI_HOST_ID_ALL,
@@ -1553,7 +1553,7 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
             .host_id = TISCI_HOST_ID_MAIN_0_R5_0,
         },
         {
-            .num_resource = 100,
+            .num_resource = 98,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_INTR_ROUTER_0, TISCI_RESASG_SUBTYPE_IR_OUTPUT),
             .start_resource = 10,
             .host_id = TISCI_HOST_ID_A72_2,
@@ -1561,13 +1561,13 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
         {
             .num_resource = 32,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_INTR_ROUTER_0, TISCI_RESASG_SUBTYPE_IR_OUTPUT),
-            .start_resource = 110,
+            .start_resource = 108,
             .host_id = TISCI_HOST_ID_A72_3,
         },
         {
             .num_resource = 46,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_INTR_ROUTER_0, TISCI_RESASG_SUBTYPE_IR_OUTPUT),
-            .start_resource = 142,
+            .start_resource = 140,
             .host_id = TISCI_HOST_ID_C7X_1,
         },
         {

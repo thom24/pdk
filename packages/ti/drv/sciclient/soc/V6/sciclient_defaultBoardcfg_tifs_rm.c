@@ -217,54 +217,54 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
         /* Not Applicable for TIFS */
         /* Main NAVSS Block Copy DMA Rings for Split TR RX channels */
             {
-                .num_resource = 16,
+                .num_resource = 32,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_RING_SPLIT_TR_RX_CHAN),
                 .start_resource = 16,
                 .host_id = TISCI_HOST_ID_A72_2,
             },
             {
-                .num_resource = 16,
+                .num_resource = 32,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_RING_SPLIT_TR_RX_CHAN),
-                .start_resource = 32,
+                .start_resource = 16,
                 .host_id = TISCI_HOST_ID_MAIN_0_R5_0,
             },
         /* Main NAVSS Block Copy DMA Rings for Split TR TX channels */
             {
-                .num_resource = 8,
+                .num_resource = 16,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_RING_SPLIT_TR_TX_CHAN),
                 .start_resource = 0,
                 .host_id = TISCI_HOST_ID_A72_2,
             },
             {
-                .num_resource = 8,
+                .num_resource = 16,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_RING_SPLIT_TR_TX_CHAN),
-                .start_resource = 8,
+                .start_resource = 0,
                 .host_id = TISCI_HOST_ID_MAIN_0_R5_0,
             },
         /* Main NAVSS Block Copy DMA Split TR Rx channels */
             {
-                .num_resource = 16,
+                .num_resource = 32,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_SPLIT_TR_RX_CHAN),
                 .start_resource = 0,
                 .host_id = TISCI_HOST_ID_A72_2,
             },
             {
-                .num_resource = 16,
+                .num_resource = 32,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_SPLIT_TR_RX_CHAN),
-                .start_resource = 16,
+                .start_resource = 0,
                 .host_id = TISCI_HOST_ID_MAIN_0_R5_0,
             },
         /* Main NAVSS Block Copy DMA Split TR Tx channels */
             {
-                .num_resource = 8,
+                .num_resource = 16,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_SPLIT_TR_TX_CHAN),
                 .start_resource = 0,
                 .host_id = TISCI_HOST_ID_A72_2,
             },
             {
-                .num_resource = 8,
+                .num_resource = 16,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_BCDMA_0, TISCI_RESASG_SUBTYPE_BCDMA_SPLIT_TR_TX_CHAN),
-                .start_resource = 8,
+                .start_resource = 0,
                 .host_id = TISCI_HOST_ID_MAIN_0_R5_0,
             },
         /* Main NAVSS Interrupt router */
@@ -1460,7 +1460,7 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
             },
         /* Main NAVSS Interrupt aggregator Virtual interrupts */
             {
-                .num_resource = 56,
+                .num_resource = 54,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
                 .start_resource = 56,
                 .host_id = TISCI_HOST_ID_A72_2,
@@ -1468,67 +1468,67 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
             {
                 .num_resource = 24,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-                .start_resource = 112,
+                .start_resource = 110,
                 .host_id = TISCI_HOST_ID_A72_3,
             },
             {
                 .num_resource = 12,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-                .start_resource = 136,
+                .start_resource = 134,
                 .host_id = TISCI_HOST_ID_C7X_0_1,
             },
             {
                 .num_resource = 12,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-                .start_resource = 148,
+                .start_resource = 146,
                 .host_id = TISCI_HOST_ID_C7X_1_1,
             },
             {
                 .num_resource = 10,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-                .start_resource = 160,
+                .start_resource = 158,
                 .host_id = TISCI_HOST_ID_C7X_2_1,
             },
             {
                 .num_resource = 10,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-                .start_resource = 170,
+                .start_resource = 168,
                 .host_id = TISCI_HOST_ID_C7X_3_1,
             },
             {
                 .num_resource = 28,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-                .start_resource = 180,
+                .start_resource = 178,
                 .host_id = TISCI_HOST_ID_MAIN_0_R5_0,
             },
             {
                 .num_resource = 8,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-                .start_resource = 208,
+                .start_resource = 206,
                 .host_id = TISCI_HOST_ID_MAIN_0_R5_2,
             },
             {
                 .num_resource = 12,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-                .start_resource = 216,
+                .start_resource = 214,
                 .host_id = TISCI_HOST_ID_MAIN_1_R5_0,
             },
             {
                 .num_resource = 8,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-                .start_resource = 228,
+                .start_resource = 226,
                 .host_id = TISCI_HOST_ID_MAIN_1_R5_2,
             },
             {
                 .num_resource = 10,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-                .start_resource = 236,
+                .start_resource = 234,
                 .host_id = TISCI_HOST_ID_MAIN_2_R5_0,
             },
             {
                 .num_resource = 10,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
-                .start_resource = 246,
+                .start_resource = 244,
                 .host_id = TISCI_HOST_ID_MAIN_2_R5_2,
             },
         /* Main NAVSS UDMA Interrupt aggregator Global events */

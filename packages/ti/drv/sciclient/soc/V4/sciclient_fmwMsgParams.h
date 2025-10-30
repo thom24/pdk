@@ -107,8 +107,8 @@ extern "C" {
 #define SCICLIENT_CONTEXT_C7X_SEC_1 (11U)
 /** C7X_3(Non Secure): C7x_2 context 1 on Main island */
 #define SCICLIENT_CONTEXT_C7X_NONSEC_1 (12U)
-/** GPU_0(Non Secure): GPU context 0 on Main island */
-#define SCICLIENT_CONTEXT_GPU_NONSEC_0 (13U)
+/** A72_5(Non Secure): Cortex A72 context 5 on Main island */
+#define SCICLIENT_CONTEXT_A72_NONSEC_3 (13U)
 /** MAIN_0_R5_0(Non Secure): Cortex R5_0 context 0 on Main island */
 #define SCICLIENT_CONTEXT_MAIN_0_R5_NONSEC_0 (14U)
 /** MAIN_0_R5_1(Secure): Cortex R5_0 context 1 on Main island */

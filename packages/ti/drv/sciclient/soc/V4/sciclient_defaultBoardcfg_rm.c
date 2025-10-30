@@ -33,7 +33,7 @@
  * EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 /**
- *  \file V4/sciclient_defaultBoardcfg_rm.c
+ *  \file V4/sciclient_defaultBoardcfg.c
  *
  *  \brief File containing the boardcfg default data structure to
  *      send TISCI_MSG_BOARD_CONFIG message.
@@ -339,7 +339,7 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
             .host_id = TISCI_HOST_ID_MAIN_0_R5_0,
         },
         {
-            .num_resource = 100,
+            .num_resource = 98,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_INTR_0, TISCI_RESASG_SUBTYPE_IR_OUTPUT),
             .start_resource = 10,
             .host_id = TISCI_HOST_ID_A72_2,
@@ -347,19 +347,19 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
         {
             .num_resource = 32,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_INTR_0, TISCI_RESASG_SUBTYPE_IR_OUTPUT),
-            .start_resource = 110,
+            .start_resource = 108,
             .host_id = TISCI_HOST_ID_A72_3,
         },
         {
             .num_resource = 21,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_INTR_0, TISCI_RESASG_SUBTYPE_IR_OUTPUT),
-            .start_resource = 142,
+            .start_resource = 140,
             .host_id = TISCI_HOST_ID_C7X_0_1,
         },
         {
             .num_resource = 21,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_INTR_0, TISCI_RESASG_SUBTYPE_IR_OUTPUT),
-            .start_resource = 163,
+            .start_resource = 161,
             .host_id = TISCI_HOST_ID_C7X_1_1,
         },
         {
@@ -1341,7 +1341,7 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
             .host_id = TISCI_HOST_ID_MAIN_1_R5_2,
         },
         {
-            .num_resource = 20,
+            .num_resource = 18,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
             .start_resource = 236,
             .host_id = TISCI_HOST_ID_ALL,
@@ -1407,7 +1407,7 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
             .host_id = TISCI_HOST_ID_MCU_0_R5_2,
         },
         {
-            .num_resource = 1182,
+            .num_resource = 1180,
             .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_GLOBAL_EVENT_SEVT),
             .start_resource = 3426,
             .host_id = TISCI_HOST_ID_ALL,

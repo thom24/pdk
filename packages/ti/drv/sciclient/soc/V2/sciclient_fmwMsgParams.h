@@ -107,10 +107,11 @@ extern "C" {
 #define SCICLIENT_CONTEXT_MAIN_0_R5_NONSEC_1 (11U)
 /** MAIN_0_R5_3(Secure): Cortex R5_0 context 3 on MCU island */
 #define SCICLIENT_CONTEXT_MAIN_0_R5_SEC_1 (12U)
-/** MAIN_1_R5_0(Non Secure): Cortex R5_1 context 0 on Main island */
+/** A72_5(Non Secure): Cortex A72 context 5 on Main island */
+#define SCICLIENT_CONTEXT_A72_NONSEC_3 (13U)
 
 /** Total number of possible contexts for application. */
-#define SCICLIENT_CONTEXT_MAX_NUM                        (13U)
+#define SCICLIENT_CONTEXT_MAX_NUM                        (14U)
 /* @} */
 
 /**

@@ -1188,7 +1188,7 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
                 .host_id = TISCI_HOST_ID_MAIN_1_R5_2,
             },
             {
-                .num_resource = 20,
+                .num_resource = 18,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
                 .start_resource = 236,
                 .host_id = TISCI_HOST_ID_ALL,
