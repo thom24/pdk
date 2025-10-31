@@ -72,8 +72,13 @@
 /*                           Macros & Typedefs                                */
 /* ========================================================================== */
 
-/* None */
-
+/* Request types for CC Register configuration */
+#if ((defined (SOC_J721S2) || defined (SOC_J784S4) || defined(SOC_J742S2)))
+#define CC_REG_READ_OP    0xAAU
+#define CC_REG_WRITE_OP   0xBBU
+#define PM_FFI_CONFIG0		   0x1034U
+#define CSL_DMSC_BOOT_PM_FFI_CONFIG0 CSL_COMPUTE_CLUSTER0_DMSC_BOOT_BASE + PM_FFI_CONFIG0
+#endif
 /* ========================================================================== */
 /*                            Global Variables                                */
 /* ========================================================================== */
@@ -128,6 +133,7 @@ static int32_t SciclientApp_fwExcpNotificationTest(void);
 static int32_t SciclientApp_pvu2R5IntrTest(void);
 static void SciclientApp_pvu2R5IntrTestIsr(void);
 static int32_t SciclientApp_pvu2GICIntrTest(void);
+static int32_t SciclientApp_testccconfig(void);
 #endif
 #if (defined (BUILD_MCU1_0))
 static int32_t SciclientApp_mainUart2MCUR5IntrTest(void);
@@ -221,6 +227,11 @@ int32_t SciApp_testMain(SciApp_TestParams_t *testParams)
         case 12:
             testParams->testResult = SciclientApp_mcuR5SetStateMsgForwarding2TifsTest();
             break;
+#endif
+#if ((defined (SOC_J721S2) || defined (SOC_J784S4) || defined(SOC_J742S2)))
+		case 13:
+			testParams->testResult = SciclientApp_testccconfig();
+			break;
 #endif
         default:
             break;
@@ -571,6 +582,98 @@ static int32_t SciclientApp_msmcQueryTest(void)
     
     return status;
 }
+
+#if ((defined (SOC_J721S2) || defined (SOC_J784S4) || defined(SOC_J742S2)))
+static int32_t SciclientApp_testccconfig(void)
+{
+	int32_t status = CSL_EFAIL;
+	int32_t retVal = CSL_PASS;
+	const uint32_t testRegAddr = CSL_DMSC_BOOT_PM_FFI_CONFIG0;
+	const uint32_t testRegValue = 14U;
+
+	Sciclient_ConfigPrms_t config =
+	{
+		SCICLIENT_SERVICE_OPERATION_MODE_POLLED,
+		NULL,
+		0U /* isSecure = 0 unsecured for all cores */
+	};
+	struct tisci_msg_cc_configuration_req req = {0U};
+	struct tisci_msg_cc_configuration_resp resp = {0U};
+
+	/* This is only needed as this test case is running back to back Sciclient
+	 * Init and de-inits.
+	 */
+	while (gSciclientHandle.initCount != 0)
+	{
+		status = Sciclient_deinit();
+		if (status != CSL_PASS)
+		{
+			SciApp_printf("ERROR: Sciclient_deinit failed with status: %d\n", status);
+			retVal = CSL_EFAIL;
+			goto exit;
+		}
+	}
+
+	status = Sciclient_init(&config);
+	if (status != CSL_PASS)
+	{
+		SciApp_printf("ERROR: Sciclient_init failed with status: %d\n", status);
+		retVal = CSL_EFAIL;
+		goto exit;
+	}
+
+	/* Test 1: Write to CC register */
+	req.reg_addr = testRegAddr;
+	req.reg_val = testRegValue;
+	req.req_type = CC_REG_WRITE_OP;
+
+	status = Sciclient_configureCC(&req, &resp, SCICLIENT_SERVICE_WAIT_FOREVER);
+	if (status != CSL_PASS)
+	{
+		SciApp_printf("CC register configuration write FAILED with status: %d\n", status);
+		retVal = CSL_EFAIL;
+		goto cleanup;
+	}
+	SciApp_printf("CC register configuration write PASSED !!\n");
+
+	/* Test 2: Read from CC register */
+	memset((void *)&req, 0, sizeof(req));
+	memset((void *)&resp, 0, sizeof(resp));
+
+	req.reg_addr = testRegAddr;
+	req.req_type = CC_REG_READ_OP;
+
+	status = Sciclient_configureCC(&req, &resp, SCICLIENT_SERVICE_WAIT_FOREVER);
+	if (status != CSL_PASS)
+	{
+		SciApp_printf("CC register configuration read FAILED with status: %d\n", status);
+		retVal = CSL_EFAIL;
+		goto cleanup;
+	}
+	SciApp_printf("CC register configuration read PASSED !!\n");
+
+	/* Test 3: Verify read value matches written value */
+	if (resp.reg_val != testRegValue)
+	{
+		SciApp_printf("cc register Configuration test FAILED !! (Expected: 0x%x, Actual: 0x%x)\n",
+		              testRegValue, resp.reg_val);
+		retVal = CSL_EFAIL;
+		goto cleanup;
+	}
+	SciApp_printf("cc register Configuration test PASSED !!\n");
+
+cleanup:
+	status = Sciclient_deinit();
+	if (status != CSL_PASS)
+	{
+		SciApp_printf("ERROR: Sciclient_deinit failed with status: %d\n", status);
+		retVal = CSL_EFAIL;
+	}
+
+exit:
+	return retVal;
+}
+#endif
 
 #if defined(ENABLE_MSG_FWD)
 static int32_t SciclientApp_tifs2dmMsgForwardingTest(void)
