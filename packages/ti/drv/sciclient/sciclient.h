@@ -376,6 +376,7 @@ typedef uint8_t devgrp_t;
 #include <ti/drv/sciclient/soc/sysfw/include/tisci/rm/tisci_rm_shared.h>
 #include <ti/drv/sciclient/soc/sysfw/include/tisci/rm/tisci_rm_core.h>
 #include <ti/drv/sciclient/soc/sysfw/include/tisci/rm/tisci_rm_proxy.h>
+#include <ti/drv/sciclient/soc/sysfw/include/tisci/security/tisci_cc_register.h>
 #include <ti/drv/sciclient/soc/sciclient_soc_priv.h>
 #include <ti/drv/sciclient/include/sciclient_soc.h>
 #include <ti/drv/sciclient/include/sciclient_pm.h>
@@ -387,6 +388,7 @@ typedef uint8_t devgrp_t;
 #include <ti/drv/sciclient/include/sciclient_boardcfg.h>
 #include <ti/drv/sciclient/include/sciclient_keywriter.h>
 #include <ti/drv/sciclient/include/sciclient_osal.h>
+#include <ti/drv/sciclient/include/sciclient_cc.h>
 
 #ifdef __cplusplus
 extern "C" {

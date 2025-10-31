@@ -68,6 +68,10 @@ SRCS_COMMON += sciclient_keywriter.c
 SRCS_COMMON += csl_sec_proxy.c
 endif
 
+ifeq ($(SOC),$(filter $(SOC), j721s2 j784s4 j742s2 ))
+SRCS_COMMON += sciclient_cc.c
+endif
+
 #Use CSL implementation to bypass DMSC
 # ifeq ($(SOC),$(filter $(SOC), j721e j7200 j721s2 j784s4 j742s2))
 # SRCS_COMMON = sciclient_rm_csl.c sciclient_dummy.c
