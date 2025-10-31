@@ -32,11 +32,9 @@
  */
 
  /**
- *  \file     ecc_func.c
+ *  \file     soc_ecc_func.c
  *
- *  \brief    This file contains ECC SDL Function test code for R5 core.
- *
- *  \details  ECC SDL API module tests
+ *  \brief    This file contains ECC SDL Function to initialize devices.
  **/
 
 /* ========================================================================== */

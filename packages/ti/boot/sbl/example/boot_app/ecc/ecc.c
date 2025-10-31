@@ -75,8 +75,9 @@
 #endif /* SOC_J721S2 */
 
 #if defined (SOC_J784S4)
-#include "test/ecc/ecc_sdl_funcTest/soc/j784s4/ecc_func.h"
 #include <ti/drv/sciclient/soc/sysfw/include/j784s4/tisci_devices.h>
+#include <include/soc/j784s4/sdlr_mcu_r5fss0_baseaddress.h>
+#include <src/sdl/ecc/soc/j784s4/sdl_ecc_soc.h>
 #endif /* SOC_J784S4 */
 
 #ifdef UNITY_INCLUDE_CONFIG_H
@@ -670,6 +671,7 @@ int32_t ecc_aggr_test(void)
         for (mainMem = SDL_ECC_MEMTYPE_MCU_R5F0_CORE; mainMem < SDL_ECC_MEMTYPE_MAX; mainMem++)
         {
             static uint64_t gTimeStart, gTimeFinish;
+#if defined (SOC_J721S2)
             /*
              * The following ECC aggregators have been excluded from the ECC test:
              * 1. SDL Known issues: SDL_PCIE1_0_ECC_AGGR, SDL_PCIE1_1_ECC_AGGR, SDL_WKUP_SMS0_TIFS_ECC_AGGR_0_ECC_AGGR,SDL_WKUP_SMS0_HSM_ECC_AGGR_0_ECC_AGGR, SDL_DSS_EDP0_0_ECC_AGGR, SDL_DSS_EDP0_1_ECC_AGGR, SDL_CSI_TX_IF_V2_1_0_ECC_AGGR, SDL_CSI_TX_IF_V2_1_1_ECC_AGGR, SDL_CSI_TX_IF_V2_0_0_ECC_AGGR, SDL_CSI_TX_IF_V2_0_1_ECC_AGGR
@@ -679,7 +681,21 @@ int32_t ecc_aggr_test(void)
             if(mainMem == SDL_ECC_MEMTYPE_MCU_R5F1_CORE  || mainMem == SDL_ECC_MEMTYPE_A72_1 || mainMem == SDL_ECC_MEMTYPE_A72_0 || mainMem == SDL_ECC_MEMTYPE_A72_COREPAC || mainMem == SDL_PCIE1_0_ECC_AGGR || mainMem == SDL_PCIE1_1_ECC_AGGR || mainMem == SDL_WKUP_SMS0_TIFS_ECC_AGGR_0_ECC_AGGR || mainMem == SDL_WKUP_SMS0_HSM_ECC_AGGR_0_ECC_AGGR || mainMem == SDL_DSS_EDP0_0_ECC_AGGR || mainMem == SDL_DSS_EDP0_1_ECC_AGGR || mainMem == SDL_CSI_TX_IF_V2_1_0_ECC_AGGR || mainMem == SDL_CSI_TX_IF_V2_1_1_ECC_AGGR || mainMem == SDL_CSI_TX_IF_V2_0_0_ECC_AGGR || mainMem == SDL_CSI_TX_IF_V2_0_1_ECC_AGGR )
             {
                 continue;
-            }      
+            }    
+#endif  
+#if defined (SOC_J784S4)
+            /*
+             * The following ECC aggregators have been excluded from the ECC test:
+             * 1. SDL Known issues: SDL_PCIE0_0_ECC_AGGR, SDL_PCIE0_1_ECC_AGGR, SDL_PCIE3_0_ECC_AGGR,SDL_PCIE3_1_ECC_AGGR, SDL_PCIE2_0_ECC_AGGR, SDL_PCIE2_1_ECC_AGGR, SDL_WKUP_SMS0_TIFS_ECC_AGGR_0_ECC_AGGR, SDL_WKUP_SMS0_HSM_ECC_AGGR_0_ECC_AGGR, SDL_PCIE1_0_ECC_AGGR, SDL_PCIE1_1_ECC_AGGR, SDL_MCU_SA3_SS0_0_ECC_AGGR, SDL_DSS_EDP0_0_ECC_AGGR,SDL_CSI_TX_IF_V2_1_1_ECC_AGGR, SDL_CSI_TX_IF_V2_0_1_ECC_AGGR
+             * 2. SDL_ECC_MEMTYPE_MCU_R5F1_CORE and SDL_R5FSS2_1_ECC_AGGR can be tested when an application is loaded and executed on MCU0_1 and MCU2_1, please refer to Documentation for more details.
+             * 3. SDL_COMPUTE_CLUSTER0_CFG0_ARM_CORE0_ECC_AGGR, SDL_COMPUTE_CLUSTER0_CFG0_ARM_CORE1_ECC_AGGR, SDL_COMPUTE_CLUSTER0_CFG0_ARM_CORE2_ECC_AGGR, SDL_COMPUTE_CLUSTER0_CFG0_ARM_CORE3_ECC_AGGR, SDL_COMPUTE_CLUSTER0_CFG1_ARM_COREPAC_ECC_AGGR, SDL_COMPUTE_CLUSTER0_CFG1_ARM_CORE0_ECC_AGGR, SDL_COMPUTE_CLUSTER0_CFG1_ARM_CORE1_ECC_AGGR, SDL_COMPUTE_CLUSTER0_CFG1_ARM_CORE2_ECC_AGGR and SDL_COMPUTE_CLUSTER0_CFG1_ARM_CORE3_ECC_AGGR are known issues with QNX Boot, can be tested without HLOS Boot.
+             * 4. SDL_COMPUTE_CLUSTER0_CFG0_ARM_COREPAC_ECC_AGGR and SDL_ECC_MEMTYPE_MCU_R5F0_CORE are pending debug. 
+             */
+            if(mainMem == SDL_ECC_MEMTYPE_MCU_R5F0_CORE || mainMem == SDL_ECC_MEMTYPE_MCU_R5F1_CORE || mainMem == SDL_PCIE0_0_ECC_AGGR || mainMem == SDL_PCIE0_1_ECC_AGGR || mainMem == SDL_PCIE3_0_ECC_AGGR || mainMem == SDL_PCIE3_1_ECC_AGGR || mainMem == SDL_PCIE2_0_ECC_AGGR || mainMem == SDL_PCIE2_1_ECC_AGGR || mainMem == SDL_WKUP_SMS0_TIFS_ECC_AGGR_0_ECC_AGGR || mainMem == SDL_WKUP_SMS0_HSM_ECC_AGGR_0_ECC_AGGR || mainMem == SDL_PCIE1_0_ECC_AGGR || mainMem == SDL_PCIE1_1_ECC_AGGR || mainMem == SDL_MCU_SA3_SS0_0_ECC_AGGR || mainMem == SDL_DSS_EDP0_0_ECC_AGGR || mainMem == SDL_CSI_TX_IF_V2_1_1_ECC_AGGR || mainMem == SDL_CSI_TX_IF_V2_0_1_ECC_AGGR || mainMem == SDL_COMPUTE_CLUSTER0_CFG0_ARM_COREPAC_ECC_AGGR || mainMem == SDL_COMPUTE_CLUSTER0_CFG0_ARM_CORE0_ECC_AGGR || mainMem == SDL_COMPUTE_CLUSTER0_CFG0_ARM_CORE1_ECC_AGGR || mainMem == SDL_COMPUTE_CLUSTER0_CFG0_ARM_CORE2_ECC_AGGR || mainMem == SDL_COMPUTE_CLUSTER0_CFG0_ARM_CORE3_ECC_AGGR || mainMem == SDL_COMPUTE_CLUSTER0_CFG1_ARM_COREPAC_ECC_AGGR || mainMem == SDL_COMPUTE_CLUSTER0_CFG1_ARM_CORE0_ECC_AGGR || mainMem == SDL_COMPUTE_CLUSTER0_CFG1_ARM_CORE1_ECC_AGGR || mainMem == SDL_COMPUTE_CLUSTER0_CFG1_ARM_CORE2_ECC_AGGR || mainMem == SDL_COMPUTE_CLUSTER0_CFG1_ARM_CORE3_ECC_AGGR)
+            {
+                continue;
+            }    
+#endif  
 #endif
 #ifndef DEBUG
             if (mainMem >= SDL_ECC_MEMTYPE_MAX)
@@ -1118,7 +1134,7 @@ int32_t ecc_aggr_test(void)
                                         This method helps to invalidate cache just before triggering ECC Error
                                         MSRAM MPU config is set as Cacheable in this case. SDL_ECC_selfTest can 
                                         be used for MSRAM when MPU config non- cacheable which is the other case */
-                                        #if defined (SOC_J721S2)
+                                        #if defined (SOC_J721S2) || defined (SOC_J784S4)
                                         if (mainMem == SDL_MCU_MSRAM_1MB0_ECC_AGGR && 
                                             i == SDL_MCU_MSRAM_1MB0_MSRAM128KX64E_ECC_AGGR_MSRAM128KX64E_MSRAM0_ECC0_RAM_ID)
                                         {
@@ -1148,7 +1164,7 @@ int32_t ecc_aggr_test(void)
                                                                 intsrc,
                                                                 &injectErrorConfig,
                                                                 100000);
-                                        # if defined (SOC_J721S2)
+                                        # if defined (SOC_J721S2) || defined (SOC_J784S4)
                                         }
                                         #endif
                                         /* SDL_EUNSUPPORTED_OPS is only returned in the case of DED test for invalid checker group type */
@@ -1699,6 +1715,7 @@ int32_t BootApp_eccFxn(void)
     /* Init the modules */
     BootApp_initDevices();
 
+#if defined (SOC_J721S2) || defined (SOC_J784S4)
     /* Power on CPSW1 explicitly */
     Sciclient_pmSetModuleState(TISCI_DEV_CPSW1, TISCI_MSG_VALUE_DEVICE_SW_STATE_ON, TISCI_MSG_FLAG_AOP, SCICLIENT_SERVICE_WAIT_FOREVER);
     UART_printf("Powering on CPSW1\r\n");
@@ -1710,6 +1727,12 @@ int32_t BootApp_eccFxn(void)
     /* Power on ADC12FC_16FFC0 explicitly */
     Sciclient_pmSetModuleState(TISCI_DEV_MCU_ADC12FC_16FFC0, TISCI_MSG_VALUE_DEVICE_SW_STATE_ON, TISCI_MSG_FLAG_AOP, SCICLIENT_SERVICE_WAIT_FOREVER);
     UART_printf("Powering on ADC12FC_16FFC0\r\n");
+#endif
+#if defined (SOC_J784S4)
+ /* Power on CPSW_9XUSS_J7AM0 explicitly */
+    Sciclient_pmSetModuleState(TISCI_DEV_CPSW_9XUSS_J7AM0, TISCI_MSG_VALUE_DEVICE_SW_STATE_ON, TISCI_MSG_FLAG_AOP, SCICLIENT_SERVICE_WAIT_FOREVER);
+    UART_printf("Powering on CPSW_9XUSS_J7AM0\r\n");
+#endif
 
     if (testResult == SDL_PASS)
     {

@@ -129,7 +129,7 @@ ifeq ($(SDL_SAFETY_TASK_ENABLED),yes)
         SRCS_COMMON += tog.c
         SRCS_ASM_COMMON += tog_utils.asm
     endif
-    ifeq ($(SOC), j721s2)
+    ifeq ($(SOC),$(filter $(SOC), j721s2 j784s4))
         SRCS_COMMON += ecc.c soc_ecc_func.c
         SRCS_ASM_COMMON += sdl_arm_r5_mpu.asm sdl_arm_r5_pmu.asm
     endif
@@ -142,7 +142,7 @@ ifeq ($(SDL_SAFETY_TASK_ENABLED),yes)
         INCDIR += $(PDK_SBL_COMP_PATH)/example/boot_app/pok
         INCDIR += $(PDK_SBL_COMP_PATH)/example/boot_app/tog
     endif
-    ifeq ($(SOC), j721s2)
+    ifeq ($(SOC),$(filter $(SOC), j721s2 j784s4))
         INCDIR += $(PDK_SBL_COMP_PATH)/example/boot_app/ecc/soc/$(SOC)
     endif
 
@@ -150,7 +150,7 @@ ifeq ($(SDL_SAFETY_TASK_ENABLED),yes)
     SRCDIR += $(SDL_INSTALL_PATH)/bist/pbist/
     SRCDIR += $(SDL_INSTALL_PATH)/bist/lbist/
     SRCDIR += $(SDL_INSTALL_PATH)/bist/soc/$(SOC_DIR)/
-    ifeq ($(SOC), j721s2)
+    ifeq ($(SOC),$(filter $(SOC), j721s2 j784s4))
         SRCDIR += $(SDL_INSTALL_PATH)/src/ip/r5/src
     endif
 
@@ -162,7 +162,7 @@ ifeq ($(SDL_SAFETY_TASK_ENABLED),yes)
         SRCDIR += $(PDK_SBL_COMP_PATH)/example/boot_app/pok
         SRCDIR += $(PDK_SBL_COMP_PATH)/example/boot_app/tog
     endif
-    ifeq ($(SOC), j721s2)
+    ifeq ($(SOC),$(filter $(SOC), j721s2 j784s4))
         SRCDIR += $(PDK_SBL_COMP_PATH)/example/boot_app/ecc/soc/$(SOC)
         SRCDIR += $(PDK_SBL_COMP_PATH)/example/boot_app/ecc
     endif
@@ -177,13 +177,13 @@ endif
 ifeq ($(SAFETY_LOOP), yes)
     EXTERNAL_LNKCMD_FILE_LOCAL = $(PDK_SBL_COMP_PATH)/example/boot_app/linker_r5_freertos_safety.lds
 else ifeq ($(SDL_SAFETY_TASK_ENABLED), yes)
-    ifeq ($(SOC), j721s2)
+    ifeq ($(SOC),$(filter $(SOC), j721s2 j784s4))
         ifneq ($(HLOSBOOT), linux)
             CFLAGS_LOCAL_COMMON += -DECC_ENABLED
             ifeq ($(HLOSBOOT), qnx)
-                EXTERNAL_LNKCMD_FILE_LOCAL = $(PDK_SBL_COMP_PATH)/example/boot_app/linker_r5_freertos_sdl_safety_qnx.lds
+                EXTERNAL_LNKCMD_FILE_LOCAL = $(PDK_SBL_COMP_PATH)/example/boot_app/soc/$(SOC)/linker_r5_freertos_sdl_safety_qnx.lds
             else
-                EXTERNAL_LNKCMD_FILE_LOCAL = $(PDK_SBL_COMP_PATH)/example/boot_app/linker_r5_freertos_sdl_safety.lds
+                EXTERNAL_LNKCMD_FILE_LOCAL = $(PDK_SBL_COMP_PATH)/example/boot_app/soc/$(SOC)/linker_r5_freertos_sdl_safety.lds
             endif
         endif
     else
