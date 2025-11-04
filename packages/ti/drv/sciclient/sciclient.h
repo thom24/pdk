@@ -357,6 +357,7 @@ typedef uint8_t devgrp_t;
 #include <ti/drv/sciclient/soc/sysfw/include/tisci/security/tisci_dkek.h>
 #include <ti/drv/sciclient/soc/sysfw/include/tisci/security/tisci_ext_otp.h>
 #include <ti/drv/sciclient/soc/sysfw/include/tisci/security/tisci_firewall.h>
+#include <ti/drv/sciclient/soc/sysfw/include/tisci/security/tisci_firewall_devgrp.h>
 #include <ti/drv/sciclient/soc/sysfw/include/tisci/security/tisci_keystore.h>
 #include <ti/drv/sciclient/soc/sysfw/include/tisci/security/tisci_procboot.h>
 #include <ti/drv/sciclient/soc/sysfw/include/tisci/security/tisci_sa2ul_rm.h>

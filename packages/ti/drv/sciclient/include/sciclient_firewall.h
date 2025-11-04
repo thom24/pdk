@@ -143,6 +143,26 @@ int32_t Sciclient_firewallGetRegion(
     struct tisci_msg_fwl_get_firewall_region_resp *resp,
     uint32_t timeout);
 
+/**
+ *  \brief Request for initializing firewalls for a dev group.
+ *
+ *  \n<b>Message</b>:    #TISCI_MSG_INIT_FWL_DEVGRP
+ *  \n<b>Request</b>:    #tisci_msg_init_fwl_devgrp_req
+ *  \n<b>Response</b>:   #tisci_msg_init_fwl_devgrp_resp
+ *
+ *  \param  req             Pointer to firewall devgrp init payload
+ *
+ *  \param  resp            Pointer to firewall devgrp init response payload
+ *
+ *  \param  timeout         Gives a sense of how long to wait for the operation.
+ *                          Refer \ref Sciclient_ServiceOperationTimeout.
+ *
+ *  \return CSL_PASS on success, else failure
+ */
+int32_t Sciclient_firewallInitDevgrp(const struct tisci_msg_init_fwl_devgrp_req *req,
+									 struct tisci_msg_init_fwl_devgrp_resp *resp,
+									 uint32_t timeout);
+
 #ifdef __cplusplus
 }
 #endif

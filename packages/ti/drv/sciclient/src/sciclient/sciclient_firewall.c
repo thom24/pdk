@@ -157,6 +157,30 @@ int32_t Sciclient_firewallGetRegion(
     return r;
 }
 
+int32_t Sciclient_firewallInitDevgrp(const struct tisci_msg_init_fwl_devgrp_req *req,
+									 struct tisci_msg_init_fwl_devgrp_resp *resp,
+									 uint32_t timeout)
+{
+    int32_t r = CSL_PASS;
+    Sciclient_ReqPrm_t sciReq = {0};
+    sciReq.messageType    = TISCI_MSG_INIT_FWL_DEVGRP;
+    sciReq.flags          = TISCI_MSG_FLAG_AOP;
+    sciReq.pReqPayload    = (const uint8_t *) req;
+    sciReq.reqPayloadSize = (uint32_t) sizeof(*req);
+    sciReq.timeout        = timeout;
+
+    Sciclient_RespPrm_t sciResp = {0};
+    sciResp.flags           = 0;
+    sciResp.pRespPayload    = (uint8_t *) resp;
+    sciResp.respPayloadSize = (uint32_t) sizeof(*resp);
+
+    r = Sciclient_service(&sciReq, &sciResp);
+    if ((sciResp.flags & TISCI_MSG_FLAG_ACK) != TISCI_MSG_FLAG_ACK) {
+        r = CSL_EFAIL;
+    }
+
+    return r;
+}
 
 /* -------------------------------------------------------------------------- */
 /*                 Internal Function Definitions                              */
