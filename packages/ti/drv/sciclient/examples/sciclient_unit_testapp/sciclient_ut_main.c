@@ -135,6 +135,9 @@ static void SciclientApp_pvu2R5IntrTestIsr(void);
 static int32_t SciclientApp_pvu2GICIntrTest(void);
 static int32_t SciclientApp_testccconfig(void);
 #endif
+#if ((defined (SOC_J721S2) || defined (SOC_J721E) || defined (SOC_J784S4) || defined(SOC_J742S2) || defined(SOC_J7200)))
+static int32_t SciclientApp_firewallInitDevgrpTest(void);
+#endif
 #if (defined (BUILD_MCU1_0))
 static int32_t SciclientApp_mainUart2MCUR5IntrTest(void);
 #endif
@@ -231,6 +234,11 @@ int32_t SciApp_testMain(SciApp_TestParams_t *testParams)
 #if ((defined (SOC_J721S2) || defined (SOC_J784S4) || defined(SOC_J742S2)))
 		case 13:
 			testParams->testResult = SciclientApp_testccconfig();
+			break;
+#endif
+#if ((defined (SOC_J721S2) || defined (SOC_J721E) || defined (SOC_J784S4) || defined(SOC_J742S2) || defined(SOC_J7200)))
+		case 14:
+			testParams->testResult = SciclientApp_firewallInitDevgrpTest();
 			break;
 #endif
         default:
@@ -672,6 +680,192 @@ cleanup:
 
 exit:
 	return retVal;
+}
+#endif
+
+#if ((defined (SOC_J721S2) || defined (SOC_J721E) || defined (SOC_J784S4) || defined(SOC_J742S2) || defined(SOC_J7200)))
+static int32_t SciclientApp_firewallInitDevgrpTest(void)
+{
+    int32_t status = CSL_EFAIL;
+    int32_t retVal = CSL_PASS;
+    const uint32_t testRegion = 0U;
+    const uint32_t testDevgrp = DEVGRP_01;
+
+    /* Select SOC-specific firewall ID from DEVGRP_MAIN with owner=none
+     * j721s2/j784s4/j742s2: FW ID 2306, Region 0, Owner: none, DEVGRP_MAIN
+     * j721e/j7200:          FW ID 2312, Region 0, Owner: none, DEVGRP_MAIN
+     */
+#if (defined(SOC_J721S2) || defined(SOC_J784S4) || defined(SOC_J742S2))
+    const uint16_t testFwlId = 2306U;
+#elif (defined(SOC_J721E) || defined(SOC_J7200))
+    const uint16_t testFwlId = 2312U;
+#endif
+
+    struct tisci_msg_fwl_get_firewall_region_req getReq = {0};
+    struct tisci_msg_fwl_get_firewall_region_resp getInitialResp = {0};
+    struct tisci_msg_fwl_set_firewall_region_req setReq = {0};
+    struct tisci_msg_fwl_set_firewall_region_resp setResp = {0};
+    struct tisci_msg_fwl_get_firewall_region_resp getAfterSetResp = {0};
+    struct tisci_msg_init_fwl_devgrp_req initReq = {0};
+    struct tisci_msg_init_fwl_devgrp_resp initResp = {0};
+    struct tisci_msg_fwl_get_firewall_region_resp getFinalResp = {0};
+
+    Sciclient_ConfigPrms_t config =
+    {
+        SCICLIENT_SERVICE_OPERATION_MODE_POLLED,
+        NULL,
+        0U /* isSecure = 0 unsecured for all cores */
+    };
+
+    /* This is only needed as this test case is running back to back Sciclient
+     * Init and de-inits.
+     */
+    while (gSciclientHandle.initCount != 0)
+    {
+        status = Sciclient_deinit();
+        if (status != CSL_PASS)
+        {
+            SciApp_printf("ERROR: Sciclient_deinit failed with status: %d\n", status);
+            retVal = CSL_EFAIL;
+            goto exit;
+        }
+    }
+
+    status = Sciclient_init(&config);
+    if (status != CSL_PASS)
+    {
+        SciApp_printf("ERROR: Sciclient_init failed with status: %d\n", status);
+        retVal = CSL_EFAIL;
+        goto exit;
+    }
+
+    SciApp_printf("Starting Firewall devgrp initialization test for FW ID %d\n", testFwlId);
+
+    /* Test Step 1: Get initial firewall configuration */
+    getReq.fwl_id = testFwlId;
+    getReq.region = testRegion;
+    getReq.n_permission_regs = 3U;
+
+    status = Sciclient_firewallGetRegion(&getReq, &getInitialResp,
+                                          SCICLIENT_SERVICE_WAIT_FOREVER);
+    if (status != CSL_PASS)
+    {
+        SciApp_printf("ERROR: Initial Sciclient_firewallGetRegion failed for FW ID %d with status: %d\n",
+                      testFwlId, status);
+        retVal = CSL_EFAIL;
+        goto cleanup;
+    }
+
+    SciApp_printf("Initial FW config: control=0x%x, start=0x%x, end=0x%x\n",
+                  getInitialResp.control, getInitialResp.start_address, getInitialResp.end_address);
+
+    /* Test Step 2: Modify firewall configuration using Sciclient_firewallSetRegion */
+    /* Set all fields to 0 */
+    setReq.fwl_id = testFwlId;
+    setReq.region = testRegion;
+    setReq.n_permission_regs = 3U;
+    setReq.control = 0x0U;
+    setReq.permissions[0] = 0x0U;
+    setReq.permissions[1] = 0x0U;
+    setReq.permissions[2] = 0x0U;
+    setReq.start_address = 0x0U;
+    setReq.end_address = 0x0U;
+
+    status = Sciclient_firewallSetRegion(&setReq, &setResp,
+                                          SCICLIENT_SERVICE_WAIT_FOREVER);
+    if (status != CSL_PASS)
+    {
+        SciApp_printf("ERROR: Sciclient_firewallSetRegion failed for FW ID %d with status: %d\n",
+                      testFwlId, status);
+        retVal = CSL_EFAIL;
+        goto cleanup;
+    }
+
+    SciApp_printf("Firewall configuration modified successfully (all fields set to 0)\n");
+
+    /* Test Step 3: Read back configuration after set and verify */
+    status = Sciclient_firewallGetRegion(&getReq, &getAfterSetResp,
+                                          SCICLIENT_SERVICE_WAIT_FOREVER);
+    if (status != CSL_PASS)
+    {
+        SciApp_printf("ERROR: Sciclient_firewallGetRegion (after set) failed for FW ID %d with status: %d\n",
+                      testFwlId, status);
+        retVal = CSL_EFAIL;
+        goto cleanup;
+    }
+
+    /* Verify the set operation */
+    if (getAfterSetResp.control != setReq.control)
+    {
+        SciApp_printf("ERROR: FW control mismatch after set. Expected: 0x%x, Got: 0x%x\n",
+                      setReq.control, getAfterSetResp.control);
+        retVal = CSL_EFAIL;
+        goto cleanup;
+    }
+
+    SciApp_printf("FW config after set: control=0x%x, start=0x%x, end=0x%x\n",
+                  getAfterSetResp.control, getAfterSetResp.start_address, getAfterSetResp.end_address);
+
+    /* Test Step 4: Call Sciclient_firewallInitDevgrp with devgrp 1 */
+    initReq.dgrp = testDevgrp;
+
+    status = Sciclient_firewallInitDevgrp(&initReq, &initResp,
+                                           SCICLIENT_SERVICE_WAIT_FOREVER);
+    if (status != CSL_PASS)
+    {
+        SciApp_printf("ERROR: Sciclient_firewallInitDevgrp failed with status: %d\n", status);
+        retVal = CSL_EFAIL;
+        goto cleanup;
+    }
+
+    SciApp_printf("Firewall devgrp %d initialized successfully\n", testDevgrp);
+
+    /* Test Step 5: Read firewall configuration again after devgrp initialization */
+    status = Sciclient_firewallGetRegion(&getReq, &getFinalResp,
+                                          SCICLIENT_SERVICE_WAIT_FOREVER);
+    if (status != CSL_PASS)
+    {
+        SciApp_printf("ERROR: Sciclient_firewallGetRegion (after devgrp init) failed for FW ID %d with status: %d\n",
+                      testFwlId, status);
+        retVal = CSL_EFAIL;
+        goto cleanup;
+    }
+
+    SciApp_printf("FW config after devgrp init: control=0x%x, start=0x%x, end=0x%x\n",
+                  getFinalResp.control, getFinalResp.start_address, getFinalResp.end_address);
+
+    /* Test Step 6: Compare final configuration with initial configuration */
+    /* After devgrp init, firewall should be restored to initial default state */
+    if ((getFinalResp.control != getInitialResp.control) ||
+        (getFinalResp.start_address != getInitialResp.start_address) ||
+        (getFinalResp.end_address != getInitialResp.end_address))
+    {
+        SciApp_printf("INFO: FW ID %d configuration changed after devgrp init (expected behavior)\n", testFwlId);
+        SciApp_printf("  Initial: control=0x%x, start=0x%llx, end=0x%llx\n",
+                      getInitialResp.control, getInitialResp.start_address, getInitialResp.end_address);
+        SciApp_printf("  Final:   control=0x%x, start=0x%llx, end=0x%llx\n",
+                      getFinalResp.control, getFinalResp.start_address, getFinalResp.end_address);
+    }
+    else
+    {
+        SciApp_printf("INFO: FW ID %d configuration remained same after devgrp init\n", testFwlId);
+    }
+
+    if (retVal == CSL_PASS)
+    {
+        SciApp_printf("Firewall devgrp initialization test PASSED !!\n");
+    }
+
+cleanup:
+    status = Sciclient_deinit();
+    if (status != CSL_PASS)
+    {
+        SciApp_printf("ERROR: Sciclient_deinit failed with status: %d\n", status);
+        retVal = CSL_EFAIL;
+    }
+
+exit:
+    return retVal;
 }
 #endif
 

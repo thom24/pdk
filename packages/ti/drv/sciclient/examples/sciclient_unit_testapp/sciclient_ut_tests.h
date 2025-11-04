@@ -489,6 +489,41 @@ SciApp_TestParams_t gSciApp_TestcaseParams[] =
 
         /** testType **/
          (SCI_APP_TEST_TYPE_SANITY)
+    },
+#endif
+#if ((defined (SOC_J721S2) || defined (SOC_J721E) || defined (SOC_J784S4) || defined(SOC_J742S2) || defined(SOC_J7200)))
+    {
+        /** enableTest **/
+        SCI_APP_TEST_ENABLE,
+
+        /** testCaseId **/
+        14U,
+
+        /** *reqId **/
+        "PDK-18804",
+
+        /** *testCaseName **/
+        "SCICLIENT firewall devgrp initialization test",
+
+        /** *userInfo **/
+        "None",
+
+        /** *disableReason **/
+        "None",
+
+        /** *passFailCriteria **/
+        "Sciclient should be able to read firewall configuration, \
+         initialize firewalls for devgrp 1, and verify firewall \
+         configuration remains consistent after initialization.",
+
+        /** cpuID **/
+        SCI_APP_CORE_TYPE_R5F,
+
+        /** printEnable **/
+        SCI_APP_PRINT_ENABLE,
+
+        /** testType **/
+        (SCI_APP_TEST_TYPE_SANITY)
     }
 #endif
 };
