@@ -921,9 +921,25 @@ int32_t Sciclient_ProcessPmMessage(const uint32_t reqFlags  __attribute__((unuse
             ret = Sciclient_prepareSleep((uint32_t*)tx_msg);
             break;
         case TISCI_MSG_ENTER_SLEEP              :
-            Sciclient_printf("TISCI_MSG_ENTER_SLEEP : Device enters into low power mode \n");
-            ret = Sciclient_enterSleep((uint32_t*)tx_msg);
-            break;
+            {
+                #if defined(SOC_J7200) || defined(SOC_J784S4) || defined(SOC_J742S2)
+                struct tisci_msg_enter_sleep_req *req = (struct tisci_msg_enter_sleep_req *) tx_msg;
+                if (gSciclientLpmData.suspend_initiator == (req->hdr.host))
+                {
+                    Sciclient_printf("TISCI_MSG_ENTER_SLEEP : Device enters into low power mode \n");
+                    ret = Sciclient_enterSleep((uint32_t*)tx_msg);
+                }
+                else
+                {
+                    Sciclient_printf("TISCI_MSG_ENTER_SLEEP : Device did not enter low power mode, request came from invalid initiator \n");
+                    ret = CSL_EFAIL;
+                    msg_inval = (bool)true;
+                }
+                #else
+                ret = CSL_EFAIL;
+                #endif
+                break;
+            }
         case TISCI_MSG_LPM_WAKE_REASON:
             #if defined(SOC_J7200) || defined(SOC_J784S4) || defined(SOC_J742S2)
             ret = Sciclient_getWakeReason((uint32_t*)tx_msg);
