@@ -188,10 +188,10 @@ UART_HwAttrs uartInitCfg[CSL_UART_PER_CNT] =
         UART_INPUT_CLK_48M,
 #endif
 #if defined (BUILD_MCU)
+        (uint32_t)CSL_UART2_BASE,
+        CSLR_MAIN2MCU_LVL_INTRTR0_IN_UART2_USART_IRQ_0,
         0,
-        0,
-        0,
-        0,
+        UART_INPUT_CLK_48M,
 #endif
 #if defined (BUILD_C66X)
         (uint32_t)CSL_UART2_BASE,
@@ -232,10 +232,10 @@ UART_HwAttrs uartInitCfg[CSL_UART_PER_CNT] =
         UART_INPUT_CLK_48M,
 #endif
 #if defined (BUILD_MCU)
+        (uint32_t)CSL_UART3_BASE,
+        CSLR_MAIN2MCU_LVL_INTRTR0_IN_UART3_USART_IRQ_0,
         0,
-        0,
-        0,
-        0,
+        UART_INPUT_CLK_48M,
 #endif
 #if defined (BUILD_C66X)
         (uint32_t)CSL_UART3_BASE,
@@ -276,10 +276,10 @@ UART_HwAttrs uartInitCfg[CSL_UART_PER_CNT] =
         UART_INPUT_CLK_48M,
 #endif
 #if defined (BUILD_MCU)
+        (uint32_t)CSL_UART4_BASE,
+        CSLR_MAIN2MCU_LVL_INTRTR0_IN_UART4_USART_IRQ_0,
         0,
-        0,
-        0,
-        0,
+        UART_INPUT_CLK_48M,
 #endif
 #if defined (BUILD_C66X)
         (uint32_t)CSL_UART4_BASE,
@@ -320,10 +320,10 @@ UART_HwAttrs uartInitCfg[CSL_UART_PER_CNT] =
         UART_INPUT_CLK_48M,
 #endif
 #if defined (BUILD_MCU)
+        (uint32_t)CSL_UART5_BASE,
+        CSLR_MAIN2MCU_LVL_INTRTR0_IN_UART5_USART_IRQ_0,
         0,
-        0,
-        0,
-        0,
+        UART_INPUT_CLK_48M,
 #endif
 #if defined (BUILD_C66X)
         (uint32_t)CSL_UART5_BASE,
@@ -364,10 +364,10 @@ UART_HwAttrs uartInitCfg[CSL_UART_PER_CNT] =
         UART_INPUT_CLK_48M,
 #endif
 #if defined (BUILD_MCU)
+        (uint32_t)CSL_UART6_BASE,
+        CSLR_MAIN2MCU_LVL_INTRTR0_IN_UART6_USART_IRQ_0,
         0,
-        0,
-        0,
-        0,
+        UART_INPUT_CLK_48M,
 #endif
 #if defined (BUILD_C66X)
         (uint32_t)CSL_UART6_BASE,
@@ -408,10 +408,10 @@ UART_HwAttrs uartInitCfg[CSL_UART_PER_CNT] =
         UART_INPUT_CLK_48M,
 #endif
 #if defined (BUILD_MCU)
+        (uint32_t)CSL_UART7_BASE,
+        CSLR_MAIN2MCU_LVL_INTRTR0_IN_UART7_USART_IRQ_0,
         0,
-        0,
-        0,
-        0,
+        UART_INPUT_CLK_48M,
 #endif
 #if defined (BUILD_C66X)
         (uint32_t)CSL_UART7_BASE,
@@ -452,10 +452,10 @@ UART_HwAttrs uartInitCfg[CSL_UART_PER_CNT] =
         UART_INPUT_CLK_48M,
 #endif
 #if defined (BUILD_MCU)
+        (uint32_t)CSL_UART8_BASE,
+        CSLR_MAIN2MCU_LVL_INTRTR0_IN_UART8_USART_IRQ_0,
         0,
-        0,
-        0,
-        0,
+        UART_INPUT_CLK_48M,
 #endif
 #if defined (BUILD_C66X)
         (uint32_t)CSL_UART8_BASE,
@@ -496,10 +496,10 @@ UART_HwAttrs uartInitCfg[CSL_UART_PER_CNT] =
         UART_INPUT_CLK_48M,
 #endif
 #if defined (BUILD_MCU)
+        (uint32_t)CSL_UART9_BASE,
+        CSLR_MAIN2MCU_LVL_INTRTR0_IN_UART9_USART_IRQ_0,
         0,
-        0,
-        0,
-        0,
+        UART_INPUT_CLK_48M,
 #endif
 #if defined (BUILD_C66X)
         (uint32_t)CSL_UART9_BASE,
@@ -817,7 +817,14 @@ static int32_t UART_socConfigIntrPath(const void *pHwAttrs, bool setIntrPath)
     CSL_ArmR5CPUInfo info = {0};
 
     CSL_armR5GetCpuID(&info);
-    if (CSL_ARM_R5_CLUSTER_GROUP_ID_1 == info.grpId)
+    if (info.grpId == (uint32_t)CSL_ARM_R5_CLUSTER_GROUP_ID_0)
+    {
+        /* MCU SS Pulsar R5 SS */
+        dst_id = (info.cpuID == CSL_ARM_R5_CPU_ID_0)?
+                                    TISCI_DEV_MCU_R5FSS0_CORE0:
+                                        TISCI_DEV_MCU_R5FSS0_CORE1;
+    }
+    else if (CSL_ARM_R5_CLUSTER_GROUP_ID_1 == info.grpId)
     {
         /* MAIN SS Pulsar R5 SS0 */
         dst_id = (CSL_ARM_R5_CPU_ID_0 == info.cpuID)?
@@ -862,6 +869,11 @@ static int32_t UART_socConfigIntrPath(const void *pHwAttrs, bool setIntrPath)
             case TISCI_DEV_R5FSS1_CORE0:
             case TISCI_DEV_R5FSS1_CORE1:
                 ir_id = TISCI_DEV_R5FSS1_INTROUTER0;
+                break;
+            case TISCI_DEV_MCU_R5FSS0_CORE0:
+            case TISCI_DEV_MCU_R5FSS0_CORE1:
+                /* use Main->MCU level interrupt router so MAIN interrupts can be delivered to MCU R5 */
+                ir_id = TISCI_DEV_MAIN2MCU_LVL_INTRTR0;
                 break;
             default:
                 ret = UART_ERROR;

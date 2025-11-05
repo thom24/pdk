@@ -142,7 +142,7 @@ drvuart_FIRM_LIST = $(uart_FIRM_LIST)
 # List below all examples for allowed values
 ############################
 #uart_EXAMPLE_LIST = drv_uart_unit_test drv_uart_polling_mode_app drv_uart_intr_mode_app
-uart_EXAMPLE_LIST = UART_Baremetal_TestApp UART_Baremetal_DMA_TestApp
+uart_EXAMPLE_LIST = UART_Baremetal_TestApp UART_Baremetal_DMA_TestApp UART_BasicExample_mcu_routetest
 
 drvuart_EXAMPLE_LIST = $(uart_EXAMPLE_LIST)
 
@@ -423,6 +423,28 @@ UART_BasicExample_Intr_ExampleProject_PKG_LIST = UART_BasicExample_Intr_ExampleP
 UART_BasicExample_Intr_ExampleProject_INCLUDE = $(UART_BasicExample_Intr_ExampleProject_PATH)
 export UART_BasicExample_Intr_ExampleProject_BOARDLIST = tda2xx-evm tda2px-evm tda2ex-evm tda3xx-evm evmDRA75x evmDRA78x
 export UART_BasicExample_Intr_ExampleProject_$(SOC)_CORELIST = $(drvuart_$(SOC)_CORELIST)
+
+# UART MAIN TO MCU ROUTING Test app
+export UART_BasicExample_mcu_routetest_COMP_LIST = UART_BasicExample_mcu_routetest
+UART_BasicExample_mcu_routetest_RELPATH = ti/drv/uart/example/UART_BasicExample_mcu_routetest
+UART_BasicExample_mcu_routetest_PATH = $(PDK_UART_COMP_PATH)/example/UART_BasicExample_mcu_routetest
+export UART_BasicExample_mcu_routetest_BOARD_DEPENDENCY = yes
+export UART_BasicExample_mcu_routetest_CORE_DEPENDENCY = no
+export UART_BasicExample_mcu_routetest_MAKEFILE = -f makefile BUILD_OS_TYPE=baremetal
+UART_BasicExample_mcu_routetest_PKG_LIST = UART_BasicExample_mcu_routetest
+UART_BasicExample_mcu_routetest_INCLUDE = $(UART_BasicExample_mcu_routetest_PATH)
+export UART_BasicExample_mcu_routetest_BOARDLIST = $(drvuart_BOARDLIST)
+ifeq ($(SOC),$(filter $(SOC), j721e))
+export UART_BasicExample_mcu_routetest_$(SOC)_CORELIST = $(drvuart_$(SOC)_CORELISTARM)
+else
+export UART_BasicExample_mcu_routetest_$(SOC)_CORELIST = $(drvuart_$(SOC)_CORELIST)
+endif
+ifeq ($(SOC),$(filter $(SOC), j721e))
+export UART_BasicExample_mcu_routetest_SBL_APPIMAGEGEN = yes
+else
+export UART_BasicExample_mcu_routetest_SBL_APPIMAGEGEN = no
+endif
+
 
 export drvuart_LIB_LIST
 export uart_LIB_LIST
