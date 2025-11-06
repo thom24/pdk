@@ -52,7 +52,7 @@
 /*                            Global Variables                                */
 /* ========================================================================== */
 
-#define BOARDCFG_TIFS_RM_RESASG_ENTRIES 213
+#define BOARDCFG_TIFS_RM_RESASG_ENTRIES 224
 
 #if defined (BUILD_MCU1_0) || defined (SCICLIENT_MERGED)
 struct tisci_local_tifs_rm_boardcfg {
@@ -124,6 +124,14 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
                     .allowed_priority = 0xAAAA,
                     .allowed_sched_priority = 0xAA
                 },
+                {
+                    .host_id = TISCI_HOST_ID_A72_5,
+                    .allowed_atype = 0b101010,
+                    .allowed_qos   = 0xAAAA,
+                    .allowed_orderid = 0xAAAAAAAA,
+                    .allowed_priority = 0xAAAA,
+                    .allowed_sched_priority = 0xAA
+                },
             },
         },
         .resasg = {
@@ -165,9 +173,15 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
         /* Not Applicable for TIFS */
         /* Main NAVSS UDMA Interrupt aggregator Virtual interrupts */
             {
-                .num_resource = 86,
+                .num_resource = 6,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
                 .start_resource = 18,
+                .host_id = TISCI_HOST_ID_A72_5,
+            },
+            {
+                .num_resource = 80,
+                .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMASS_INTA_0, TISCI_RESASG_SUBTYPE_IA_VINT),
+                .start_resource = 24,
                 .host_id = TISCI_HOST_ID_A72_2,
             },
             {
@@ -260,9 +274,15 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
             },
         /* Main NAVSS Ring accelerator Free rings */
             {
-                .num_resource = 200,
+                .num_resource = 17,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_RINGACC_0, TISCI_RESASG_SUBTYPE_RA_GP),
                 .start_resource = 120,
+                .host_id = TISCI_HOST_ID_A72_5,
+            },
+            {
+                .num_resource = 183,
+                .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_RINGACC_0, TISCI_RESASG_SUBTYPE_RA_GP),
+                .start_resource = 137,
                 .host_id = TISCI_HOST_ID_A72_2,
             },
             {
@@ -303,9 +323,15 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
             },
         /* Main NAVSS Rings for Normal capacity Rx channels */
             {
-                .num_resource = 4,
+                .num_resource = 2,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_RINGACC_0, TISCI_RESASG_SUBTYPE_RA_UDMAP_RX),
                 .start_resource = 64,
+                .host_id = TISCI_HOST_ID_A72_5,
+            },
+            {
+                .num_resource = 2,
+                .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_RINGACC_0, TISCI_RESASG_SUBTYPE_RA_UDMAP_RX),
+                .start_resource = 66,
                 .host_id = TISCI_HOST_ID_A72_2,
             },
             {
@@ -339,9 +365,15 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
                 .host_id = TISCI_HOST_ID_MAIN_0_R5_2,
             },
             {
-                .num_resource = 20,
+                .num_resource = 2,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_RINGACC_0, TISCI_RESASG_SUBTYPE_RA_UDMAP_RX),
                 .start_resource = 78,
+                .host_id = TISCI_HOST_ID_A72_5,
+            },
+            {
+                .num_resource = 18,
+                .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_RINGACC_0, TISCI_RESASG_SUBTYPE_RA_UDMAP_RX),
+                .start_resource = 80,
                 .host_id = TISCI_HOST_ID_A72_2,
             },
             {
@@ -370,9 +402,15 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
             },
         /* Main NAVSS Rings for Normal capacity Tx channels */
             {
-                .num_resource = 4,
+                .num_resource = 2,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_RINGACC_0, TISCI_RESASG_SUBTYPE_RA_UDMAP_TX),
                 .start_resource = 4,
+                .host_id = TISCI_HOST_ID_A72_5,
+            },
+            {
+                .num_resource = 2,
+                .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_RINGACC_0, TISCI_RESASG_SUBTYPE_RA_UDMAP_TX),
+                .start_resource = 6,
                 .host_id = TISCI_HOST_ID_A72_2,
             },
             {
@@ -406,9 +444,15 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
                 .host_id = TISCI_HOST_ID_MAIN_0_R5_2,
             },
             {
-                .num_resource = 20,
+                .num_resource = 2,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_RINGACC_0, TISCI_RESASG_SUBTYPE_RA_UDMAP_TX),
                 .start_resource = 18,
+                .host_id = TISCI_HOST_ID_A72_5,
+            },
+            {
+                .num_resource = 18,
+                .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_RINGACC_0, TISCI_RESASG_SUBTYPE_RA_UDMAP_TX),
+                .start_resource = 20,
                 .host_id = TISCI_HOST_ID_A72_2,
             },
             {
@@ -526,70 +570,76 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
             },
         /* Main NAVSS Ring accelerator ring monitors */
             {
-                .num_resource = 3,
+                .num_resource = 2,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_RINGACC_0, TISCI_RESASG_SUBTYPE_RA_MONITORS),
                 .start_resource = 0,
+                .host_id = TISCI_HOST_ID_A72_5,
+            },
+            {
+                .num_resource = 2,
+                .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_RINGACC_0, TISCI_RESASG_SUBTYPE_RA_MONITORS),
+                .start_resource = 2,
                 .host_id = TISCI_HOST_ID_A72_2,
             },
             {
                 .num_resource = 2,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_RINGACC_0, TISCI_RESASG_SUBTYPE_RA_MONITORS),
-                .start_resource = 3,
+                .start_resource = 4,
                 .host_id = TISCI_HOST_ID_A72_3,
             },
             {
                 .num_resource = 1,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_RINGACC_0, TISCI_RESASG_SUBTYPE_RA_MONITORS),
-                .start_resource = 5,
+                .start_resource = 6,
                 .host_id = TISCI_HOST_ID_MCU_0_R5_0,
             },
             {
                 .num_resource = 1,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_RINGACC_0, TISCI_RESASG_SUBTYPE_RA_MONITORS),
-                .start_resource = 6,
+                .start_resource = 7,
                 .host_id = TISCI_HOST_ID_MCU_0_R5_2,
             },
             {
                 .num_resource = 16,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_RINGACC_0, TISCI_RESASG_SUBTYPE_RA_MONITORS),
-                .start_resource = 7,
+                .start_resource = 8,
                 .host_id = TISCI_HOST_ID_MAIN_0_R5_0,
             },
             {
                 .num_resource = 8,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_RINGACC_0, TISCI_RESASG_SUBTYPE_RA_MONITORS),
-                .start_resource = 23,
+                .start_resource = 24,
                 .host_id = TISCI_HOST_ID_MAIN_0_R5_2,
-            },
-            {
-                .num_resource = 1,
-                .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_RINGACC_0, TISCI_RESASG_SUBTYPE_RA_MONITORS),
-                .start_resource = 31,
-                .host_id = TISCI_HOST_ID_ALL,
             },
         /* Main NAVSS UDMA Rx free flows */
             {
                 .num_resource = 8,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMAP_0, TISCI_RESASG_SUBTYPE_UDMAP_RX_FLOW_COMMON),
                 .start_resource = 60,
-                .host_id = TISCI_HOST_ID_A72_2,
+                .host_id = TISCI_HOST_ID_A72_5,
             },
             {
                 .num_resource = 8,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMAP_0, TISCI_RESASG_SUBTYPE_UDMAP_RX_FLOW_COMMON),
                 .start_resource = 68,
-                .host_id = TISCI_HOST_ID_A72_3,
+                .host_id = TISCI_HOST_ID_A72_2,
             },
             {
                 .num_resource = 8,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMAP_0, TISCI_RESASG_SUBTYPE_UDMAP_RX_FLOW_COMMON),
                 .start_resource = 76,
+                .host_id = TISCI_HOST_ID_A72_3,
+            },
+            {
+                .num_resource = 8,
+                .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMAP_0, TISCI_RESASG_SUBTYPE_UDMAP_RX_FLOW_COMMON),
+                .start_resource = 84,
                 .host_id = TISCI_HOST_ID_MAIN_0_R5_2,
             },
             {
-                .num_resource = 66,
+                .num_resource = 58,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMAP_0, TISCI_RESASG_SUBTYPE_UDMAP_RX_FLOW_COMMON),
-                .start_resource = 84,
+                .start_resource = 92,
                 .host_id = TISCI_HOST_ID_ALL,
             },
         /* Main NAVSS invalid flow event config */
@@ -605,9 +655,15 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
         /* Not Applicable for TIFS */
         /* Main NAVSS UDMA Normal capacity Rx channels */
             {
-                .num_resource = 4,
+                .num_resource = 2,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMAP_0, TISCI_RESASG_SUBTYPE_UDMAP_RX_CHAN),
                 .start_resource = 4,
+                .host_id = TISCI_HOST_ID_A72_5,
+            },
+            {
+                .num_resource = 2,
+                .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMAP_0, TISCI_RESASG_SUBTYPE_UDMAP_RX_CHAN),
+                .start_resource = 6,
                 .host_id = TISCI_HOST_ID_A72_2,
             },
             {
@@ -641,9 +697,15 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
                 .host_id = TISCI_HOST_ID_MAIN_0_R5_2,
             },
             {
-                .num_resource = 20,
+                .num_resource = 2,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMAP_0, TISCI_RESASG_SUBTYPE_UDMAP_RX_CHAN),
                 .start_resource = 18,
+                .host_id = TISCI_HOST_ID_A72_5,
+            },
+            {
+                .num_resource = 18,
+                .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMAP_0, TISCI_RESASG_SUBTYPE_UDMAP_RX_CHAN),
+                .start_resource = 20,
                 .host_id = TISCI_HOST_ID_A72_2,
             },
             {
@@ -710,9 +772,15 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
             },
         /* Main NAVSS UDMA Normal capacity Tx channels */
             {
-                .num_resource = 4,
+                .num_resource = 2,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMAP_0, TISCI_RESASG_SUBTYPE_UDMAP_TX_CHAN),
                 .start_resource = 4,
+                .host_id = TISCI_HOST_ID_A72_5,
+            },
+            {
+                .num_resource = 2,
+                .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMAP_0, TISCI_RESASG_SUBTYPE_UDMAP_TX_CHAN),
+                .start_resource = 6,
                 .host_id = TISCI_HOST_ID_A72_2,
             },
             {
@@ -746,9 +814,15 @@ __attribute__(( aligned(128), section(".boardcfg_data") )) =
                 .host_id = TISCI_HOST_ID_MAIN_0_R5_2,
             },
             {
-                .num_resource = 20,
+                .num_resource = 2,
                 .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMAP_0, TISCI_RESASG_SUBTYPE_UDMAP_TX_CHAN),
                 .start_resource = 18,
+                .host_id = TISCI_HOST_ID_A72_5,
+            },
+            {
+                .num_resource = 18,
+                .type = TISCI_RESASG_UTYPE (TISCI_DEV_NAVSS0_UDMAP_0, TISCI_RESASG_SUBTYPE_UDMAP_TX_CHAN),
+                .start_resource = 20,
                 .host_id = TISCI_HOST_ID_A72_2,
             },
             {
