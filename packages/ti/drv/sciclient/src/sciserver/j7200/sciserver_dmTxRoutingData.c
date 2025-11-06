@@ -50,15 +50,15 @@ const struct sproxy_host_tx_thread_data sproxy_route_data[J7200_CONFIG_MAX] = {
 	 * Non Secure Host MCU_0_R5_0[3]
 	 */
 	[HOST_ID_MCU_0_R5_0] = {
-		.sproxy_resp_conf_id = J7200_MCU_NAVSS0_SEC_PROXY0_TX_DM_NONSEC_MCU_0_R5_0_RESPONSE_TX_THR076_CONF052,
-		.sproxy_ntfy_conf_id = J7200_MCU_NAVSS0_SEC_PROXY0_TX_DM_NONSEC_MCU_0_R5_0_NOTIFY_TX_THR077_CONF051,
+		.sproxy_resp_conf_id = J7200_MCU_NAVSS0_SEC_PROXY0_TX_DM_NONSEC_MCU_0_R5_0_RESPONSE_TX_THR076_CONF057,
+		.sproxy_ntfy_conf_id = J7200_MCU_NAVSS0_SEC_PROXY0_TX_DM_NONSEC_MCU_0_R5_0_NOTIFY_TX_THR077_CONF056,
 	},
 	/*
 	 * Non Secure Host MCU_0_R5_2[5]
 	 */
 	[HOST_ID_MCU_0_R5_2] = {
-		.sproxy_resp_conf_id = J7200_MCU_NAVSS0_SEC_PROXY0_TX_DM_NONSEC_MCU_0_R5_2_RESPONSE_TX_THR074_CONF054,
-		.sproxy_ntfy_conf_id = J7200_MCU_NAVSS0_SEC_PROXY0_TX_DM_NONSEC_MCU_0_R5_2_NOTIFY_TX_THR075_CONF053,
+		.sproxy_resp_conf_id = J7200_MCU_NAVSS0_SEC_PROXY0_TX_DM_NONSEC_MCU_0_R5_2_RESPONSE_TX_THR074_CONF059,
+		.sproxy_ntfy_conf_id = J7200_MCU_NAVSS0_SEC_PROXY0_TX_DM_NONSEC_MCU_0_R5_2_NOTIFY_TX_THR075_CONF058,
 	},
 	/*
 	 * Non Secure Host A72_2[12]
@@ -81,7 +81,14 @@ const struct sproxy_host_tx_thread_data sproxy_route_data[J7200_CONFIG_MAX] = {
 		.sproxy_resp_conf_id = J7200_NAVSS0_SEC_PROXY_0_TX_DM_NONSEC_A72_4_RESPONSE_TX_THR140_CONF013,
 		.sproxy_ntfy_conf_id = J7200_NAVSS0_SEC_PROXY_0_TX_DM_NONSEC_A72_4_NOTIFY_TX_THR141_CONF012,
 	},
-	/*
+    /*
+     * Non Secure Host A72_5[30]
+     */
+    [HOST_ID_A72_5] =    {
+        .sproxy_resp_conf_id    = J7200_NAVSS0_SEC_PROXY_0_TX_DM_NONSEC_A72_5_RESPONSE_TX_THR134_CONF019,
+        .sproxy_ntfy_conf_id    = J7200_NAVSS0_SEC_PROXY_0_TX_DM_NONSEC_A72_5_NOTIFY_TX_THR135_CONF018,
+    },
+    /*
 	 * Non Secure Host MAIN_0_R5_0[35]
 	 */
 	[HOST_ID_MAIN_0_R5_0] = {
@@ -99,7 +106,7 @@ const struct sproxy_host_tx_thread_data sproxy_route_data[J7200_CONFIG_MAX] = {
 	 * Non Secure Host DMSC2DM[251]
 	 */
 	[HOST_ID_DMSC2DM] = {
-		.sproxy_resp_conf_id = J7200_MCU_NAVSS0_SEC_PROXY0_TX_DM_NONSEC_DMSC2DM_RESPONSE_TX_THR072_CONF056,
-		.sproxy_ntfy_conf_id = J7200_MCU_NAVSS0_SEC_PROXY0_TX_DM_NONSEC_DMSC2DM_NOTIFY_TX_THR073_CONF055,
+		.sproxy_resp_conf_id = J7200_MCU_NAVSS0_SEC_PROXY0_TX_DM_NONSEC_DMSC2DM_RESPONSE_TX_THR072_CONF061,
+		.sproxy_ntfy_conf_id = J7200_MCU_NAVSS0_SEC_PROXY0_TX_DM_NONSEC_DMSC2DM_NOTIFY_TX_THR073_CONF060,
 	},
 };

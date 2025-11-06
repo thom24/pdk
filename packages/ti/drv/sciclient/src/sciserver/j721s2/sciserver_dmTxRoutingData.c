@@ -96,11 +96,11 @@ const struct sproxy_host_tx_thread_data sproxy_route_data[J721S2_CONFIG_MAX] = {
 		.sproxy_ntfy_conf_id = J721S2_NAVSS0_SEC_PROXY_0_TX_DM_NONSEC_C7X_1_1_NOTIFY_TX_THR339_CONF024,
 	},
 	/*
-	 * Non Secure Host GPU_0[30]
+	 * Non Secure Host A72_5[30]
 	 */
-	[HOST_ID_GPU_0] = {
-		.sproxy_resp_conf_id = J721S2_NAVSS0_SEC_PROXY_0_TX_DM_NONSEC_GPU_0_RESPONSE_TX_THR336_CONF027,
-		.sproxy_ntfy_conf_id = J721S2_NAVSS0_SEC_PROXY_0_TX_DM_NONSEC_GPU_0_NOTIFY_TX_THR337_CONF026,
+	[HOST_ID_A72_5] = {
+		.sproxy_resp_conf_id = J721S2_NAVSS0_SEC_PROXY_0_TX_DM_NONSEC_A72_5_RESPONSE_TX_THR336_CONF027,
+		.sproxy_ntfy_conf_id = J721S2_NAVSS0_SEC_PROXY_0_TX_DM_NONSEC_A72_5_NOTIFY_TX_THR337_CONF026,
 	},
 	/*
 	 * Non Secure Host MAIN_0_R5_0[35]

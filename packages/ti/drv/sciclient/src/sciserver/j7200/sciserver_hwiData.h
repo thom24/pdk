@@ -96,7 +96,7 @@ static const Sciserver_hwiData sciserver_hwi_list[] = {
         .irq_num =
             CSLR_MCU_R5FSS0_CORE0_INTR_MCU_NAVSS0_INTR_0_OUTL_INTR_5,
         .hw_msg_queue_id =
-            J7200_MCU_NAVSS0_SEC_PROXY0_RX_DM_NONSEC_HIGH_PRIORITY_RX_THR080_CONF027,
+            J7200_MCU_NAVSS0_SEC_PROXY0_RX_DM_NONSEC_HIGH_PRIORITY_RX_THR080_CONF029,
         .hw_msg_buffer = user_hi_msg_buffer,
         .semaphore_id = SCISERVER_SEMAPHORE_USER_HI,
         .user_msg_data = &user_hi_msg_data,
@@ -115,8 +115,8 @@ static const Sciserver_hwiData sciserver_hwi_list[] = {
     {
         .irq_num =
             CSLR_MCU_R5FSS0_CORE0_INTR_MCU_NAVSS0_INTR_0_OUTL_INTR_7,
-        .hw_msg_queue_id = 
-            J7200_MCU_NAVSS0_SEC_PROXY0_RX_DM_NONSEC_LOW_PRIORITY_RX_THR079_CONF028,
+        .hw_msg_queue_id =
+            J7200_MCU_NAVSS0_SEC_PROXY0_RX_DM_NONSEC_LOW_PRIORITY_RX_THR079_CONF030,
         .hw_msg_buffer = user_lo_msg_buffer,
         .semaphore_id = SCISERVER_SEMAPHORE_USER_LO,
         .user_msg_data = &user_lo_msg_data,
@@ -125,7 +125,7 @@ static const Sciserver_hwiData sciserver_hwi_list[] = {
     {
         .irq_num =
             CSLR_MCU_R5FSS0_CORE0_INTR_MCU_NAVSS0_INTR_0_OUTL_INTR_8,
-        .hw_msg_queue_id = 
+        .hw_msg_queue_id =
             J7200_NAVSS0_SEC_PROXY_0_RX_DM_NONSEC_LOW_PRIORITY_RX_THR147_CONF004,
         .hw_msg_buffer = user_lo_main_msg_buffer,
         .semaphore_id = SCISERVER_SEMAPHORE_USER_LO,

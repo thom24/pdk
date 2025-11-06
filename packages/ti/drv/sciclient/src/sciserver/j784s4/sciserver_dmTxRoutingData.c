@@ -131,11 +131,11 @@ const struct sproxy_host_tx_thread_data sproxy_route_data[J784S4_CONFIG_MAX] = {
 		.sproxy_ntfy_conf_id = J784S4_NAVSS0_SEC_PROXY_0_TX_DM_NONSEC_C7X_3_1_NOTIFY_TX_THR321_CONF042,
 	},
 	/*
-	 * Non Secure Host GPU_0[30]
+	 * Non Secure Host A72_8[30]
 	 */
-	[HOST_ID_GPU_0] = {
-		.sproxy_resp_conf_id = J784S4_NAVSS0_SEC_PROXY_0_TX_DM_NONSEC_GPU_0_RESPONSE_TX_THR318_CONF045,
-		.sproxy_ntfy_conf_id = J784S4_NAVSS0_SEC_PROXY_0_TX_DM_NONSEC_GPU_0_NOTIFY_TX_THR319_CONF044,
+	[HOST_ID_A72_8] = {
+		.sproxy_resp_conf_id = J784S4_NAVSS0_SEC_PROXY_0_TX_DM_NONSEC_A72_8_RESPONSE_TX_THR318_CONF045,
+		.sproxy_ntfy_conf_id = J784S4_NAVSS0_SEC_PROXY_0_TX_DM_NONSEC_A72_8_NOTIFY_TX_THR319_CONF044,
 	},
 	/*
 	 * Non Secure Host MAIN_0_R5_0[35]

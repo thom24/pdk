@@ -290,23 +290,23 @@ const struct Sciserver_SecureProxyTxThreadConfig Sciserver_SecureProxyTxConfigur
 		.evt_error = SOC_SAFE_EVENT,
 		.rx_thread_instance_id = J721S2_NAVSS0_SEC_PROXY_0_RX_C7X_1_1_RESPONSE_THR041_CONF023,
 	},
-	[J721S2_NAVSS0_SEC_PROXY_0_TX_DM_NONSEC_GPU_0_NOTIFY_TX_THR337_CONF026] = {
+	[J721S2_NAVSS0_SEC_PROXY_0_TX_DM_NONSEC_A72_5_NOTIFY_TX_THR337_CONF026] = {
 		.host_id = HOST_ID_DM,
 		.thread_id = 337U,
 		.num_credits = 2U,
 		.threshold = 1U,
 		.evt_threshold = SOC_SAFE_EVENT,
 		.evt_error = SOC_SAFE_EVENT,
-		.rx_thread_instance_id = J721S2_NAVSS0_SEC_PROXY_0_RX_GPU_0_NOTIFY_THR045_CONF024,
+		.rx_thread_instance_id = J721S2_NAVSS0_SEC_PROXY_0_RX_A72_5_NOTIFY_THR045_CONF024,
 	},
-	[J721S2_NAVSS0_SEC_PROXY_0_TX_DM_NONSEC_GPU_0_RESPONSE_TX_THR336_CONF027] = {
+	[J721S2_NAVSS0_SEC_PROXY_0_TX_DM_NONSEC_A72_5_RESPONSE_TX_THR336_CONF027] = {
 		.host_id = HOST_ID_DM,
 		.thread_id = 336U,
 		.num_credits = 7U,
 		.threshold = 1U,
 		.evt_threshold = SOC_SAFE_EVENT,
 		.evt_error = SOC_SAFE_EVENT,
-		.rx_thread_instance_id = J721S2_NAVSS0_SEC_PROXY_0_RX_GPU_0_RESPONSE_THR046_CONF025,
+		.rx_thread_instance_id = J721S2_NAVSS0_SEC_PROXY_0_RX_A72_5_RESPONSE_THR046_CONF025,
 	},
 	[J721S2_NAVSS0_SEC_PROXY_0_TX_DM_NONSEC_MAIN_0_R5_0_NOTIFY_TX_THR335_CONF028] = {
 		.host_id = HOST_ID_DM,
@@ -623,8 +623,8 @@ const struct Sciserver_SecureProxyTxThreadConfig Sciserver_SecureProxyTxConfigur
 		.evt_error = SOC_SAFE_EVENT,
 		.rx_thread_instance_id = J721S2_NAVSS0_SEC_PROXY_0_RX_DM_NONSEC_NOTIFY_RESP_RX_THR348_CONF005,
 	},
-	[J721S2_NAVSS0_SEC_PROXY_0_TX_GPU_0_HIGH_PRIORITY_THR047_CONF063] = {
-		.host_id = HOST_ID_GPU_0,
+	[J721S2_NAVSS0_SEC_PROXY_0_TX_A72_5_HIGH_PRIORITY_THR047_CONF063] = {
+		.host_id = HOST_ID_A72_5,
 		.thread_id = 47U,
 		.num_credits = 2U,
 		.threshold = 1U,
@@ -632,8 +632,8 @@ const struct Sciserver_SecureProxyTxThreadConfig Sciserver_SecureProxyTxConfigur
 		.evt_error = SOC_SAFE_EVENT,
 		.rx_thread_instance_id = J721S2_NAVSS0_SEC_PROXY_0_RX_DM_NONSEC_HIGH_PRIORITY_RX_THR350_CONF003,
 	},
-	[J721S2_NAVSS0_SEC_PROXY_0_TX_GPU_0_LOW_PRIORITY_THR048_CONF064] = {
-		.host_id = HOST_ID_GPU_0,
+	[J721S2_NAVSS0_SEC_PROXY_0_TX_A72_5_LOW_PRIORITY_THR048_CONF064] = {
+		.host_id = HOST_ID_A72_5,
 		.thread_id = 48U,
 		.num_credits = 5U,
 		.threshold = 1U,
@@ -641,8 +641,8 @@ const struct Sciserver_SecureProxyTxThreadConfig Sciserver_SecureProxyTxConfigur
 		.evt_error = SOC_SAFE_EVENT,
 		.rx_thread_instance_id = J721S2_NAVSS0_SEC_PROXY_0_RX_DM_NONSEC_LOW_PRIORITY_RX_THR349_CONF004,
 	},
-	[J721S2_NAVSS0_SEC_PROXY_0_TX_GPU_0_NOTIFY_RESP_THR049_CONF065] = {
-		.host_id = HOST_ID_GPU_0,
+	[J721S2_NAVSS0_SEC_PROXY_0_TX_A72_5_NOTIFY_RESP_THR049_CONF065] = {
+		.host_id = HOST_ID_A72_5,
 		.thread_id = 49U,
 		.num_credits = 2U,
 		.threshold = 1U,
@@ -1375,8 +1375,8 @@ const struct Sciserver_SecureProxyRxThreadConfig gSciserverSecureProxyRxConfigur
 		.secure_proxy_instance_id = J721S2_SPROXY_IDX_NAVSS0_SEC_PROXY_0,
 		.ring_config_instance_id = J721S2_NAVSS0_RINGACC_0_RING_0854_CONF_023,
 	},
-	[J721S2_NAVSS0_SEC_PROXY_0_RX_GPU_0_NOTIFY_THR045_CONF024] = {
-		.host_id = HOST_ID_GPU_0,
+	[J721S2_NAVSS0_SEC_PROXY_0_RX_A72_5_NOTIFY_THR045_CONF024] = {
+		.host_id = HOST_ID_A72_5,
 		.thread_id = 45U,
 		.threshold = 1U,
 		.evt_threshold = SOC_SAFE_EVENT,
@@ -1384,8 +1384,8 @@ const struct Sciserver_SecureProxyRxThreadConfig gSciserverSecureProxyRxConfigur
 		.secure_proxy_instance_id = J721S2_SPROXY_IDX_NAVSS0_SEC_PROXY_0,
 		.ring_config_instance_id = J721S2_NAVSS0_RINGACC_0_RING_0853_CONF_024,
 	},
-	[J721S2_NAVSS0_SEC_PROXY_0_RX_GPU_0_RESPONSE_THR046_CONF025] = {
-		.host_id = HOST_ID_GPU_0,
+	[J721S2_NAVSS0_SEC_PROXY_0_RX_A72_5_RESPONSE_THR046_CONF025] = {
+		.host_id = HOST_ID_A72_5,
 		.thread_id = 46U,
 		.threshold = 1U,
 		.evt_threshold = SOC_SAFE_EVENT,
