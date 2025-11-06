@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, Texas Instruments Incorporated
+ * Copyright (c) 2018-2025, Texas Instruments Incorporated
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -78,6 +78,7 @@ void HeapP_Params_init(HeapP_Params *params)
     {
         params->size    =  0U;
         params->buf     =  NULL_PTR;
+        params->align   =  256U;
     }
     return;
 }
@@ -97,6 +98,7 @@ HeapP_Handle HeapP_create(const HeapP_Params *params)
     DebugP_assert(NULL_PTR != params);
     DebugP_assert(NULL_PTR != params->buf);
     DebugP_assert(0U       != params->size);
+    DebugP_assert(0U       == (params->align & (params->align - 1)));
 
     /* Pick up the internal static memory block */
     heapPool       = (HeapP_freertos *) &gOsalHeapPFreeRtosPool[0];
@@ -136,7 +138,7 @@ HeapP_Handle HeapP_create(const HeapP_Params *params)
     }
     else
     {
-        vHeapCreateStatic(&handle->heapHndl, params->buf, params->size);
+        vHeapCreateStatic(&handle->heapHndl, params->buf, params->size, params->align);
 
         ret_handle = ((HeapP_Handle)handle);
     }

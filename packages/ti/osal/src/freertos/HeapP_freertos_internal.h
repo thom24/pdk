@@ -24,7 +24,7 @@
  *
  */
 /*
- *  Copyright (C) 2018-2021 Texas Instruments Incorporated
+ *  Copyright (C) 2018-2025 Texas Instruments Incorporated
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions
@@ -96,6 +96,10 @@ typedef struct StaticHeap_ {
     void *pvHeap;
     size_t xTotalHeapSize;
 
+    /* alignment of allocations in the heap and heap struct size */
+    uint32_t align;
+    size_t xHeapStructSize;
+
 } StaticHeap_t;
 
 /**
@@ -114,7 +118,7 @@ typedef struct HeapMemStats_
 } HeapMemStats_t;
 
 /* Creates a heap from user provided heap address and size */
-void vHeapCreateStatic( StaticHeap_t *heap, void *pvHeap, size_t xTotalHeapSize );
+void vHeapCreateStatic( StaticHeap_t *heap, void *pvHeap, size_t xTotalHeapSize, uint32_t align );
 
 /* Delete a heap */
 void vHeapDelete(StaticHeap_t *heap);

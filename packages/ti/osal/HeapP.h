@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021, Texas Instruments Incorporated
+ * Copyright (c) 2021-2025, Texas Instruments Incorporated
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -55,10 +55,6 @@ extern "C" {
 #include <stdbool.h>
 #include <stddef.h>
 
-
-/** @brief Minimum alignment for heap allocations, in units of bytes */
-#define HeapP_BYTE_ALIGNMENT        (256U)
-
 /*!
  *  @brief    Status codes for HeapP APIs
  */
@@ -88,6 +84,7 @@ typedef struct HeapP_Params_s
 {
     void     *buf;          /*!< Base address of memory to be used as heap */
     uint32_t size;          /*!< Size of memory block that is to be used as heap */
+    uint32_t align;         /*!< Minimum alignment for each allocation in the heap, in units of bytes.  Should be power of 2. */
 } HeapP_Params;
 
 /*!
@@ -111,7 +108,7 @@ extern void HeapP_Params_init(HeapP_Params *params);
  * @brief Create a user defined heap
  *
  * The actual heap start address and size will be adjusted to satisfy
- * \ref HeapP_BYTE_ALIGNMENT.
+ * the align parameter.
  *
  *  @param  params  Pointer to the instance configuration parameters.
  * 

@@ -24,7 +24,7 @@
  *
  */
 /*
- *  Copyright (C) 2018-2021 Texas Instruments Incorporated
+ *  Copyright (C) 2018-2025 Texas Instruments Incorporated
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions
@@ -73,21 +73,8 @@
 #include <ti/osal/DebugP.h>
 #include <ti/osal/HeapP.h>
 
-/* minimum alignment for heap allocations */
-#define heapBYTE_ALIGNMENT         (HeapP_BYTE_ALIGNMENT)
-
-/* Block sizes must not get too small. */
-#define heapMINIMUM_BLOCK_SIZE    ( ( size_t ) ( xHeapStructSize << 1 ) )
-
 /* Assumes 8bit bytes! */
 #define heapBITS_PER_BYTE         ( ( size_t ) 8 )
-
-/* minimum alignment for heap allocations */
-#define heapBYTE_ALIGNMENT_MASK   (heapBYTE_ALIGNMENT - 1U)
-
-/* The size of the structure placed at the beginning of each allocated memory
- * block must by correctly byte aligned. */
-static const size_t xHeapStructSize = ( sizeof( HeapBlockLink_t ) + ( ( size_t ) ( heapBYTE_ALIGNMENT - 1U ) ) ) & ~( ( size_t ) heapBYTE_ALIGNMENT_MASK );
 
 /*
  * Inserts a block of memory that is being freed into the correct position in
@@ -104,12 +91,17 @@ static void prvInsertBlockIntoFreeList( StaticHeap_t *heap, HeapBlockLink_t * px
 static void prvHeapInit( StaticHeap_t *heap );
 
 
-void vHeapCreateStatic( StaticHeap_t *heap, void *pvHeap, size_t xTotalHeapSize )
+void vHeapCreateStatic( StaticHeap_t *heap, void *pvHeap, size_t xTotalHeapSize, uint32_t align )
 {
 
     heap->pxEnd = NULL;
     heap->pvHeap = pvHeap;
     heap->xTotalHeapSize = xTotalHeapSize;
+    heap->align = align;
+
+    /* The size of the structure placed at the beginning of each allocated memory
+     * block must by correctly byte aligned. */
+    heap->xHeapStructSize = ( sizeof( HeapBlockLink_t ) + ( ( size_t ) ( align - 1U ) ) ) & ~( ( size_t ) (align-1) );
 
     prvHeapInit(heap);
 }
@@ -124,6 +116,8 @@ void * pvHeapMalloc( StaticHeap_t *heap, size_t xWantedSize )
     HeapBlockLink_t * pxBlock, * pxPreviousBlock, * pxNewBlockLink;
     void * pvReturn = NULL;
     size_t xMallocSize = xWantedSize;
+    uint32_t align_mask = heap->align - 1;
+    size_t xHeapStructSize = heap->xHeapStructSize;
     {
         /* Check the requested block size is not so large that the top bit is
          * set.  The top bit of the block size member of the HeapBlockLink_t structure
@@ -139,11 +133,11 @@ void * pvHeapMalloc( StaticHeap_t *heap, size_t xWantedSize )
 
                 /* Ensure that blocks are always aligned to the required number
                  * of bytes. */
-                if( ( size_t )0x00 != ( xMallocSize & heapBYTE_ALIGNMENT_MASK ) )
+                if( ( size_t )0x00 != ( xMallocSize & align_mask ) )
                 {
                     /* Byte alignment required. */
-                    xMallocSize += ( heapBYTE_ALIGNMENT - ( xMallocSize & heapBYTE_ALIGNMENT_MASK ) );
-                    DebugP_assert( ( size_t )0 == ( xMallocSize & heapBYTE_ALIGNMENT_MASK ) );
+                    xMallocSize += ( heap->align - ( xMallocSize & align_mask ) );
+                    DebugP_assert( ( size_t )0 == ( xMallocSize & align_mask ) );
                 }
             }
 
@@ -164,6 +158,9 @@ void * pvHeapMalloc( StaticHeap_t *heap, size_t xWantedSize )
                  * was	not found. */
                 if( pxBlock != heap->pxEnd )
                 {
+                    /* Block sizes must not get too small. */
+                    size_t heap_minimum_block_size = ( ( size_t ) ( xHeapStructSize << 1 ) );
+
                     /* Return the memory space pointed to - jumping over the
                      * HeapBlockLink_t structure at its start. */
                     pvReturn = ( void * ) ( ( ( uint8_t * ) pxPreviousBlock->pxNextFreeBlock ) + xHeapStructSize );
@@ -174,14 +171,14 @@ void * pvHeapMalloc( StaticHeap_t *heap, size_t xWantedSize )
 
                     /* If the block is larger than required it can be split into
                      * two. */
-                    if( ( pxBlock->xBlockSize - xMallocSize ) > heapMINIMUM_BLOCK_SIZE )
+                    if( ( pxBlock->xBlockSize - xMallocSize ) > heap_minimum_block_size )
                     {
                         /* This block is to be split into two.  Create a new
                          * block following the number of bytes requested. The void
                          * cast is used to prevent byte alignment warnings from the
                          * compiler. */
                         pxNewBlockLink = ( HeapBlockLink_t * ) ( ( ( uint8_t * ) pxBlock ) + xMallocSize );
-                        DebugP_assert( 0U == ( ( ( size_t ) pxNewBlockLink ) & (heapBYTE_ALIGNMENT_MASK ) ) );
+                        DebugP_assert( 0U == ( ( ( size_t ) pxNewBlockLink ) & (align_mask ) ) );
 
                         /* Calculate the sizes of two blocks split from the
                          * single block. */
@@ -209,7 +206,7 @@ void * pvHeapMalloc( StaticHeap_t *heap, size_t xWantedSize )
         }
     }
 
-    DebugP_assert( 0U == ( ( ( size_t ) pvReturn ) & ( size_t ) heapBYTE_ALIGNMENT_MASK ) );
+    DebugP_assert( 0U == ( ( ( size_t ) pvReturn ) & ( size_t ) align_mask ) );
     return pvReturn;
 }
 
@@ -217,6 +214,7 @@ void vHeapFree( StaticHeap_t *heap, void * pv )
 {
     uint8_t * puc = ( uint8_t * ) pv;
     HeapBlockLink_t * pxLink;
+    size_t xHeapStructSize = heap->xHeapStructSize;
 
     if( NULL != pv )
     {
@@ -266,14 +264,16 @@ static void prvHeapInit( StaticHeap_t *heap )
     uint8_t * pucAlignedHeap;
     size_t uxAddress;
     size_t xTotalHeapSize = heap->xTotalHeapSize;
+    uint32_t align_mask = heap->align - 1;
+    size_t xHeapStructSize = heap->xHeapStructSize;
 
     /* Ensure the heap starts on a correctly aligned boundary. */
     uxAddress = ( size_t ) heap->pvHeap;
 
-    if( ( size_t )0 != ( uxAddress & heapBYTE_ALIGNMENT_MASK ) )
+    if( ( size_t )0 != ( uxAddress & align_mask ) )
     {
-        uxAddress += ( heapBYTE_ALIGNMENT - ( size_t )1 );
-        uxAddress &= ~( ( size_t ) heapBYTE_ALIGNMENT_MASK );
+        uxAddress += ( heap->align - ( size_t )1 );
+        uxAddress &= ~( ( size_t ) align_mask );
         xTotalHeapSize -= uxAddress - ( size_t ) heap->pvHeap;
     }
 
@@ -288,7 +288,7 @@ static void prvHeapInit( StaticHeap_t *heap )
      * at the end of the heap space. */
     uxAddress = ( ( size_t ) pucAlignedHeap ) + xTotalHeapSize;
     uxAddress -= xHeapStructSize;
-    uxAddress &= ~( ( size_t ) heapBYTE_ALIGNMENT_MASK );
+    uxAddress &= ~( ( size_t ) align_mask );
     heap->pxEnd = ( HeapBlockLink_t * ) uxAddress;
     heap->pxEnd->xBlockSize = 0;
     heap->pxEnd->pxNextFreeBlock = NULL;
