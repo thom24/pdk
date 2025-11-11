@@ -57,6 +57,7 @@
 #endif
 #define OSAL_APP_PVHEAP_HANDLE_OFFSET (0x8U)
 
+#define OSAL_APP_HEAP_BYTE_ALIGNMENT  (256)
 /* ========================================================================== */
 /*                            Global Variables                                */
 /* ========================================================================== */
@@ -215,7 +216,7 @@ static int32_t OsalApp_heapFreertosAllocNegativeTest(void)
             result = osal_FAILURE;
         }
     }
-    if(NULL_PTR == HeapP_alloc(handle, HeapP_BYTE_ALIGNMENT))
+    if(NULL_PTR == HeapP_alloc(handle, OSAL_APP_HEAP_BYTE_ALIGNMENT))
     {
         result = osal_FAILURE;
     }
@@ -520,8 +521,8 @@ static int32_t OsalApp_vheapTest(void)
         HeapP_alloc(handle, allocSize);
         /* prvHeapInit API else condition check  */
         vHeapCreateStatic(handle, 
-                          (void *)(((uintptr_t)gOsalAppHeapPbuf + 2U*HeapP_BYTE_ALIGNMENT)&(~(HeapP_BYTE_ALIGNMENT - 1))),
-                          1U); 
+                          (void *)(((uintptr_t)gOsalAppHeapPbuf + 2U*OSAL_APP_HEAP_BYTE_ALIGNMENT)&(~(OSAL_APP_HEAP_BYTE_ALIGNMENT - 1))),
+                          1U, OSAL_APP_HEAP_BYTE_ALIGNMENT);
     }
 
     if(osal_OK != result)
