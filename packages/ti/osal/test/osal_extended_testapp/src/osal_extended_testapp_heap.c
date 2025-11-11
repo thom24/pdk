@@ -112,6 +112,11 @@ static int32_t OsalApp_heapFreertosMaxTest(void);
  */
 static int32_t OsalApp_vheapTest(void);
 
+/*
+ * Description: Testing Alignment for heaps.
+ */
+static int32_t Task_heap_alloc_align(uint32_t align);
+
 /* ========================================================================== */
 /*                       Internal Function Definitions                        */
 /* ========================================================================== */
@@ -524,7 +529,13 @@ static int32_t OsalApp_vheapTest(void)
                           (void *)(((uintptr_t)gOsalAppHeapPbuf + 2U*OSAL_APP_HEAP_BYTE_ALIGNMENT)&(~(OSAL_APP_HEAP_BYTE_ALIGNMENT - 1))),
                           1U, OSAL_APP_HEAP_BYTE_ALIGNMENT);
     }
-
+    if(osal_OK == result)
+    {
+    result += Task_heap_alloc_align(32U);
+    result += Task_heap_alloc_align(64U);
+    result += Task_heap_alloc_align(128U);
+    result += Task_heap_alloc_align(256U);
+    }
     if(osal_OK != result)
     {
         OSAL_log("\n Heap internal tests have failed!! \n");
@@ -533,6 +544,48 @@ static int32_t OsalApp_vheapTest(void)
     return result;
 }
 
+static int32_t Task_heap_alloc_align(uint32_t align)
+{
+    HeapP_Handle      handle = NULL;
+    int32_t           *mem1 = NULL, *mem2 = NULL , result = osal_OK;
+    HeapP_Status      status;
+    HeapP_Params      params;
+
+
+    HeapP_Params_init(&params);
+    params.buf = gOsalAppHeapPbuf;
+    params.size = sizeof(gOsalAppHeapPbuf);
+    params.align = align;
+    handle = HeapP_create(&params);
+    if(NULL == handle)
+    {
+        return osal_FAILURE;
+    }
+    mem1 = HeapP_alloc(handle, 16U);
+    mem2 = HeapP_alloc(handle, 16U);
+    if(((((uintptr_t)mem1) & (align - 1U)) != 0U ) || ((((uintptr_t)mem2) & (align - 1U)) != 0U))
+    {
+        OSAL_log("HeapP_alloc alignment test Failed for align \n");
+        result = osal_FAILURE;
+    }
+    status = HeapP_free(handle, mem1, 16U);
+    if(HeapP_OK != status)
+    {
+        result = osal_FAILURE;
+    }
+    status = HeapP_free(handle, mem2, 16U);
+    if(HeapP_OK != status)
+    {
+        result = osal_FAILURE;
+    }
+    status = HeapP_delete(handle);
+    if(HeapP_OK != status)
+    {
+        result = osal_FAILURE;
+    }
+
+    return result;
+}
 
 /* ========================================================================== */
 /*                          Function Definitions                              */
