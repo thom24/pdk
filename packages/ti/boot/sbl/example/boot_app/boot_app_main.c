@@ -447,6 +447,26 @@ void BootApp_McuDCacheClean(void *addr, uint32_t size)
 }
 #endif
 
+#if defined(SBL_ECU_BUILD_FC) || defined(SBL_ECU_BUILD_SRV) || defined(SBL_ECU_BUILD_AVP4)
+/* *  \brief Function to get the Board ECU Type
+ *
+ *  \param None
+ *
+ *  \return Board ECU Type (BOARD_ECU_FC, BOARD_ECU_SRV, BOARD_ECU_AVP4, BOARD_ECU_NONE)
+ */
+uint32_t SBL_getBoardEcuType(void){
+#if defined(SBL_ECU_BUILD_FC)
+    return BOARD_ECU_FC;
+#elif defined(SBL_ECU_BUILD_SRV)
+    return BOARD_ECU_SRV;
+#elif defined(SBL_ECU_BUILD_AVP4)
+    return BOARD_ECU_AVP4;
+#else
+    return BOARD_ECU_NONE;
+#endif
+}
+#endif
+
 /* ========================================================================== */
 /*                       Static Function Definitions                          */
 /* ========================================================================== */
@@ -773,6 +793,15 @@ static void BootApp_bootTaskFxn(void* a0, void* a1)
     uint32_t ret = CSL_PASS;
 
     ret = BootApp_setupSciServer();
+
+#if defined(SBL_ECU_BUILD_FC) || defined(SBL_ECU_BUILD_SRV) || defined(SBL_ECU_BUILD_AVP4) 
+    UART_printf("ECU_BUILD is enabled ... BOARD_ECU_TYPE: %d\n", SBL_getBoardEcuType());
+    if (CSL_PASS != Board_ecuInit(SBL_getBoardEcuType()))
+    {
+        UART_printf("Board_ecuInit ...FAILED \n");
+    }
+#endif
+
     if(ret != CSL_PASS)
     {
         UART_printf("Failed to setup sciserver for boot app\r\n");
@@ -1004,6 +1033,15 @@ static uint32_t BootApp_loadImg(void)
     if (retVal != CSL_PASS)
     {
         UART_printf("Failure during BootApp_mmcBootImageInit\r\n");
+    }
+#endif
+
+#if defined(MPU1_HLOS_BOOT_ENABLED)
+    /* Unlock control MMRs */
+    retVal = Board_unlockMMR();
+    if (retVal != CSL_PASS)
+    {
+        UART_printf("Board_unlockMMR ...FAILED \n");
     }
 #endif
 

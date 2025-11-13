@@ -21,6 +21,19 @@ ifeq ($(SOC), j742s2)
   SOC_DIR=j784s4
 endif
 
+# FLAGS FOR ECU USECASES OPTIMIZATION 
+ECU_BUILD ?=no
+
+ifeq ($(ECU_BUILD), fc)
+  CFLAGS_LOCAL_COMMON += -DSBL_ECU_BUILD_FC
+endif
+ifeq ($(ECU_BUILD), srv)
+  CFLAGS_LOCAL_COMMON += -DSBL_ECU_BUILD_SRV
+endif
+ifeq ($(ECU_BUILD), avp4)
+  CFLAGS_LOCAL_COMMON += -DSBL_ECU_BUILD_AVP4
+endif
+
 CFLAGS_LOCAL_COMMON  = $(PDK_CFLAGS)
 PACKAGE_SRCS_COMMON  = .
 
@@ -38,7 +51,11 @@ else ifeq ($(SDL_SAFETY_TASK_ENABLED), yes)
     CFLAGS_LOCAL_COMMON += -DSDL_SAFETY_TASK_ENABLED
 else
     APP_NAME = boot_app_$(BOOTMODE)$(HLOS_SUFFIX)$(HS_SUFFIX)
-    LOCAL_APP_NAME = sbl_boot_app_$(BOOTMODE)$(HLOS_SUFFIX)$(HS_SUFFIX)_$(BOARD)_$(CORE)_$(BUILD_OS_TYPE)_TestApp
+    ifeq ($(ECU_BUILD), no)
+        LOCAL_APP_NAME = sbl_boot_app_$(BOOTMODE)$(HLOS_SUFFIX)$(HS_SUFFIX)_$(BOARD)_$(CORE)_$(BUILD_OS_TYPE)_TestApp
+    else
+        LOCAL_APP_NAME = sbl_boot_app_$(BOOTMODE)_$(ECU_BUILD)$(HLOS_SUFFIX)$(HS_SUFFIX)_$(BOARD)_$(CORE)_$(BUILD_OS_TYPE)_TestApp
+    endif
 endif
 
 SRCDIR      = $(PDK_SBL_COMP_PATH)/example/boot_app

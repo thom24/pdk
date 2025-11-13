@@ -83,7 +83,7 @@ extern "C" {
 #define  BOARD_ECU_NONE        (0U)
 #define  BOARD_ECU_FC          (1U)
 #define  BOARD_ECU_SRV         (2U)
-#define  BOARD_ECU_AVP         (3U)
+#define  BOARD_ECU_AVP4        (3U)
 
 /* ========================================================================== */
 /*                        Function Declarations                               */
@@ -97,6 +97,29 @@ extern "C" {
 * \return The status of the board initialization
 */
 Board_STATUS Board_ecuInit(uint32_t cfg);
+
+/**
+ * @brief  Get the CPU clock rate for a given device ID and ECU configuration.
+ *
+ * This function searches the appropriate clock configuration array based on the ECU config
+ * (FC, SRV, AVP4) and returns the clock rate for the specified TISCI device ID.
+ *
+ * @param tisci_dev_id  TISCI device ID for which the CPU clock rate is requested.
+ * @param cfg           ECU configuration (BOARD_ECU_FC, BOARD_ECU_SRV, BOARD_ECU_AVP4).
+ *
+ * @return              CPU clock rate in Hz if found, BOARD_INVALID_CORE_CLK_FREQ otherwise.
+ */
+int64_t Board_getEcuCpuClock(uint32_t tisci_dev_id, uint32_t cfg);
+
+/**
+* \brief Disables PSC modules based on the configuration.
+*
+* \param cfg [IN] Configuration to select. Refer to \ref Board_EcuCfg.
+*
+* \return The status of the PSC disable operation
+*/
+Board_STATUS Board_ecuDisableClock(uint32_t cfg);
+
 
 /* ========================================================================== */
 /*                       Internal Function Declarations                       */

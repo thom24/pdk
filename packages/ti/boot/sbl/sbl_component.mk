@@ -2469,6 +2469,84 @@ sbl_EXAMPLE_LIST += boot_app_ospi_qnx
 boot_app_ospi_qnx_SBL_APPIMAGEGEN = yes
 export boot_app_ospi_qnx_SBL_APPIMAGEGEN
 
+# Boot App OSPI to boot qnx with FC usecase
+boot_app_ospi_fc_qnx_COMP_LIST = boot_app_ospi_fc_qnx
+boot_app_ospi_fc_qnx_RELPATH = ti/boot/sbl/example/boot_app
+boot_app_ospi_fc_qnx_CUSTOM_BINPATH = $(PDK_SBL_COMP_PATH)/example/boot_app/binary/$(BOARD)/ospi
+boot_app_ospi_fc_qnx_PATH = $(PDK_SBL_COMP_PATH)/example/boot_app
+boot_app_ospi_fc_qnx_MAKEFILE = -f$(PDK_SBL_COMP_PATH)/build/boot_app.mk BOOTMODE=ospi BUILD_HS=no HLOSBOOT=qnx ECU_BUILD=fc
+export boot_app_ospi_fc_qnx_MAKEFILE
+boot_app_ospi_fc_qnx_BOARD_DEPENDENCY = yes
+boot_app_ospi_fc_qnx_SOC_DEPENDENCY = yes
+boot_app_ospi_fc_qnx_CORE_DEPENDENCY = yes
+export boot_app_ospi_fc_qnx_COMP_LIST
+export boot_app_ospi_fc_qnx_BOARD_DEPENDENCY
+export boot_app_ospi_fc_qnx_SOC_DEPENDENCY
+export boot_app_ospi_fc_qnx_CORE_DEPENDENCY
+boot_app_ospi_fc_qnx_PKG_LIST = boot_app_ospi_fc_qnx
+boot_app_ospi_fc_qnx_INCLUDE = $(boot_app_ospi_fc_qnx_PATH)
+boot_app_ospi_fc_qnx_SOCLIST = j721s2
+boot_app_ospi_fc_qnx_BOARDLIST = j721s2_evm
+export boot_app_ospi_fc_qnx_SOCLIST
+export boot_app_ospi_fc_qnx_BOARDLIST
+boot_app_ospi_fc_qnx_$(SOC)_CORELIST = mcu1_0
+export boot_app_ospi_fc_qnx_$(SOC)_CORELIST
+sbl_EXAMPLE_LIST += boot_app_ospi_fc_qnx
+boot_app_ospi_fc_qnx_SBL_APPIMAGEGEN = yes
+export boot_app_ospi_fc_qnx_SBL_APPIMAGEGEN
+
+# Boot App OSPI to boot qnx with SRV usecase
+boot_app_ospi_srv_qnx_COMP_LIST = boot_app_ospi_srv_qnx
+boot_app_ospi_srv_qnx_RELPATH = ti/boot/sbl/example/boot_app
+boot_app_ospi_srv_qnx_CUSTOM_BINPATH = $(PDK_SBL_COMP_PATH)/example/boot_app/binary/$(BOARD)/ospi
+boot_app_ospi_srv_qnx_PATH = $(PDK_SBL_COMP_PATH)/example/boot_app
+boot_app_ospi_srv_qnx_MAKEFILE = -f$(PDK_SBL_COMP_PATH)/build/boot_app.mk BOOTMODE=ospi BUILD_HS=no HLOSBOOT=qnx ECU_BUILD=srv
+export boot_app_ospi_srv_qnx_MAKEFILE
+boot_app_ospi_srv_qnx_BOARD_DEPENDENCY = yes
+boot_app_ospi_srv_qnx_SOC_DEPENDENCY = yes
+boot_app_ospi_srv_qnx_CORE_DEPENDENCY = yes
+export boot_app_ospi_srv_qnx_COMP_LIST
+export boot_app_ospi_srv_qnx_BOARD_DEPENDENCY
+export boot_app_ospi_srv_qnx_SOC_DEPENDENCY
+export boot_app_ospi_srv_qnx_CORE_DEPENDENCY
+boot_app_ospi_srv_qnx_PKG_LIST = boot_app_ospi_srv_qnx
+boot_app_ospi_srv_qnx_INCLUDE = $(boot_app_ospi_srv_qnx_PATH)
+boot_app_ospi_srv_qnx_SOCLIST = j721s2
+boot_app_ospi_srv_qnx_BOARDLIST = j721s2_evm
+export boot_app_ospi_srv_qnx_SOCLIST
+export boot_app_ospi_srv_qnx_BOARDLIST
+boot_app_ospi_srv_qnx_$(SOC)_CORELIST = mcu1_0
+export boot_app_ospi_srv_qnx_$(SOC)_CORELIST
+sbl_EXAMPLE_LIST += boot_app_ospi_srv_qnx
+boot_app_ospi_srv_qnx_SBL_APPIMAGEGEN = yes
+export boot_app_ospi_srv_qnx_SBL_APPIMAGEGEN
+
+# Boot App OSPI to boot qnx with AVP4 usecase
+boot_app_ospi_avp4_qnx_COMP_LIST = boot_app_ospi_avp4_qnx
+boot_app_ospi_avp4_qnx_RELPATH = ti/boot/sbl/example/boot_app
+boot_app_ospi_avp4_qnx_CUSTOM_BINPATH = $(PDK_SBL_COMP_PATH)/example/boot_app/binary/$(BOARD)/ospi
+boot_app_ospi_avp4_qnx_PATH = $(PDK_SBL_COMP_PATH)/example/boot_app
+boot_app_ospi_avp4_qnx_MAKEFILE = -f$(PDK_SBL_COMP_PATH)/build/boot_app.mk BOOTMODE=ospi BUILD_HS=no HLOSBOOT=qnx ECU_BUILD=avp4
+export boot_app_ospi_avp4_qnx_MAKEFILE
+boot_app_ospi_avp4_qnx_BOARD_DEPENDENCY = yes
+boot_app_ospi_avp4_qnx_SOC_DEPENDENCY = yes
+boot_app_ospi_avp4_qnx_CORE_DEPENDENCY = yes
+export boot_app_ospi_avp4_qnx_COMP_LIST
+export boot_app_ospi_avp4_qnx_BOARD_DEPENDENCY
+export boot_app_ospi_avp4_qnx_SOC_DEPENDENCY
+export boot_app_ospi_avp4_qnx_CORE_DEPENDENCY
+boot_app_ospi_avp4_qnx_PKG_LIST = boot_app_ospi_avp4_qnx
+boot_app_ospi_avp4_qnx_INCLUDE = $(boot_app_ospi_avp4_qnx_PATH)
+boot_app_ospi_avp4_qnx_SOCLIST = j721s2
+boot_app_ospi_avp4_qnx_BOARDLIST = j721s2_evm
+export boot_app_ospi_avp4_qnx_SOCLIST
+export boot_app_ospi_avp4_qnx_BOARDLIST
+boot_app_ospi_avp4_qnx_$(SOC)_CORELIST = mcu1_0
+export boot_app_ospi_avp4_qnx_$(SOC)_CORELIST
+sbl_EXAMPLE_LIST += boot_app_ospi_avp4_qnx
+boot_app_ospi_avp4_qnx_SBL_APPIMAGEGEN = yes
+export boot_app_ospi_avp4_qnx_SBL_APPIMAGEGEN
+
 # Boot App OSPI to boot linux
 boot_app_ospi_linux_COMP_LIST = boot_app_ospi_linux
 boot_app_ospi_linux_RELPATH = ti/boot/sbl/example/boot_app
@@ -2728,6 +2806,84 @@ export boot_app_mmcsd_qnx_$(SOC)_CORELIST
 sbl_EXAMPLE_LIST += boot_app_mmcsd_qnx
 boot_app_mmcsd_qnx_SBL_APPIMAGEGEN = yes
 export boot_app_mmcsd_qnx_SBL_APPIMAGEGEN
+
+# Boot App MMCSD to boot qnx with FC usecase
+boot_app_mmcsd_fc_qnx_COMP_LIST = boot_app_mmcsd_fc_qnx
+boot_app_mmcsd_fc_qnx_RELPATH = ti/boot/sbl/example/boot_app
+boot_app_mmcsd_fc_qnx_CUSTOM_BINPATH = $(PDK_SBL_COMP_PATH)/example/boot_app/binary/$(BOARD)/mmcsd
+boot_app_mmcsd_fc_qnx_PATH = $(PDK_SBL_COMP_PATH)/example/boot_app
+boot_app_mmcsd_fc_qnx_MAKEFILE = -f$(PDK_SBL_COMP_PATH)/build/boot_app.mk BOOTMODE=mmcsd BUILD_HS=no HLOSBOOT=qnx ECU_BUILD=fc
+export boot_app_mmcsd_fc_qnx_MAKEFILE
+boot_app_mmcsd_fc_qnx_BOARD_DEPENDENCY = yes
+boot_app_mmcsd_fc_qnx_SOC_DEPENDENCY = yes
+boot_app_mmcsd_fc_qnx_CORE_DEPENDENCY = yes
+export boot_app_mmcsd_fc_qnx_COMP_LIST
+export boot_app_mmcsd_fc_qnx_BOARD_DEPENDENCY
+export boot_app_mmcsd_fc_qnx_SOC_DEPENDENCY
+export boot_app_mmcsd_fc_qnx_CORE_DEPENDENCY
+boot_app_mmcsd_fc_qnx_PKG_LIST = boot_app_mmcsd_fc_qnx
+boot_app_mmcsd_fc_qnx_INCLUDE = $(boot_app_mmcsd_fc_qnx_PATH)
+boot_app_mmcsd_fc_qnx_SOCLIST = j721s2
+boot_app_mmcsd_fc_qnx_BOARDLIST = j721s2_evm
+export boot_app_mmcsd_fc_qnx_SOCLIST
+export boot_app_mmcsd_fc_qnx_BOARDLIST
+boot_app_mmcsd_fc_qnx_$(SOC)_CORELIST = mcu1_0
+export boot_app_mmcsd_fc_qnx_$(SOC)_CORELIST
+sbl_EXAMPLE_LIST += boot_app_mmcsd_fc_qnx
+boot_app_mmcsd_fc_qnx_SBL_APPIMAGEGEN = yes
+export boot_app_mmcsd_fc_qnx_SBL_APPIMAGEGEN
+
+# Boot App MMCSD to boot qnx with SRV usecase
+boot_app_mmcsd_srv_qnx_COMP_LIST = boot_app_mmcsd_srv_qnx
+boot_app_mmcsd_srv_qnx_RELPATH = ti/boot/sbl/example/boot_app
+boot_app_mmcsd_srv_qnx_CUSTOM_BINPATH = $(PDK_SBL_COMP_PATH)/example/boot_app/binary/$(BOARD)/mmcsd
+boot_app_mmcsd_srv_qnx_PATH = $(PDK_SBL_COMP_PATH)/example/boot_app
+boot_app_mmcsd_srv_qnx_MAKEFILE = -f$(PDK_SBL_COMP_PATH)/build/boot_app.mk BOOTMODE=mmcsd BUILD_HS=no HLOSBOOT=qnx ECU_BUILD=srv
+export boot_app_mmcsd_srv_qnx_MAKEFILE
+boot_app_mmcsd_srv_qnx_BOARD_DEPENDENCY = yes
+boot_app_mmcsd_srv_qnx_SOC_DEPENDENCY = yes
+boot_app_mmcsd_srv_qnx_CORE_DEPENDENCY = yes
+export boot_app_mmcsd_srv_qnx_COMP_LIST
+export boot_app_mmcsd_srv_qnx_BOARD_DEPENDENCY
+export boot_app_mmcsd_srv_qnx_SOC_DEPENDENCY
+export boot_app_mmcsd_srv_qnx_CORE_DEPENDENCY
+boot_app_mmcsd_srv_qnx_PKG_LIST = boot_app_mmcsd_srv_qnx
+boot_app_mmcsd_srv_qnx_INCLUDE = $(boot_app_mmcsd_srv_qnx_PATH)
+boot_app_mmcsd_srv_qnx_SOCLIST = j721s2
+boot_app_mmcsd_srv_qnx_BOARDLIST = j721s2_evm
+export boot_app_mmcsd_srv_qnx_SOCLIST
+export boot_app_mmcsd_srv_qnx_BOARDLIST
+boot_app_mmcsd_srv_qnx_$(SOC)_CORELIST = mcu1_0
+export boot_app_mmcsd_srv_qnx_$(SOC)_CORELIST
+sbl_EXAMPLE_LIST += boot_app_mmcsd_srv_qnx
+boot_app_mmcsd_srv_qnx_SBL_APPIMAGEGEN = yes
+export boot_app_mmcsd_srv_qnx_SBL_APPIMAGEGEN
+
+# Boot App MMCSD to boot qnx with AVP4 usecase
+boot_app_mmcsd_avp4_qnx_COMP_LIST = boot_app_mmcsd_avp4_qnx
+boot_app_mmcsd_avp4_qnx_RELPATH = ti/boot/sbl/example/boot_app
+boot_app_mmcsd_avp4_qnx_CUSTOM_BINPATH = $(PDK_SBL_COMP_PATH)/example/boot_app/binary/$(BOARD)/mmcsd
+boot_app_mmcsd_avp4_qnx_PATH = $(PDK_SBL_COMP_PATH)/example/boot_app
+boot_app_mmcsd_avp4_qnx_MAKEFILE = -f$(PDK_SBL_COMP_PATH)/build/boot_app.mk BOOTMODE=mmcsd BUILD_HS=no HLOSBOOT=qnx ECU_BUILD=avp4
+export boot_app_mmcsd_avp4_qnx_MAKEFILE
+boot_app_mmcsd_avp4_qnx_BOARD_DEPENDENCY = yes
+boot_app_mmcsd_avp4_qnx_SOC_DEPENDENCY = yes
+boot_app_mmcsd_avp4_qnx_CORE_DEPENDENCY = yes
+export boot_app_mmcsd_avp4_qnx_COMP_LIST
+export boot_app_mmcsd_avp4_qnx_BOARD_DEPENDENCY
+export boot_app_mmcsd_avp4_qnx_SOC_DEPENDENCY
+export boot_app_mmcsd_avp4_qnx_CORE_DEPENDENCY
+boot_app_mmcsd_avp4_qnx_PKG_LIST = boot_app_mmcsd_avp4_qnx
+boot_app_mmcsd_avp4_qnx_INCLUDE = $(boot_app_mmcsd_avp4_qnx_PATH)
+boot_app_mmcsd_avp4_qnx_SOCLIST = j721s2
+boot_app_mmcsd_avp4_qnx_BOARDLIST = j721s2_evm
+export boot_app_mmcsd_avp4_qnx_SOCLIST
+export boot_app_mmcsd_avp4_qnx_BOARDLIST
+boot_app_mmcsd_avp4_qnx_$(SOC)_CORELIST = mcu1_0
+export boot_app_mmcsd_avp4_qnx_$(SOC)_CORELIST
+sbl_EXAMPLE_LIST += boot_app_mmcsd_avp4_qnx
+boot_app_mmcsd_avp4_qnx_SBL_APPIMAGEGEN = yes
+export boot_app_mmcsd_avp4_qnx_SBL_APPIMAGEGEN
 
 # Boot App MMCSD to boot linux
 boot_app_mmcsd_linux_COMP_LIST = boot_app_mmcsd_linux

@@ -338,6 +338,12 @@ SBL_MCU4_CPU1_BTCM_BASE_ADDR_SOC
 /*                           Internal Functions                               */
 /* ========================================================================== */
 
+#if defined(SOC_J721S2)
+__attribute__((weak)) uint32_t SBL_getBoardEcuType(void){
+    return 0U; /** BOARD_ECU_NONE */
+}
+#endif
+
 uint32_t SBL_getAtcmSize(cpu_core_id_t coreId)
 {
     uint32_t atcmSize;
@@ -801,6 +807,7 @@ void SBL_SlaveCoreBoot(cpu_core_id_t core_id, uint32_t freqHz, sblEntryPoint_t *
     int32_t status = CSL_EFAIL;
     struct tisci_msg_proc_set_config_req  proc_set_config_req;
     const sblSlaveCoreInfo_t *sblSlaveCoreInfoPtr = &(sbl_slave_core_info[core_id]);
+    uint64_t slave_clk_freq_hz = BOARD_INVALID_CORE_CLK_FREQ;
 
 #if defined(SBL_SKIP_MCU_RESET) && (defined(SBL_SKIP_BRD_CFG_BOARD) || defined(SBL_SKIP_BRD_CFG_PM) || defined(SBL_SKIP_SYSFW_INIT))
     /* Skip copy if R5 app entry point is already 0 */
@@ -884,10 +891,19 @@ void SBL_SlaveCoreBoot(cpu_core_id_t core_id, uint32_t freqHz, sblEntryPoint_t *
 
         if (sblSlaveCoreInfoPtr->tisci_dev_id != SBL_INVALID_ID)
         {
-            SBL_log(SBL_LOG_MAX, "Sciclient_pmSetModuleClkFreq, DevId 0x%x @ %dHz... \n", sblSlaveCoreInfoPtr->tisci_dev_id, sblSlaveCoreInfoPtr->slave_clk_freq_hz);
+            #if defined(SOC_J721S2)
+            slave_clk_freq_hz = Board_getEcuCpuClock(sblSlaveCoreInfoPtr->tisci_dev_id, SBL_getBoardEcuType());
+            #endif
+
+            /* Setting default clock frequency or if slave_clk_freq_hz frequency is still BOARD_INVALID_CORE_CLK_FREQ, fallback to default */
+            if (slave_clk_freq_hz == BOARD_INVALID_CORE_CLK_FREQ){
+                slave_clk_freq_hz = sblSlaveCoreInfoPtr->slave_clk_freq_hz;
+            }
+
+            SBL_log(SBL_LOG_MAX, "Sciclient_pmSetModuleClkFreq, DevId 0x%x @ %dHz... \n", sblSlaveCoreInfoPtr->tisci_dev_id, slave_clk_freq_hz);
             Sciclient_pmSetModuleClkFreq(sblSlaveCoreInfoPtr->tisci_dev_id,
                                          sblSlaveCoreInfoPtr->tisci_clk_id,
-                                         sblSlaveCoreInfoPtr->slave_clk_freq_hz,
+                                         slave_clk_freq_hz,
                                          TISCI_MSG_FLAG_AOP,
                                          SCICLIENT_SERVICE_WAIT_FOREVER);
         }

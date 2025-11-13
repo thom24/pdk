@@ -83,7 +83,7 @@ extern "C" {
 #define  BOARD_ECU_NONE        (0U)
 #define  BOARD_ECU_FC          (1U)
 #define  BOARD_ECU_SRV         (2U)
-#define  BOARD_ECU_AVP         (3U)
+#define  BOARD_ECU_AVP4        (3U)
 
 /* ========================================================================== */
 /*                        Function Declarations                               */

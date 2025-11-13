@@ -142,6 +142,8 @@ extern "C" {
 #define BOARD_PINMUX_INVALID_MODE           -8
 /** Board status FAIL */
 #define BOARD_FAIL                          -10
+/** Invalid core clock frequency */
+#define BOARD_INVALID_CORE_CLK_FREQ         -11
 
 /** DDR control register check failure */
 #define BOARD_DDR_CTL_REG_CHECK_FAIL        (-20)

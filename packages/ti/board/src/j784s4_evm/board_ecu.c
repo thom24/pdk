@@ -503,7 +503,7 @@ static Board_STATUS Board_ecuInitPll(uint32_t cfg)
         }
         break;
 
-        case BOARD_ECU_AVP:
+        case BOARD_ECU_AVP4:
         {
             pMcuArray = gBoardEcuPllClkCfgMcu_powerConfig2;
             mcuArraySize = sizeof(gBoardEcuPllClkCfgMcu_powerConfig2) / sizeof(Board_PllClkCfg_t);
@@ -590,7 +590,7 @@ static Board_STATUS Board_ecuInitClock(uint32_t cfg)
         }
         break;
 
-        case BOARD_ECU_AVP:
+        case BOARD_ECU_AVP4:
         {
             pMcuArray = gBoardEcuClkModuleMcuIDInit_powerConfig2;
             mcuArraySize = sizeof(gBoardEcuClkModuleMcuIDInit_powerConfig2) / sizeof(uint32_t);
