@@ -454,7 +454,7 @@ int32_t GPIO_socConfigIntrPath(uint32_t portNum, uint32_t pinNum,void *hwAttrs,b
 
     if(CSL_PASS == retVal) 
     {
-        if(bankNum <= irq_range_num)
+        if(bankNum < irq_range_num)
         {
             dst_host_irq = irq_range_start + bankNum;
 
