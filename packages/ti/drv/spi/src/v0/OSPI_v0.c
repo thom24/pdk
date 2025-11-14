@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2017 - 2020 Texas Instruments Incorporated - http://www.ti.com/
+ * Copyright (C) 2017 - 2025 Texas Instruments Incorporated - http://www.ti.com/
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -795,6 +795,7 @@ static int32_t OSPI_ind_xfer_mode_read_v0(OSPI_Handle handle,
     uint32_t               count;        /* transaction length */
     uint32_t               offset;       /* OSPI flash offset address */
     uint32_t               remaining;
+    uint32_t               flashcount;
     uint32_t               sramLevel = 0U, rdBytes = 0U;
     uint32_t               retFlag = UFALSE;
     int32_t                retVal = SPI_STATUS_SUCCESS;
@@ -803,6 +804,11 @@ static int32_t OSPI_ind_xfer_mode_read_v0(OSPI_Handle handle,
     offset = (uint32_t)((uintptr_t)transaction->arg); /* NOR Flash offset address to read */
     pDst = (uint8_t *)transaction->rxBuf;
     count = (uint32_t)transaction->count;
+
+    flashcount = count;
+    if(count % 2 != 0){
+        flashcount++;
+    }
 
     /* Get the pointer to the object and hwAttrs */
     hwAttrs = (OSPI_v0_HwAttrs const *)handle->hwAttrs;
@@ -821,7 +827,7 @@ static int32_t OSPI_ind_xfer_mode_read_v0(OSPI_Handle handle,
     CSL_ospiIndSetStartAddr((const CSL_ospi_flash_cfgRegs *)(hwAttrs->baseAddr),
                             offset,
                             UTRUE);
-    CSL_ospiIndReadExecute((const CSL_ospi_flash_cfgRegs *)(hwAttrs->baseAddr), count);
+    CSL_ospiIndReadExecute((const CSL_ospi_flash_cfgRegs *)(hwAttrs->baseAddr), flashcount);
 
     if ((uint32_t)SPI_OPER_MODE_POLLING == object->intrPollMode)
     {
