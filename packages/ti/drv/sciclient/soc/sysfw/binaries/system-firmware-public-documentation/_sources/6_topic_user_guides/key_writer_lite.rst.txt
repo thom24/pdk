@@ -75,7 +75,7 @@ with keywriter lite, preventing any other keywriter type from being used.
 Introduction
 ============
 
-The keywriter lite service is used for programming fields that service different purposes.
+The keywriter lite service is used for programming fields that serve different purposes.
 Following is a list of supported fields:
 
 .. csv-table:: Supported OTP fields
@@ -125,7 +125,7 @@ The structure of header is given below:
             uint32_t reserved1[2];
         } __attribute__((packed));
 
-#. magic: A magic number with value 0x9012
+#. magic: A magic number with value 0x9012U
 #. size: size of the payload section in bytes
 #. abi_major: abi major version number - 0x0
 #. abi_minor: abi minor version number - 0x1
@@ -152,7 +152,7 @@ modes, the blob must have just the corresponding substructure.
             uint32_t reserved[2];
         } __attribute__((packed));
 
-#. field_header: The lower 16-bits contain a magic number with value 0x4A7E
+#. field_header: The lower 16-bits contain a magic number with value 0x4A7EU
 #. action_flags: Collection of flags to control the programming
 #. options: Reserved for future use, set to zero
 #. resv_field: Reserved for future use, set to zero
@@ -169,7 +169,7 @@ modes, the blob must have just the corresponding substructure.
             uint32_t reserved[2];
         } __attribute__((packed));
 
-#. field_header: The lower 16-bits contain a magic number with value 0x1234/0x9FFC (SMPKH/BMPKH)
+#. field_header: The lower 16-bits contain a magic number with value 0x1234U/0x9FFCU (SMPKH/BMPKH)
 #. action_flags: Collection of flags to control the programming
 #. mpkh: MPKH value
 #. reserved: Reserved for future use - set to zero.
@@ -185,7 +185,7 @@ modes, the blob must have just the corresponding substructure.
             uint32_t reserved[2];
         } __attribute__((packed));
 
-#. field_header: The lower 16-bits contain a magic number with value 0x5678
+#. field_header: The lower 16-bits contain a magic number with value 0x5678U
 #. action_flags: Collection of flags to control the programming
 #. count: The key count value encoded in bit-position format.
 #. reserved: Reserved for future use - set to zero.
@@ -194,14 +194,14 @@ modes, the blob must have just the corresponding substructure.
 
     .. code ::
 
-        struct key_cnt {
+        struct key_rev {
             uint32_t field_header;
             uint32_t action_flags;
             uint32_t revision;
             uint32_t reserved[2];
         } __attribute__((packed));
 
-#. field_header: The lower 16-bits contain a magic number with value 0x62C8
+#. field_header: The lower 16-bits contain a magic number with value 0x62C8U
 #. action_flags: Collection of flags to control the programming
 #. revision: The key revision value encoded in bit-position format.
 #. reserved: Reserved for future use - set to zero.
@@ -217,7 +217,7 @@ modes, the blob must have just the corresponding substructure.
             uint32_t reserved[3];
         } __attribute__((packed));
 
-#. field_header: The lower 16-bits contain a magic number with value 0x8BAD
+#. field_header: The lower 16-bits contain a magic number with value 0x8BADU
 #. action_flags: Collection of flags to control the programming
 #. revision: The SBL software revision value encoded in bit-position format.
 #. reserved: Reserved for future use - set to zero.
@@ -233,7 +233,7 @@ modes, the blob must have just the corresponding substructure.
             uint32_t reserved[3];
         } __attribute__((packed));
 
-#. field_header: The lower 16-bits contain a magic number with value 0x8BAD
+#. field_header: The lower 16-bits contain a magic number with value 0x45A9U
 #. action_flags: Collection of flags to control the programming
 #. revision: The SYSFW software revision value encoded in bit-position format.
 #. reserved: Reserved for future use - set to zero.
@@ -246,10 +246,10 @@ modes, the blob must have just the corresponding substructure.
             uint32_t field_header;
             uint32_t action_flags;
             uint64_t revision;
-            uint32_t reserved[3];
+            uint32_t reserved[4];
         } __attribute__((packed));
 
-#. field_header: The lower 16-bits contain a magic number with value 0x45A9
+#. field_header: The lower 16-bits contain a magic number with value 0x98DCU
 #. action_flags: Collection of flags to control the programming
 #. revision: The BRDCFG software revision value encoded in bit-position format.
 #. reserved: Reserved for future use - set to zero.
@@ -265,7 +265,7 @@ modes, the blob must have just the corresponding substructure.
             uint32_t reserved[2];
         } __attribute__((packed));
 
-#. field_header: The lower 16-bits contain a magic number with value 0x98DC
+#. field_header: The lower 16-bits contain a magic number with value 0x1337U
 #. action_flags: Collection of flags to control the programming
 #. msv: The 20-bit MSV value.
 #. reserved: Reserved for future use - set to zero.
@@ -281,7 +281,7 @@ modes, the blob must have just the corresponding substructure.
             uint32_t reserved[2];
         } __attribute__((packed));
 
-#. field_header: The lower 16-bits contain a magic number with value 0x7421
+#. field_header: The lower 16-bits contain a magic number with value 0x7421U
 #. action_flags: Collection of flags to control the programming
 #. jtag: The 4-bit jtag unlock disable value.
 #. reserved: Reserved for future use - set to zero.
@@ -298,7 +298,7 @@ modes, the blob must have just the corresponding substructure.
             uint32_t reserved[2];
         } __attribute__((packed));
 
-#. field_header: The lower 16-bits contain a magic number with value 0xA1B2
+#. field_header: The lower 16-bits contain a magic number with value 0xA1B2U
 #. action_flags: Collection of flags to control the programming
 #. fuse_id: The index of the fuse to program currently accepts only 1,2.
 #. boot_mode: The 25-bit boot mode value to program.
@@ -318,7 +318,7 @@ modes, the blob must have just the corresponding substructure.
             uint32_t reserved[4];
         } __attribute__((packed));
 
-#. field_header: The lower 16-bits contain a magic number with value 0xD0E5
+#. field_header: The lower 16-bits contain a magic number with value 0xD0E5U
 #. action_flags: Collection of flags to control the programming
 #. size: The number of bits to program.
 #. index: The index in the 1024-bits space to start programming from.
@@ -396,6 +396,14 @@ While using mutli-shot programming mode, only the fields that need to be program
             struct sbl_revision sblRev;
         } __attribute__((unused));
 
+**Payload structure for sysfw revision mode:**
+
+    .. code ::
+
+        struct keywriter_lite_payload {
+            struct sysfw_revision sysfwRev;
+        } __attribute__((unused));
+
 **Payload structure for boardcfg revision mode:**
 
     .. code ::
@@ -457,8 +465,52 @@ The following figure illustrates the procedure to be followed to generate the bi
 FAQs
 ====
 
-**What happens when one or more unsupported fields are marked as enabled in a single-shot/multi-shot blob?**
+1. **What happens when one or more unsupported fields are marked as enabled in a single-shot/multi-shot blob?**
 
 The unsupported fields are ignored by TIFS. In case of single-shot mode, if any of supported fields are disabled,
 the request would be NACKed. In case of mutli-shot mode, if none of the supported fields are enabled, the request
 would be NACKed.
+
+2. **What is the purpose of the action_flags field present in all substructures?**
+
+The ``action_flags`` field is a 32-bit value (8 hexadecimal digits) that controls how each field is programmed. 
+It is divided into 4 bytes, each with a specific function:
+
+.. code-block:: none
+
+    action_flags (8 Hex) : <wp> <rp> <override> <active/inactive>
+
+Each byte can be enabled by setting it to ``0x5A`` and disabled by setting it to ``0xA5``.
+All other values are invalid.
+The functions of each byte are:
+
+- **Write Protect (most significant byte)**:
+   When enabled (``0x5AA5A5A5U``), prevents any future writes to this field.
+
+- **Read Protect**:
+   When enabled (``0xA55AA5A5U``), prevents any future reads of this field.
+   This provides security by making the field value unreadable after programming.
+
+- **Override**: 
+   When enabled (``0xA5A55AA5U``), allows programming fields by overriding their current value. 
+   For example, to change a revision value, override must be enabled. If the efuse rows corresponding
+   to the key are not write protected, then enabling the override flag would attempt to program the
+   efuse rows. Depending on the value, efuse programming may succeed or fail.
+   For example, efuse row has data 0x11 (no write protect), and override is enabled. If the new 
+   value is 0x33, then it will be programmed. In case the new value is 0x22, it will fail since there
+   would be an attempt to reset the bits at index 0 and 4.
+
+- **Active/Inactive or Enable/Disable (least significant byte)**:
+   When enabled (``0xA5A5A55AU``), indicates that this field should be programmed with the provided
+   input value. This essentially controls whether the field is included in the current programming operation.
+   Disabling this field would skip programming the field.
+
+The usage of the active/inactive byte depends on the programming mode:
+
+- In **single-shot mode**, all fields must have the active byte enabled.
+- In **multi-shot mode**, only the fields you want to program should have the active byte enabled.
+- In **specific field modes** (like SMPKH mode, key count mode, etc.), the active byte must be enabled for 
+  the single field being programmed.
+
+For example, to program a field with write protection enabled and make it active for programming, 
+you would use: ``0x5AA5A55AU``.

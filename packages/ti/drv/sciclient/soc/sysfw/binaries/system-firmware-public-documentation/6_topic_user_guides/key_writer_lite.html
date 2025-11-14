@@ -79,7 +79,7 @@
             
             
               <div class="version">
-                11.02.02
+                11.02.06
               </div>
             
           
@@ -249,7 +249,7 @@ with keywriter lite, preventing any other keywriter type from being used.</p>
 </div>
 <div class="section" id="introduction">
 <span id="keywriter-lite-cert-gen-procedure"></span><h2>Introduction<a class="headerlink" href="#introduction" title="Permalink to this headline">¶</a></h2>
-<p>The keywriter lite service is used for programming fields that service different purposes.
+<p>The keywriter lite service is used for programming fields that serve different purposes.
 Following is a list of supported fields:</p>
 <table border="1" class="colwidths-given docutils" id="id1">
 <caption><span class="caption-number">Table 6 </span><span class="caption-text">Supported OTP fields</span><a class="headerlink" href="#id1" title="Permalink to this table">¶</a></caption>
@@ -417,7 +417,7 @@ selected programming mode. The general structure of the blob is shown below:</p>
 </div>
 </div></blockquote>
 <ol class="arabic simple">
-<li>magic: A magic number with value 0x9012</li>
+<li>magic: A magic number with value 0x9012U</li>
 <li>size: size of the payload section in bytes</li>
 <li>abi_major: abi major version number - 0x0</li>
 <li>abi_minor: abi minor version number - 0x1</li>
@@ -444,7 +444,7 @@ modes, the blob must have just the corresponding substructure.</p>
 </div>
 </div></blockquote>
 <ol class="arabic simple">
-<li>field_header: The lower 16-bits contain a magic number with value 0x4A7E</li>
+<li>field_header: The lower 16-bits contain a magic number with value 0x4A7EU</li>
 <li>action_flags: Collection of flags to control the programming</li>
 <li>options: Reserved for future use, set to zero</li>
 <li>resv_field: Reserved for future use, set to zero</li>
@@ -462,7 +462,7 @@ modes, the blob must have just the corresponding substructure.</p>
 </div>
 </div></blockquote>
 <ol class="arabic simple">
-<li>field_header: The lower 16-bits contain a magic number with value 0x1234/0x9FFC (SMPKH/BMPKH)</li>
+<li>field_header: The lower 16-bits contain a magic number with value 0x1234U/0x9FFCU (SMPKH/BMPKH)</li>
 <li>action_flags: Collection of flags to control the programming</li>
 <li>mpkh: MPKH value</li>
 <li>reserved: Reserved for future use - set to zero.</li>
@@ -479,14 +479,14 @@ modes, the blob must have just the corresponding substructure.</p>
 </div>
 </div></blockquote>
 <ol class="arabic simple">
-<li>field_header: The lower 16-bits contain a magic number with value 0x5678</li>
+<li>field_header: The lower 16-bits contain a magic number with value 0x5678U</li>
 <li>action_flags: Collection of flags to control the programming</li>
 <li>count: The key count value encoded in bit-position format.</li>
 <li>reserved: Reserved for future use - set to zero.</li>
 </ol>
 <p><strong>Key Revision substructure:</strong></p>
 <blockquote>
-<div><div class="code highlight-cpp"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">key_cnt</span><span class="w"> </span><span class="p">{</span>
+<div><div class="code highlight-cpp"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">key_rev</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">field_header</span><span class="p">;</span>
 <span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">action_flags</span><span class="p">;</span>
 <span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">revision</span><span class="p">;</span>
@@ -496,7 +496,7 @@ modes, the blob must have just the corresponding substructure.</p>
 </div>
 </div></blockquote>
 <ol class="arabic simple">
-<li>field_header: The lower 16-bits contain a magic number with value 0x62C8</li>
+<li>field_header: The lower 16-bits contain a magic number with value 0x62C8U</li>
 <li>action_flags: Collection of flags to control the programming</li>
 <li>revision: The key revision value encoded in bit-position format.</li>
 <li>reserved: Reserved for future use - set to zero.</li>
@@ -513,7 +513,7 @@ modes, the blob must have just the corresponding substructure.</p>
 </div>
 </div></blockquote>
 <ol class="arabic simple">
-<li>field_header: The lower 16-bits contain a magic number with value 0x8BAD</li>
+<li>field_header: The lower 16-bits contain a magic number with value 0x8BADU</li>
 <li>action_flags: Collection of flags to control the programming</li>
 <li>revision: The SBL software revision value encoded in bit-position format.</li>
 <li>reserved: Reserved for future use - set to zero.</li>
@@ -530,7 +530,7 @@ modes, the blob must have just the corresponding substructure.</p>
 </div>
 </div></blockquote>
 <ol class="arabic simple">
-<li>field_header: The lower 16-bits contain a magic number with value 0x8BAD</li>
+<li>field_header: The lower 16-bits contain a magic number with value 0x45A9U</li>
 <li>action_flags: Collection of flags to control the programming</li>
 <li>revision: The SYSFW software revision value encoded in bit-position format.</li>
 <li>reserved: Reserved for future use - set to zero.</li>
@@ -541,13 +541,13 @@ modes, the blob must have just the corresponding substructure.</p>
 <span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">field_header</span><span class="p">;</span>
 <span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">action_flags</span><span class="p">;</span>
 <span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">revision</span><span class="p">;</span>
-<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">reserved</span><span class="p">[</span><span class="mi">3</span><span class="p">];</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">reserved</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span>
 <span class="p">}</span><span class="w"> </span><span class="n">__attribute__</span><span class="p">((</span><span class="n">packed</span><span class="p">));</span>
 </pre></div>
 </div>
 </div></blockquote>
 <ol class="arabic simple">
-<li>field_header: The lower 16-bits contain a magic number with value 0x45A9</li>
+<li>field_header: The lower 16-bits contain a magic number with value 0x98DCU</li>
 <li>action_flags: Collection of flags to control the programming</li>
 <li>revision: The BRDCFG software revision value encoded in bit-position format.</li>
 <li>reserved: Reserved for future use - set to zero.</li>
@@ -564,7 +564,7 @@ modes, the blob must have just the corresponding substructure.</p>
 </div>
 </div></blockquote>
 <ol class="arabic simple">
-<li>field_header: The lower 16-bits contain a magic number with value 0x98DC</li>
+<li>field_header: The lower 16-bits contain a magic number with value 0x1337U</li>
 <li>action_flags: Collection of flags to control the programming</li>
 <li>msv: The 20-bit MSV value.</li>
 <li>reserved: Reserved for future use - set to zero.</li>
@@ -581,7 +581,7 @@ modes, the blob must have just the corresponding substructure.</p>
 </div>
 </div></blockquote>
 <ol class="arabic simple">
-<li>field_header: The lower 16-bits contain a magic number with value 0x7421</li>
+<li>field_header: The lower 16-bits contain a magic number with value 0x7421U</li>
 <li>action_flags: Collection of flags to control the programming</li>
 <li>jtag: The 4-bit jtag unlock disable value.</li>
 <li>reserved: Reserved for future use - set to zero.</li>
@@ -599,7 +599,7 @@ modes, the blob must have just the corresponding substructure.</p>
 </div>
 </div></blockquote>
 <ol class="arabic simple">
-<li>field_header: The lower 16-bits contain a magic number with value 0xA1B2</li>
+<li>field_header: The lower 16-bits contain a magic number with value 0xA1B2U</li>
 <li>action_flags: Collection of flags to control the programming</li>
 <li>fuse_id: The index of the fuse to program currently accepts only 1,2.</li>
 <li>boot_mode: The 25-bit boot mode value to program.</li>
@@ -620,7 +620,7 @@ modes, the blob must have just the corresponding substructure.</p>
 </div>
 </div></blockquote>
 <ol class="arabic simple">
-<li>field_header: The lower 16-bits contain a magic number with value 0xD0E5</li>
+<li>field_header: The lower 16-bits contain a magic number with value 0xD0E5U</li>
 <li>action_flags: Collection of flags to control the programming</li>
 <li>size: The number of bits to program.</li>
 <li>index: The index in the 1024-bits space to start programming from.</li>
@@ -696,6 +696,14 @@ While using mutli-shot programming mode, only the fields that need to be program
 </pre></div>
 </div>
 </div></blockquote>
+<p><strong>Payload structure for sysfw revision mode:</strong></p>
+<blockquote>
+<div><div class="code highlight-cpp"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">keywriter_lite_payload</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">sysfw_revision</span><span class="w"> </span><span class="n">sysfwRev</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="n">__attribute__</span><span class="p">((</span><span class="n">unused</span><span class="p">));</span>
+</pre></div>
+</div>
+</div></blockquote>
 <p><strong>Payload structure for boardcfg revision mode:</strong></p>
 <blockquote>
 <div><div class="code highlight-cpp"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">keywriter_lite_payload</span><span class="w"> </span><span class="p">{</span>
@@ -761,10 +769,63 @@ While using mutli-shot programming mode, only the fields that need to be program
 </div>
 <div class="section" id="faqs">
 <h2>FAQs<a class="headerlink" href="#faqs" title="Permalink to this headline">¶</a></h2>
-<p><strong>What happens when one or more unsupported fields are marked as enabled in a single-shot/multi-shot blob?</strong></p>
+<ol class="arabic simple">
+<li><strong>What happens when one or more unsupported fields are marked as enabled in a single-shot/multi-shot blob?</strong></li>
+</ol>
 <p>The unsupported fields are ignored by TIFS. In case of single-shot mode, if any of supported fields are disabled,
 the request would be NACKed. In case of mutli-shot mode, if none of the supported fields are enabled, the request
 would be NACKed.</p>
+<ol class="arabic simple" start="2">
+<li><strong>What is the purpose of the action_flags field present in all substructures?</strong></li>
+</ol>
+<p>The <code class="docutils literal"><span class="pre">action_flags</span></code> field is a 32-bit value (8 hexadecimal digits) that controls how each field is programmed.
+It is divided into 4 bytes, each with a specific function:</p>
+<div class="highlight-none"><div class="highlight"><pre><span></span>action_flags (8 Hex) : &lt;wp&gt; &lt;rp&gt; &lt;override&gt; &lt;active/inactive&gt;
+</pre></div>
+</div>
+<p>Each byte can be enabled by setting it to <code class="docutils literal"><span class="pre">0x5A</span></code> and disabled by setting it to <code class="docutils literal"><span class="pre">0xA5</span></code>.
+All other values are invalid.
+The functions of each byte are:</p>
+<ul class="simple">
+<li><dl class="first docutils">
+<dt><strong>Write Protect (most significant byte)</strong>:</dt>
+<dd>When enabled (<code class="docutils literal"><span class="pre">0x5AA5A5A5U</span></code>), prevents any future writes to this field.</dd>
+</dl>
+</li>
+<li><dl class="first docutils">
+<dt><strong>Read Protect</strong>:</dt>
+<dd>When enabled (<code class="docutils literal"><span class="pre">0xA55AA5A5U</span></code>), prevents any future reads of this field.
+This provides security by making the field value unreadable after programming.</dd>
+</dl>
+</li>
+<li><dl class="first docutils">
+<dt><strong>Override</strong>:</dt>
+<dd>When enabled (<code class="docutils literal"><span class="pre">0xA5A55AA5U</span></code>), allows programming fields by overriding their current value.
+For example, to change a revision value, override must be enabled. If the efuse rows corresponding
+to the key are not write protected, then enabling the override flag would attempt to program the
+efuse rows. Depending on the value, efuse programming may succeed or fail.
+For example, efuse row has data 0x11 (no write protect), and override is enabled. If the new
+value is 0x33, then it will be programmed. In case the new value is 0x22, it will fail since there
+would be an attempt to reset the bits at index 0 and 4.</dd>
+</dl>
+</li>
+<li><dl class="first docutils">
+<dt><strong>Active/Inactive or Enable/Disable (least significant byte)</strong>:</dt>
+<dd>When enabled (<code class="docutils literal"><span class="pre">0xA5A5A55AU</span></code>), indicates that this field should be programmed with the provided
+input value. This essentially controls whether the field is included in the current programming operation.
+Disabling this field would skip programming the field.</dd>
+</dl>
+</li>
+</ul>
+<p>The usage of the active/inactive byte depends on the programming mode:</p>
+<ul class="simple">
+<li>In <strong>single-shot mode</strong>, all fields must have the active byte enabled.</li>
+<li>In <strong>multi-shot mode</strong>, only the fields you want to program should have the active byte enabled.</li>
+<li>In <strong>specific field modes</strong> (like SMPKH mode, key count mode, etc.), the active byte must be enabled for
+the single field being programmed.</li>
+</ul>
+<p>For example, to program a field with write protection enabled and make it active for programming,
+you would use: <code class="docutils literal"><span class="pre">0x5AA5A55AU</span></code>.</p>
 </div>
 </div>
 
@@ -809,7 +870,7 @@ would be NACKed.</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'11.02.02',
+            VERSION:'11.02.06',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true

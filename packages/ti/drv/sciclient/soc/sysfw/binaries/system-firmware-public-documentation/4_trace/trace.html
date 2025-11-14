@@ -79,7 +79,7 @@
             
             
               <div class="version">
-                11.02.02
+                11.02.06
               </div>
             
           
@@ -2072,7 +2072,22 @@ action bit set</td>
 [19:14]   - Powerdomain ID
 [0]       - Enable (1) / Disable (0)</td>
 </tr>
-<tr class="row-even"><td>PM_INIT</td>
+<tr class="row-even"><td>MSG_PARAM_LATENCY</td>
+<td>24</td>
+<td>TI-SCI message content: latency</td>
+<td>Latency value</td>
+</tr>
+<tr class="row-odd"><td>CLOCK_ENABLE_SSC</td>
+<td>25</td>
+<td>Clock SSC has been Enabled</td>
+<td>Clock ID</td>
+</tr>
+<tr class="row-even"><td>CLOCK_DISABLE_SSC</td>
+<td>26</td>
+<td>Clock SSC has been Disabled</td>
+<td>Clock ID</td>
+</tr>
+<tr class="row-odd"><td>PM_INIT</td>
 <td>32</td>
 <td>Power Management Init</td>
 <td>[20]      - Power Init result
@@ -2080,30 +2095,30 @@ action bit set</td>
 [18:16]   - Index of start module
 [15:0]    - Error value</td>
 </tr>
-<tr class="row-odd"><td>PM_DEV_INIT</td>
+<tr class="row-even"><td>PM_DEV_INIT</td>
 <td>33</td>
 <td>Power Management device init</td>
 <td>[21:12]   - Device ID
 [11:0]    - Error value</td>
 </tr>
-<tr class="row-even"><td>PM_SYS_RESET</td>
+<tr class="row-odd"><td>PM_SYS_RESET</td>
 <td>34</td>
 <td>Power Management system reset</td>
 <td>[21:14]   - Domain
 [13:0]    - Error value</td>
 </tr>
-<tr class="row-odd"><td>FAIL (modifier)</td>
+<tr class="row-even"><td>FAIL (modifier)</td>
 <td>0x40</td>
 <td>Action failed when action bit set</td>
 <td>N/A</td>
 </tr>
-<tr class="row-even"><td>LPM_SEQ</td>
+<tr class="row-odd"><td>LPM_SEQ</td>
 <td>48</td>
 <td>Low power mode sequence</td>
 <td>[21:8]   - <a class="reference internal" href="#pub-trace-debug-data-format-lpm-seq"><span class="std std-ref">Sequence number</span></a>
 [7:0]    - Value</td>
 </tr>
-<tr class="row-odd"><td>EXCLUSIVE_BUSY</td>
+<tr class="row-even"><td>EXCLUSIVE_BUSY</td>
 <td>123</td>
 <td>Other hosts have enabled the device
 which exclusive access has been
@@ -2112,24 +2127,24 @@ requested</td>
 [11:6]    - Requesting host ID
 [5:0]     - One of other host IDs</td>
 </tr>
-<tr class="row-even"><td>EXCLUSIVE_DEVICE</td>
+<tr class="row-odd"><td>EXCLUSIVE_DEVICE</td>
 <td>124</td>
 <td>Another host has exclusive access
 to the requested device</td>
 <td>[21:8]    - Device ID
 [7:0]     - Requesting host ID</td>
 </tr>
-<tr class="row-odd"><td>INVALID_STATE</td>
+<tr class="row-even"><td>INVALID_STATE</td>
 <td>125</td>
 <td>API attempted to set invalid state</td>
 <td>Target state</td>
 </tr>
-<tr class="row-even"><td>BAD_DEVICE</td>
+<tr class="row-odd"><td>BAD_DEVICE</td>
 <td>126</td>
 <td>API received bad device ID</td>
 <td>Device ID</td>
 </tr>
-<tr class="row-odd"><td>GENERIC_DEBUG</td>
+<tr class="row-even"><td>GENERIC_DEBUG</td>
 <td>127</td>
 <td>Generic Debug Message</td>
 <td>Any use.</td>
@@ -2558,6 +2573,93 @@ to the requested device</td>
 </tr>
 </tbody>
 </table>
+<table border="1" class="docutils">
+<colgroup>
+<col width="33%" />
+<col width="6%" />
+<col width="60%" />
+</colgroup>
+<thead valign="bottom">
+<tr class="row-odd"><th class="head">Sequence ID</th>
+<th class="head">Value</th>
+<th class="head">Use</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr class="row-even"><td>ATF_SECONDARY_CORE_POWERED_OFF</td>
+<td>1</td>
+<td>Powered off secondary core</td>
+</tr>
+<tr class="row-odd"><td>ATF_TIFS_IN_WFI</td>
+<td>2</td>
+<td>TIFS core entered WFI</td>
+</tr>
+<tr class="row-even"><td>ATF_DONE_DDR_RTC_DDR_SEQ</td>
+<td>3</td>
+<td>Executed DDR seq for RTC plus DDR lpm</td>
+</tr>
+<tr class="row-odd"><td>ATF_DISABLED_DDR_LPSC</td>
+<td>4</td>
+<td>Disabled DDR LPSC</td>
+</tr>
+<tr class="row-even"><td>ATF_SAVED_MAIN_PLL</td>
+<td>5</td>
+<td>Saved main PLL configuration</td>
+</tr>
+<tr class="row-odd"><td>ATF_DISABLED_MAIN_PLL</td>
+<td>6</td>
+<td>Disabled main PLL</td>
+</tr>
+<tr class="row-even"><td>ATF_DONE_PMIC_RTC_DDR_CFG</td>
+<td>7</td>
+<td>PMIC configured to enter RTC plus DDR lpm</td>
+</tr>
+<tr class="row-odd"><td>ATF_DISABLED_USB_LPSC</td>
+<td>8</td>
+<td>Disabled USB LPSC</td>
+</tr>
+<tr class="row-even"><td>ATF_SAVED_DDR_REGISTER_CONFIGS</td>
+<td>9</td>
+<td>Saved DDR register configurations</td>
+</tr>
+<tr class="row-odd"><td>ATF_HIT_ISB_DURING_SUSPEND</td>
+<td>10</td>
+<td>Hit ISB during suspend</td>
+</tr>
+<tr class="row-even"><td>ATF_RESTORED_MAIN_PLL</td>
+<td>11</td>
+<td>Restored main PLL configuration</td>
+</tr>
+<tr class="row-odd"><td>ATF_ENABLED_DDR_LPSC</td>
+<td>12</td>
+<td>Enabled DDR LPSC</td>
+</tr>
+<tr class="row-even"><td>ATF_RESTORED_DDR_REG_CONFIGS</td>
+<td>13</td>
+<td>Restored DDR register configurations</td>
+</tr>
+<tr class="row-odd"><td>ATF_RESTORED_USB_LPSC</td>
+<td>14</td>
+<td>Restored USB LPSC</td>
+</tr>
+<tr class="row-even"><td>ATF_CORE_RESTORE_MSG_SENT_TO_TIFS</td>
+<td>15</td>
+<td>Sent core restore message to TIFS</td>
+</tr>
+<tr class="row-odd"><td>ATF_DONE_WKUP_SRAM_RESUME</td>
+<td>16</td>
+<td>Done Wakeup SRAM resume sequence</td>
+</tr>
+<tr class="row-even"><td>ATF_LPM_SUSPEND_FAILED</td>
+<td>240</td>
+<td>LPM suspend failed</td>
+</tr>
+<tr class="row-odd"><td>ATF_LPM_SUSPEND_FAILED_INVALID_MODE</td>
+<td>241</td>
+<td>LPM suspend failed due to invalid mode</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
 </div>
@@ -2604,7 +2706,7 @@ to the requested device</td>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../',
-            VERSION:'11.02.02',
+            VERSION:'11.02.06',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true

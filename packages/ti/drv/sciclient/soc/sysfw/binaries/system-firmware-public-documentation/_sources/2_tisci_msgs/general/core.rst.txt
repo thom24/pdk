@@ -274,7 +274,13 @@ Each bit in the response indicating a certain functionality is present or not.
 +----------------------------------------------+-------------------+
 | Low power entry abort capability             | 9                 |
 +----------------------------------------------+-------------------+
-| Reserved                                     | 10-63             |
+| Clock Spread Spectrum Clocking capability    | 10                |
++----------------------------------------------+-------------------+
+| Low power image encryption capability        | 11                |
++----------------------------------------------+-------------------+
+| Low power mode boardcfg managed capability   | 12                |
++----------------------------------------------+-------------------+
+| Reserved                                     | 13-63             |
 +----------------------------------------------+-------------------+
 
 TISCI Message ID

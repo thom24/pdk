@@ -79,7 +79,7 @@
             
             
               <div class="version">
-                11.02.02
+                11.02.06
               </div>
             
           
@@ -123,6 +123,8 @@
 <li class="toctree-l4"><a class="reference internal" href="#tisci-msg-lpm-get-next-sys-mode">TISCI_MSG_LPM_GET_NEXT_SYS_MODE</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#tisci-msg-lpm-get-next-host-state">TISCI_MSG_LPM_GET_NEXT_HOST_STATE</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#tisci-msg-lpm-abort">TISCI_MSG_LPM_ABORT</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#tisci-msg-get-suspend-initiator">TISCI_MSG_GET_SUSPEND_INITIATOR</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#tisci-msg-lpm-save-addr">TISCI_MSG_LPM_SAVE_ADDR</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#tisci-msg-lpm-encrypt">TISCI_MSG_LPM_ENCRYPT</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#tisci-msg-lpm-decrypt">TISCI_MSG_LPM_DECRYPT</a></li>
 </ul>
@@ -331,6 +333,14 @@ supported by the SOC.</p>
 <tr class="row-odd"><td>0x0311</td>
 <td><a class="reference internal" href="#pm-lpm-msg-lpm-abort"><span class="std std-ref">TISCI_MSG_LPM_ABORT</span></a></td>
 <td>am62x, am62ax, am62px, am62lx</td>
+</tr>
+<tr class="row-even"><td>0x0312</td>
+<td><a class="reference internal" href="#pm-lpm-msg-get-suspend-initiator"><span class="std std-ref">TISCI_MSG_GET_SUSPEND_INITIATOR</span></a></td>
+<td>j7200, j784s4</td>
+</tr>
+<tr class="row-odd"><td>0x0313</td>
+<td><a class="reference internal" href="#lpm-msg-lpm-save-addr"><span class="std std-ref">TISCI_MSG_LPM_SAVE_ADDR</span></a></td>
+<td>j7200, j784s4</td>
 </tr>
 </tbody>
 </table>
@@ -1642,12 +1652,11 @@ one of the following system modes.</p>
 </p>
 </div>
 </div>
-<div class="section" id="tisci-msg-lpm-encrypt">
-<span id="lpm-msg-lpm-encrypt"></span><h2>TISCI_MSG_LPM_ENCRYPT<a class="headerlink" href="#tisci-msg-lpm-encrypt" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="tisci-msg-get-suspend-initiator">
+<span id="pm-lpm-msg-get-suspend-initiator"></span><h2>TISCI_MSG_GET_SUSPEND_INITIATOR<a class="headerlink" href="#tisci-msg-get-suspend-initiator" title="Permalink to this headline">¶</a></h2>
 <div class="section" id="id45">
 <h3>Objective<a class="headerlink" href="#id45" title="Permalink to this headline">¶</a></h3>
-<p>Encrypt the ATF binary present in MSMC and place it in DDR before going into low power mode.
-This service does require the user/caller to specify a Key and an Initialization Vector.</p>
+<p>Get the CPU id of the host which is initiating the system suspend.</p>
 </div>
 <div class="section" id="id46">
 <h3>Usage<a class="headerlink" href="#id46" title="Permalink to this headline">¶</a></h3>
@@ -1668,19 +1677,184 @@ This service does require the user/caller to specify a Key and an Initialization
 </div>
 <div class="section" id="id47">
 <h3>TISCI Message ID<a class="headerlink" href="#id47" title="Permalink to this headline">¶</a></h3>
+<p><code class="docutils literal"><span class="pre">TISCI_MSG_GET_SUSPEND_INITIATOR</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(0x0312U)</span></code></p>
+</div>
+<div class="section" id="id48">
+<h3>Message Data Structures<a class="headerlink" href="#id48" title="Permalink to this headline">¶</a></h3>
+<p><p><strong>struct tisci_msg_get_suspend_initiator_req</strong></p>
+<p>Request for TI_SCI_MSG_GET_SUSPEND_INITIATOR.</p>
+<table border="1" class="docutils">
+<colgroup>
+<col width="15%" />
+<col width="24%" />
+<col width="60%" />
+</colgroup>
+<thead valign="bottom">
+<tr class="row-odd"><th class="head">Parameter</th>
+<th class="head">Type</th>
+<th class="head">Description</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr class="row-even"><td>hdr</td>
+<td>struct tisci_header</td>
+<td>TISCI header to provide ACK/NAK flags to the host.</td>
+</tr>
+</tbody>
+</table>
+</p>
+<p><p><strong>struct tisci_msg_get_suspend_initiator_resp</strong></p>
+<p>Response for TI_SCI_MSG_GET_SUSPEND_INITIATOR.</p>
+<table border="1" class="docutils">
+<colgroup>
+<col width="20%" />
+<col width="22%" />
+<col width="58%" />
+</colgroup>
+<thead valign="bottom">
+<tr class="row-odd"><th class="head">Parameter</th>
+<th class="head">Type</th>
+<th class="head">Description</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr class="row-even"><td>hdr</td>
+<td>struct tisci_header</td>
+<td>TISCI header to provide ACK/NAK flags to the host.</td>
+</tr>
+<tr class="row-odd"><td>current_initiator</td>
+<td>u32</td>
+<td>Value that tells who is the current suspend initiator.</td>
+</tr>
+</tbody>
+</table>
+</p>
+</div>
+</div>
+<div class="section" id="tisci-msg-lpm-save-addr">
+<span id="lpm-msg-lpm-save-addr"></span><h2>TISCI_MSG_LPM_SAVE_ADDR<a class="headerlink" href="#tisci-msg-lpm-save-addr" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="id49">
+<h3>Objective<a class="headerlink" href="#id49" title="Permalink to this headline">¶</a></h3>
+<p>Save the DDR address in TIFS used to store the context and lpm address info.</p>
+</div>
+<div class="section" id="id50">
+<h3>Usage<a class="headerlink" href="#id50" title="Permalink to this headline">¶</a></h3>
+<table border="1" class="docutils">
+<colgroup>
+<col width="75%" />
+<col width="25%" />
+</colgroup>
+<tbody valign="top">
+<tr class="row-odd"><td><strong>Message Type</strong></td>
+<td>Normal</td>
+</tr>
+<tr class="row-even"><td><strong>Secure Queue Only?</strong></td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="id51">
+<h3>TISCI Message ID<a class="headerlink" href="#id51" title="Permalink to this headline">¶</a></h3>
+<p><code class="docutils literal"><span class="pre">TISCI_MSG_LPM_SAVE_ADDR</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(0x0313U)</span></code></p>
+</div>
+<div class="section" id="id52">
+<h3>Message Data Structures<a class="headerlink" href="#id52" title="Permalink to this headline">¶</a></h3>
+<p><p><strong>struct tisci_msg_lpm_save_ctx_addr_req</strong></p>
+<p>Request for TISCI_MSG_LPM_SAVE_ADDR.</p>
+<table border="1" class="docutils">
+<colgroup>
+<col width="15%" />
+<col width="24%" />
+<col width="60%" />
+</colgroup>
+<thead valign="bottom">
+<tr class="row-odd"><th class="head">Parameter</th>
+<th class="head">Type</th>
+<th class="head">Description</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr class="row-even"><td>hdr</td>
+<td>struct tisci_header</td>
+<td>TISCI header to provide ACK/NAK flags to the host.</td>
+</tr>
+<tr class="row-odd"><td>ctx_addr</td>
+<td>u64</td>
+<td>Address where the LPM data is to be saved</td>
+</tr>
+<tr class="row-even"><td>size</td>
+<td>u32</td>
+<td>Size of the context area</td>
+</tr>
+</tbody>
+</table>
+<p>This message is to be sent when the system is booting up, in order
+ to relay the context saving address to TIFS.</p>
+</p>
+<p><p><strong>struct tisci_msg_lpm_save_ctx_addr_resp</strong></p>
+<p>Response for TISCI_MSG_LPM_SAVE_ADDR.</p>
+<table border="1" class="docutils">
+<colgroup>
+<col width="15%" />
+<col width="24%" />
+<col width="60%" />
+</colgroup>
+<thead valign="bottom">
+<tr class="row-odd"><th class="head">Parameter</th>
+<th class="head">Type</th>
+<th class="head">Description</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr class="row-even"><td>hdr</td>
+<td>struct tisci_header</td>
+<td>TISCI header to provide ACK/NAK flags to the host.</td>
+</tr>
+</tbody>
+</table>
+</p>
+</div>
+</div>
+<div class="section" id="tisci-msg-lpm-encrypt">
+<span id="lpm-msg-lpm-encrypt"></span><h2>TISCI_MSG_LPM_ENCRYPT<a class="headerlink" href="#tisci-msg-lpm-encrypt" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="id53">
+<h3>Objective<a class="headerlink" href="#id53" title="Permalink to this headline">¶</a></h3>
+<p>Encrypt the ATF binary present in MSMC and place it in DDR before going into low power mode.
+This service does require the user/caller to specify a Key and an Initialization Vector.</p>
+</div>
+<div class="section" id="id54">
+<h3>Usage<a class="headerlink" href="#id54" title="Permalink to this headline">¶</a></h3>
+<table border="1" class="docutils">
+<colgroup>
+<col width="75%" />
+<col width="25%" />
+</colgroup>
+<tbody valign="top">
+<tr class="row-odd"><td><strong>Message Type</strong></td>
+<td>Normal</td>
+</tr>
+<tr class="row-even"><td><strong>Secure Queue Only?</strong></td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="id55">
+<h3>TISCI Message ID<a class="headerlink" href="#id55" title="Permalink to this headline">¶</a></h3>
 <p><p><code class="docutils literal"><span class="pre">TISCI_MSG_LPM_ENCRYPT</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(0x030FU)</span></code></p>
 <p>Message to encrypt an lpm data blob</p>
 </p>
 </div>
-<div class="section" id="id48">
-<h3>Message Data Structures<a class="headerlink" href="#id48" title="Permalink to this headline">¶</a></h3>
-<p><p><strong>struct tisci_msg_enc_req</strong></p>
-<p>Request for TISCI_MSG_LPM_ENCRYPT.</p>
+<div class="section" id="id56">
+<h3>Message Data Structures<a class="headerlink" href="#id56" title="Permalink to this headline">¶</a></h3>
+<p><p><strong>struct tisci_msg_enc_req_atf</strong></p>
+<p>Request for TISCI_MSG_LPM_ENCRYPT_ATF</p>
 <table border="1" class="docutils">
 <colgroup>
-<col width="13%" />
-<col width="15%" />
-<col width="72%" />
+<col width="19%" />
+<col width="22%" />
+<col width="59%" />
 </colgroup>
 <thead valign="bottom">
 <tr class="row-odd"><th class="head">Parameter</th>
@@ -1695,19 +1869,11 @@ This service does require the user/caller to specify a Key and an Initialization
 </tr>
 <tr class="row-odd"><td>unencrypted_addr</td>
 <td>u64</td>
-<td>MSMC source address where the unencrypted binary is placed</td>
+<td>Source address where the unencrypted binary is placed</td>
 </tr>
-<tr class="row-even"><td>encrypted_addr</td>
-<td>u64</td>
-<td>DDR destination address where the [context + encrypted metadata + encrypted binary] should be placed</td>
-</tr>
-<tr class="row-odd"><td>unencrypted_len</td>
+<tr class="row-even"><td>unencrypted_len</td>
 <td>u32</td>
 <td>The size of the unencrypted binary present in the MSMC</td>
-</tr>
-<tr class="row-even"><td>max_encrypted_len</td>
-<td>u32</td>
-<td>The maximum possible size allowed for storing the [context + encrypted metadata + encrypted binary]</td>
 </tr>
 </tbody>
 </table>
@@ -1738,13 +1904,13 @@ This service does require the user/caller to specify a Key and an Initialization
 </div>
 <div class="section" id="tisci-msg-lpm-decrypt">
 <span id="lpm-msg-lpm-decrypt"></span><h2>TISCI_MSG_LPM_DECRYPT<a class="headerlink" href="#tisci-msg-lpm-decrypt" title="Permalink to this headline">¶</a></h2>
-<div class="section" id="id49">
-<h3>Objective<a class="headerlink" href="#id49" title="Permalink to this headline">¶</a></h3>
+<div class="section" id="id57">
+<h3>Objective<a class="headerlink" href="#id57" title="Permalink to this headline">¶</a></h3>
 <p>Encrypt the ATF binary present in DDR and place it in MSMC after resuming from low power mode.
 This service does require the user/caller to specify a Key and an Initialization Vector.</p>
 </div>
-<div class="section" id="id50">
-<h3>Usage<a class="headerlink" href="#id50" title="Permalink to this headline">¶</a></h3>
+<div class="section" id="id58">
+<h3>Usage<a class="headerlink" href="#id58" title="Permalink to this headline">¶</a></h3>
 <table border="1" class="docutils">
 <colgroup>
 <col width="75%" />
@@ -1760,21 +1926,21 @@ This service does require the user/caller to specify a Key and an Initialization
 </tbody>
 </table>
 </div>
-<div class="section" id="id51">
-<h3>TISCI Message ID<a class="headerlink" href="#id51" title="Permalink to this headline">¶</a></h3>
+<div class="section" id="id59">
+<h3>TISCI Message ID<a class="headerlink" href="#id59" title="Permalink to this headline">¶</a></h3>
 <p><p><code class="docutils literal"><span class="pre">TISCI_MSG_LPM_DECRYPT</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(0x0310U)</span></code></p>
 <p>Message to decrypt an lpm data blob</p>
 </p>
 </div>
-<div class="section" id="id52">
-<h3>Message Data Structures<a class="headerlink" href="#id52" title="Permalink to this headline">¶</a></h3>
-<p><p><strong>struct tisci_msg_dec_req</strong></p>
-<p>Request for TISCI_MSG_LPM_DECRYPT.</p>
+<div class="section" id="id60">
+<h3>Message Data Structures<a class="headerlink" href="#id60" title="Permalink to this headline">¶</a></h3>
+<p><p><strong>struct tisci_msg_dec_req_atf</strong></p>
+<p>Request for TISCI_MSG_LPM_DECRYPT_ATF.</p>
 <table border="1" class="docutils">
 <colgroup>
-<col width="14%" />
-<col width="16%" />
-<col width="70%" />
+<col width="17%" />
+<col width="20%" />
+<col width="63%" />
 </colgroup>
 <thead valign="bottom">
 <tr class="row-odd"><th class="head">Parameter</th>
@@ -1789,11 +1955,7 @@ This service does require the user/caller to specify a Key and an Initialization
 </tr>
 <tr class="row-odd"><td>unencrypted_addr</td>
 <td>u64</td>
-<td>MSMC destination address where the unencrypted binary should be placed</td>
-</tr>
-<tr class="row-even"><td>encrypted_addr</td>
-<td>u64</td>
-<td>DDR source address where the [context + encrypted metadata + encrypted binary] is placed</td>
+<td>Destination address where the unencrypted binary should be placed</td>
 </tr>
 </tbody>
 </table>
@@ -1865,7 +2027,7 @@ This service does require the user/caller to specify a Key and an Initialization
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'11.02.02',
+            VERSION:'11.02.06',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true

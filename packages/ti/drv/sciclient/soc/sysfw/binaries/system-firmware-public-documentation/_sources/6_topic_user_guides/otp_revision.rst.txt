@@ -113,13 +113,16 @@ function, but the following code snippet also gives the same result
 .. code-block:: c
 
     uint32_t count_leading_zeros(uint32_t x) {
-        uint32_t bit_count = 0, lz = 0;
+        if (x == 0U)
+            return 32U;
 
-        bit_count = sizeof(x)*8;
+        uint32_t bit_count = 0U, lz = 0U;
 
-        /* Left shift until Most significant bit doesn become 1 */
-        while( (x & (1 << (bit_count - 1))) != 0) {
-            x <<= 1;
+        bit_count = sizeof(x)*8U;
+
+        /* Left shift and count until Most significant bit doesn't become 1 */
+        while ((x & (1U << (bit_count - 1U))) == 0U) {
+            x <<= 1U;
             lz++;
         }
 

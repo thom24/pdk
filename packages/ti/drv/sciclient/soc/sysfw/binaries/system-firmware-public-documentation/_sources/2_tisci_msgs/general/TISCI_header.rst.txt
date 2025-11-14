@@ -153,6 +153,7 @@ Request flags
 
 .. sysfwapimacro:: TISCI_MSG_FLAG_RESERVED0
 .. sysfwapimacro:: TISCI_MSG_FLAG_AOP
+.. sysfwapimacro:: TISCI_MSG_FLAG_REQ_NOTFWD2DM
 
 .. warning::
 

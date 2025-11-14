@@ -79,7 +79,7 @@
             
             
               <div class="version">
-                11.02.02
+                11.02.06
               </div>
             
           
@@ -114,6 +114,9 @@
 <li class="toctree-l4"><a class="reference internal" href="#tisci-msg-set-clock-parent">TISCI_MSG_SET_CLOCK_PARENT</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#tisci-msg-get-clock-parent">TISCI_MSG_GET_CLOCK_PARENT</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#tisci-msg-get-num-clock-parents">TISCI_MSG_GET_NUM_CLOCK_PARENTS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#tisci-msg-set-clock-ssc">TISCI_MSG_SET_CLOCK_SSC</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#tisci-msg-get-clock-ssc">TISCI_MSG_GET_CLOCK_SSC</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#spread-spectrum-clocking-configuration-example">Spread Spectrum Clocking Configuration Example</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#tisci-msg-set-freq">TISCI_MSG_SET_FREQ</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#tisci-msg-query-freq">TISCI_MSG_QUERY_FREQ</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#tisci-msg-get-freq">TISCI_MSG_GET_FREQ</a></li>
@@ -210,6 +213,12 @@ clocks within the system.</p>
 <tr class="row-even"><td>0x0104</td>
 <td><a class="reference internal" href="#pm-clocks-msg-get-num-clock-parents"><span class="std std-ref">TISCI_MSG_GET_NUM_CLOCK_PARENTS</span></a></td>
 </tr>
+<tr class="row-odd"><td>0x010a</td>
+<td><a class="reference internal" href="#pm-clocks-msg-set-clock-ssc"><span class="std std-ref">TISCI_MSG_SET_CLOCK_SSC</span></a></td>
+</tr>
+<tr class="row-even"><td>0x010b</td>
+<td><a class="reference internal" href="#pm-clocks-msg-get-clock-ssc"><span class="std std-ref">TISCI_MSG_GET_CLOCK_SSC</span></a></td>
+</tr>
 <tr class="row-odd"><td>0x010c</td>
 <td><a class="reference internal" href="#pm-clocks-msg-set-freq"><span class="std std-ref">TISCI_MSG_SET_FREQ</span></a></td>
 </tr>
@@ -225,10 +234,6 @@ clocks within the system.</p>
 <p class="first admonition-title">Note</p>
 <p class="last">Reference <a class="reference internal" href="../../5_soc_doc/index.html#pub-soc-family-doc"><span class="std std-ref">Chapter 5: SoC Family Specific Documentation</span></a> to see clock IDs and device IDs for
 your SoC.</p>
-</div>
-<div class="admonition note">
-<p class="first admonition-title">Note</p>
-<p class="last">The Spread Spectrum Clocking (SSC) controls are not yet available in the system firmware.</p>
 </div>
 </div>
 <div class="section" id="macros-used-in-this-document">
@@ -252,9 +257,11 @@ your SoC.</p>
 <p><p><code class="docutils literal"><span class="pre">TISCI_MSG_VALUE_CLOCK_HW_STATE_READY</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">1</span></code></p>
 <p>Indicate hardware state of the clock is that it is running.</p>
 </p>
-<p><p><code class="docutils literal"><span class="pre">TISCI_MSG_FLAG_CLOCK_ALLOW_SSC</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">BIT(8)</span></code></p>
-<p>Allow this clock to be modified via spread spectrum clocking.
- note: The SSC feature is currently not supported in System Firmware.</p>
+<p><p><code class="docutils literal"><span class="pre">TISCI_MSG_VALUE_CLOCK_SSC_SPREAD_DOWN</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">3U</span></code></p>
+<p>Indicate that the spread spectrum clocking as down spread</p>
+</p>
+<p><p><code class="docutils literal"><span class="pre">TISCI_MSG_VALUE_CLOCK_SSC_SPREAD_CENTER</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">1U</span></code></p>
+<p>Indicate that the spread spectrum clocking as center spread</p>
 </p>
 <p><p><code class="docutils literal"><span class="pre">TISCI_MSG_FLAG_CLOCK_ALLOW_FREQ_CHANGE</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">BIT(9)</span></code></p>
 <p>Allow this clock’s frequency to be changed while it is running
@@ -265,8 +272,7 @@ your SoC.</p>
  on the SoC pseudo-device, BOARD0.</p>
 </p>
 <p><p><code class="docutils literal"><span class="pre">TISCI_MSG_FLAG_CLOCK_SSC_ACTIVE</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">BIT(11)</span></code></p>
-<p>Indicate that SSC is active for this clock.
- note: The SSC feature is currently not supported in System Firmware.</p>
+<p>Indicate that SSC is active for this clock.</p>
 </p>
 </div>
 <div class="section" id="large-clock-index-compatibility">
@@ -373,8 +379,7 @@ input clocks. NOTE: each of the clock IDs are relative to the hardware block.</p
 <p>Indicate that the selected clock is currently required/not required by
  the IP.
  Certain flags can be set in the message header for device clocks:
- TISCI_MSG_FLAG_CLOCK_ALLOW_SSC, TISCI_MSG_FLAG_CLOCK_ALLOW_FREQ_CHANGE,
- TISCI_MSG_FLAG_CLOCK_INPUT_TERM.
+ TISCI_MSG_FLAG_CLOCK_ALLOW_FREQ_CHANGE, TISCI_MSG_FLAG_CLOCK_INPUT_TERM.
  If the clock index is 255 or greater, this field should be set to 255
  and the full value placed in the clk32 field. This is kept for backwards
  compatibility with older firmwares.</p>
@@ -843,14 +848,373 @@ for a specific hardware block’s clock.</p>
 </p>
 </div>
 </div>
-<div class="section" id="tisci-msg-set-freq">
-<span id="pm-clocks-msg-set-freq"></span><h2>TISCI_MSG_SET_FREQ<a class="headerlink" href="#tisci-msg-set-freq" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="tisci-msg-set-clock-ssc">
+<span id="pm-clocks-msg-set-clock-ssc"></span><h2>TISCI_MSG_SET_CLOCK_SSC<a class="headerlink" href="#tisci-msg-set-clock-ssc" title="Permalink to this headline">¶</a></h2>
 <div class="section" id="id16">
 <h3>Objective<a class="headerlink" href="#id16" title="Permalink to this headline">¶</a></h3>
-<p>Setup a clock frequency for a hardware block’s clock.</p>
+<p>Configure spread spectrum clocking (SSC) for a specific clock.</p>
 </div>
 <div class="section" id="id17">
 <h3>Usage<a class="headerlink" href="#id17" title="Permalink to this headline">¶</a></h3>
+<table border="1" class="docutils">
+<colgroup>
+<col width="75%" />
+<col width="25%" />
+</colgroup>
+<tbody valign="top">
+<tr class="row-odd"><td><strong>Message Type</strong></td>
+<td>Normal</td>
+</tr>
+<tr class="row-even"><td><strong>Secure Queue Only?</strong></td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>This message configures spread spectrum clocking for a clock with the desired
+modulation frequency, spread type, and modulation depth. SSC can only be
+enabled on clocks that have SSC support in the hardware. This message will
+fail if SSC is not supported by the hardware or if the clock is not enabled.</p>
+<p>Spread Spectrum Clocking (SSC) is a technique used to reduce electromagnetic
+interference (EMI) by modulating the clock frequency slightly. The clock
+frequency varies within a controlled range around the nominal frequency.</p>
+<div class="admonition note">
+<p class="first admonition-title">Note</p>
+<p class="last">SSC support is available only for display PLL on the following SoCs: AM62x, AM62Ax, AM62Px.</p>
+</div>
+</div>
+<div class="section" id="id18">
+<h3>Message ID<a class="headerlink" href="#id18" title="Permalink to this headline">¶</a></h3>
+<p><code class="docutils literal"><span class="pre">TISCI_MSG_SET_CLOCK_SSC</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(0x010aU)</span></code></p>
+</div>
+<div class="section" id="id19">
+<h3>Message Data Structures<a class="headerlink" href="#id19" title="Permalink to this headline">¶</a></h3>
+<p><p><strong>struct tisci_msg_set_clock_ssc_req</strong></p>
+<p>Set the spread spectrum clocking for a clock.</p>
+<table border="1" class="docutils">
+<colgroup>
+<col width="3%" />
+<col width="4%" />
+<col width="93%" />
+</colgroup>
+<thead valign="bottom">
+<tr class="row-odd"><th class="head">Parameter</th>
+<th class="head">Type</th>
+<th class="head">Description</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr class="row-even"><td>hdr</td>
+<td>struct tisci_header</td>
+<td>TISCI header</td>
+</tr>
+<tr class="row-odd"><td>device</td>
+<td>u32</td>
+<td>The device ID that the clock is connected to.</td>
+</tr>
+<tr class="row-even"><td>clk</td>
+<td>u32</td>
+<td>Each device has its own set of clock inputs. This indexes which clock input to modify.</td>
+</tr>
+<tr class="row-odd"><td>modfreq_hz</td>
+<td>u32</td>
+<td>The desired modulation frequency in Hz. The modulation period is the time required to cycle the clock nominal frequency from an initial value through all the different values along the modulation profile and back to the initial value. The modulation frequency is the inverse of the period. The minimum allowable frequency is 32 kHz and maximum is fREFCLK / 200. For example, if the fREFCLK is 25 MHz, the maximum allowable modulation frequency would be 125 kHz.</td>
+</tr>
+<tr class="row-even"><td>mod_depth</td>
+<td>u32</td>
+<td>The target modulation depth in “permyriad”. The modulation depth refers to the maximum variation in frequency as a percentage of the clock center frequency. The minimum modulation depth is 0.1% and the maximum is 3.1%. Modulation depth can be adjusted in 0.1% increments.</td>
+</tr>
+<tr class="row-odd"><td>spread_type</td>
+<td>u8</td>
+<td>The target spread type. Both center and down spread are supported.</td>
+</tr>
+<tr class="row-even"><td>enable</td>
+<td>u8</td>
+<td>Enable or disable SSC.</td>
+</tr>
+</tbody>
+</table>
+<p>Set the SSC for a clock with desired modulation frequency, spread
+ type and modulation depth, all within their allowable range. SSC can only
+ be enabled on clocks that have SSC support in the hardware. This message
+ will fail if SSC is not supported by the hardware.</p>
+</p>
+<p><p><strong>struct tisci_msg_set_clock_ssc_resp</strong></p>
+<p>Empty response for TISCI_MSG_SET_CLOCK_SSC</p>
+<table border="1" class="docutils">
+<colgroup>
+<col width="15%" />
+<col width="24%" />
+<col width="60%" />
+</colgroup>
+<thead valign="bottom">
+<tr class="row-odd"><th class="head">Parameter</th>
+<th class="head">Type</th>
+<th class="head">Description</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr class="row-even"><td>hdr</td>
+<td>struct tisci_header</td>
+<td>TISCI header to provide ACK/NAK flags to the host.</td>
+</tr>
+</tbody>
+</table>
+<p>Although this message is essentially empty and contains only a header
+ a full data structure is created for consistency in implementation.</p>
+</p>
+</div>
+</div>
+<div class="section" id="tisci-msg-get-clock-ssc">
+<span id="pm-clocks-msg-get-clock-ssc"></span><h2>TISCI_MSG_GET_CLOCK_SSC<a class="headerlink" href="#tisci-msg-get-clock-ssc" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="id20">
+<h3>Objective<a class="headerlink" href="#id20" title="Permalink to this headline">¶</a></h3>
+<p>Get the current spread spectrum clocking (SSC) configuration for a specific clock.</p>
+</div>
+<div class="section" id="id21">
+<h3>Usage<a class="headerlink" href="#id21" title="Permalink to this headline">¶</a></h3>
+<table border="1" class="docutils">
+<colgroup>
+<col width="75%" />
+<col width="25%" />
+</colgroup>
+<tbody valign="top">
+<tr class="row-odd"><td><strong>Message Type</strong></td>
+<td>Normal</td>
+</tr>
+<tr class="row-even"><td><strong>Secure Queue Only?</strong></td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>This message retrieves the current SSC settings for a clock, including the
+modulation frequency, modulation depth, spread type, and enable state. This
+message will only succeed if the clock is currently enabled and has SSC
+support in the hardware.</p>
+</div>
+<div class="section" id="id22">
+<h3>Message ID<a class="headerlink" href="#id22" title="Permalink to this headline">¶</a></h3>
+<p><code class="docutils literal"><span class="pre">TISCI_MSG_GET_CLOCK_SSC</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(0x010bU)</span></code></p>
+</div>
+<div class="section" id="id23">
+<h3>Message Data Structures<a class="headerlink" href="#id23" title="Permalink to this headline">¶</a></h3>
+<p><p><strong>struct tisci_msg_get_clock_ssc_req</strong></p>
+<p>Get the current SSC settings of a device’s clock</p>
+<table border="1" class="docutils">
+<colgroup>
+<col width="11%" />
+<col width="17%" />
+<col width="72%" />
+</colgroup>
+<thead valign="bottom">
+<tr class="row-odd"><th class="head">Parameter</th>
+<th class="head">Type</th>
+<th class="head">Description</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr class="row-even"><td>hdr</td>
+<td>struct tisci_header</td>
+<td>TISCI header</td>
+</tr>
+<tr class="row-odd"><td>device</td>
+<td>u32</td>
+<td>The device ID that the clock is connected to.</td>
+</tr>
+<tr class="row-even"><td>clk</td>
+<td>u32</td>
+<td>Each device has its own set of clock inputs. This indexes which clock input to query.</td>
+</tr>
+</tbody>
+</table>
+<p>This message will only succeed if the clock is currently enabled, otherwise
+ it returns nack.</p>
+</p>
+<p><p><strong>struct tisci_msg_get_clock_ssc_resp</strong></p>
+<p>Result of get SSC request</p>
+<table border="1" class="docutils">
+<colgroup>
+<col width="16%" />
+<col width="26%" />
+<col width="58%" />
+</colgroup>
+<thead valign="bottom">
+<tr class="row-odd"><th class="head">Parameter</th>
+<th class="head">Type</th>
+<th class="head">Description</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr class="row-even"><td>hdr</td>
+<td>struct tisci_header</td>
+<td>TISCI header</td>
+</tr>
+<tr class="row-odd"><td>modfreq_hz</td>
+<td>u32</td>
+<td>The current modulation frequency in Hz.</td>
+</tr>
+<tr class="row-even"><td>mod_depth</td>
+<td>u32</td>
+<td>The current modulation depth in “permyriad”.</td>
+</tr>
+<tr class="row-odd"><td>spread_type</td>
+<td>u8</td>
+<td>The current spread type.</td>
+</tr>
+<tr class="row-even"><td>enable</td>
+<td>u8</td>
+<td>The current enable state.</td>
+</tr>
+</tbody>
+</table>
+</p>
+</div>
+</div>
+<div class="section" id="spread-spectrum-clocking-configuration-example">
+<h2>Spread Spectrum Clocking Configuration Example<a class="headerlink" href="#spread-spectrum-clocking-configuration-example" title="Permalink to this headline">¶</a></h2>
+<p>An example sequence for configuring SSC for a PLL clock is given below.</p>
+<div class="section" id="input-parameters">
+<h3>Input Parameters<a class="headerlink" href="#input-parameters" title="Permalink to this headline">¶</a></h3>
+<ul class="simple">
+<li><code class="docutils literal"><span class="pre">device_id</span></code>: Refer to the <a class="reference internal" href="../../5_soc_doc/am65x/devices.html"><span class="doc">AM65X_SR1 Devices Descriptions</span></a></li>
+<li><code class="docutils literal"><span class="pre">clk_id</span></code>: Refer to the <a class="reference internal" href="../../5_soc_doc/am65x/clocks.html"><span class="doc">AM65X_SR1 Clock Identifiers</span></a>. Choose the Ids which support SSC in hardware</li>
+<li><code class="docutils literal"><span class="pre">modfreq_hz</span></code>: Modulation frequency in Hz<ul>
+<li>Minimum: 32,000 Hz (32 kHz)</li>
+<li>Maximum: fREFCLK / 200</li>
+</ul>
+</li>
+<li><code class="docutils literal"><span class="pre">mod_depth</span></code>: Modulation depth in permyriad (1/10,000)<ul>
+<li>Minimum: 10 (0.1%)</li>
+<li>Maximum: 310 (3.1%)</li>
+<li>Adjustable in increments of 10 (0.1%)</li>
+</ul>
+</li>
+<li><code class="docutils literal"><span class="pre">spread_type</span></code>: Type of spread spectrum<ul>
+<li>1 = Center spread (frequency varies ±mod_depth/2 around nominal)</li>
+<li>3 = Down spread (frequency varies from nominal down by mod_depth)</li>
+<li>Down spread (3) is commonly used for compatibility with specifications that don’t allow over-clocking</li>
+</ul>
+</li>
+<li><code class="docutils literal"><span class="pre">enable</span></code>: Enable or disable SSC<ul>
+<li>0 = Disable SSC</li>
+<li>1 = Enable SSC</li>
+</ul>
+</li>
+</ul>
+<p>The simplified sequence of operations is as below:</p>
+<div class="highlight-c"><div class="highlight"><pre><span></span><span class="cm">/* Allocate space for the messages */</span>
+<span class="n">u32</span><span class="w"> </span><span class="n">tisci_msg_data</span><span class="p">[</span><span class="mi">13</span><span class="p">];</span>
+<span class="cm">/* Pointer to the header */</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">tisci_header</span><span class="w"> </span><span class="o">*</span><span class="n">hdr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">tisci_header</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="n">tisci_msg_data</span><span class="p">;</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">tisci_msg_set_clock_ssc_req</span><span class="w"> </span><span class="o">*</span><span class="n">set_ssc_req</span><span class="p">;</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">tisci_msg_set_clock_ssc_resp</span><span class="w"> </span><span class="o">*</span><span class="n">set_ssc_resp</span><span class="p">;</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">tisci_msg_get_clock_ssc_req</span><span class="w"> </span><span class="o">*</span><span class="n">get_ssc_req</span><span class="p">;</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">tisci_msg_get_clock_ssc_resp</span><span class="w"> </span><span class="o">*</span><span class="n">get_ssc_resp</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="n">printf</span><span class="p">(</span><span class="s">&quot;Sending SSC Configuration: &quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Enable: True&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;, &quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Modulation Frequency: &quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="n">print_freq</span><span class="p">(</span><span class="n">modfreq_hz</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;, &quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Modulation Divider: %u.%u&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">mod_div</span><span class="o">/</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="n">mod_div</span><span class="o">%</span><span class="mi">100</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;, &quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Spread: &quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">spread_type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Center&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">spread_type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Down&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">memset</span><span class="p">(</span><span class="n">msg_data</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">msg_data</span><span class="p">));</span>
+<span class="w">    </span><span class="n">hdr</span><span class="o">-&gt;</span><span class="n">host</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x01</span><span class="p">;</span>
+<span class="w">    </span><span class="n">hdr</span><span class="o">-&gt;</span><span class="n">flags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MSG_FLAG_AOP</span><span class="p">;</span>
+<span class="w">    </span><span class="n">hdr</span><span class="o">-&gt;</span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MSG_SET_CLOCK_SSC</span><span class="p">;</span>
+<span class="w">    </span><span class="n">set_ssc_req</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">msg_set_ssc_req</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="n">hdr</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">    </span><span class="n">set_ssc_req</span><span class="o">-&gt;</span><span class="n">device</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">device_id</span><span class="p">;</span>
+<span class="w">    </span><span class="n">set_ssc_req</span><span class="o">-&gt;</span><span class="n">clk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clk_id</span><span class="p">;</span>
+<span class="w">    </span><span class="n">set_ssc_req</span><span class="o">-&gt;</span><span class="n">modfreq_hz</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">modfreq_hz</span><span class="p">;</span>
+<span class="w">    </span><span class="n">set_ssc_req</span><span class="o">-&gt;</span><span class="n">mod_depth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mod_div</span><span class="p">;</span>
+<span class="w">    </span><span class="n">set_ssc_req</span><span class="o">-&gt;</span><span class="n">spread_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spread_type</span><span class="p">;</span>
+<span class="w">    </span><span class="n">set_ssc_req</span><span class="o">-&gt;</span><span class="n">enable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">send_receive_with_timeout</span><span class="p">(</span><span class="n">MSG_QUEUE_NONSEC_HIGH_TX</span><span class="p">,</span>
+<span class="w">                                    </span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">msg_data</span><span class="p">,</span>
+<span class="w">                                    </span><span class="k">sizeof</span><span class="p">(</span><span class="n">msg_data</span><span class="p">),</span>
+<span class="w">                                    </span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">msg_data</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">msg_data</span><span class="p">));</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="p">(</span><span class="n">hdr</span><span class="o">-&gt;</span><span class="n">flags</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">MSG_FLAG_ACK</span><span class="p">))</span>
+<span class="w">            </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">ENODEV</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">memset</span><span class="p">(</span><span class="n">msg_data</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">msg_data</span><span class="p">));</span>
+<span class="w">    </span><span class="n">hdr</span><span class="o">-&gt;</span><span class="n">host</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x01</span><span class="p">;</span>
+<span class="w">    </span><span class="n">hdr</span><span class="o">-&gt;</span><span class="n">flags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MSG_FLAG_AOP</span><span class="p">;</span>
+<span class="w">    </span><span class="n">hdr</span><span class="o">-&gt;</span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MSG_GET_CLOCK_SSC</span><span class="p">;</span>
+<span class="w">    </span><span class="n">get_ssc_req</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">msg_get_ssc_req</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="n">hdr</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">    </span><span class="n">get_ssc_req</span><span class="o">-&gt;</span><span class="n">device</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">device_id</span><span class="p">;</span>
+<span class="w">    </span><span class="n">get_ssc_req</span><span class="o">-&gt;</span><span class="n">clk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clk_id</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">send_receive_with_timeout</span><span class="p">(</span><span class="n">MSG_QUEUE_NONSEC_HIGH_TX</span><span class="p">,</span>
+<span class="w">                                    </span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">msg_data</span><span class="p">,</span>
+<span class="w">                                    </span><span class="k">sizeof</span><span class="p">(</span><span class="n">msg_data</span><span class="p">),</span>
+<span class="w">                                    </span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">msg_data</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">msg_data</span><span class="p">));</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="p">(</span><span class="n">hdr</span><span class="o">-&gt;</span><span class="n">flags</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">MSG_FLAG_ACK</span><span class="p">))</span>
+<span class="w">            </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">ENODEV</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">get_ssc_resp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">msg_get_ssc_resp</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="n">hdr</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Set SSC configuration: &quot;</span><span class="p">);</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Enable: &quot;</span><span class="p">);</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">get_ssc_resp</span><span class="o">-&gt;</span><span class="n">enable</span><span class="p">)</span><span class="w"> </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;True&quot;</span><span class="p">);</span>
+<span class="w">            </span><span class="k">else</span><span class="w"> </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;False&quot;</span><span class="p">);</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;, &quot;</span><span class="p">);</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Modulation Frequency: &quot;</span><span class="p">);</span>
+<span class="w">            </span><span class="n">print_freq</span><span class="p">(</span><span class="n">get_ssc_resp</span><span class="o">-&gt;</span><span class="n">modfreq_hz</span><span class="p">);</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;, &quot;</span><span class="p">);</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Modulation Divider: %u.%u&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">get_ssc_resp</span><span class="o">-&gt;</span><span class="n">mod_depth</span><span class="o">/</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="n">get_ssc_resp</span><span class="o">-&gt;</span><span class="n">mod_depth</span><span class="o">%</span><span class="mi">100</span><span class="p">);</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;, &quot;</span><span class="p">);</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Spread: &quot;</span><span class="p">);</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">get_ssc_resp</span><span class="o">-&gt;</span><span class="n">spread_type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Center&quot;</span><span class="p">);</span>
+<span class="w">            </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">get_ssc_resp</span><span class="o">-&gt;</span><span class="n">spread_type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Down&quot;</span><span class="p">);</span>
+<span class="w">            </span><span class="k">else</span><span class="w"> </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Unknown&quot;</span><span class="p">);</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span>
+
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="mi">1</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">get_ssc_resp</span><span class="o">-&gt;</span><span class="n">enable</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="n">spread_type</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">get_ssc_resp</span><span class="o">-&gt;</span><span class="n">spread_type</span><span class="p">))</span>
+<span class="w">                    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="n">EINVAL</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="important-notes">
+<h3>Important Notes<a class="headerlink" href="#important-notes" title="Permalink to this headline">¶</a></h3>
+<ol class="arabic simple">
+<li><strong>Clock must be enabled</strong>: SSC can only be configured or queried when the clock is enabled.</li>
+<li><strong>Hardware support required</strong>: The clock must have SSC support in hardware. Check the CLK_DATA_FLAG_ALLOW_SSC_CHANGE flag in the clock data.</li>
+<li><strong>PLL clocks only</strong>: Typically, only PLL output clocks support SSC configuration.</li>
+<li><strong>Frequency deviation</strong>: The actual clock frequency will deviate slightly from nominal when SSC is enabled. Account for this in timing-sensitive applications.</li>
+<li><strong>EMI vs Accuracy trade-off</strong>: Higher modulation depth provides better EMI reduction but increases clock jitter. Choose values appropriate for your application.</li>
+<li><strong>Error handling</strong>: The message will return NACK if:<ul>
+<li>Clock is not enabled</li>
+<li>Hardware does not support SSC</li>
+<li>Parameters are out of range</li>
+<li>Driver does not support SSC</li>
+</ul>
+</li>
+</ol>
+</div>
+</div>
+<div class="section" id="tisci-msg-set-freq">
+<span id="pm-clocks-msg-set-freq"></span><h2>TISCI_MSG_SET_FREQ<a class="headerlink" href="#tisci-msg-set-freq" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="id24">
+<h3>Objective<a class="headerlink" href="#id24" title="Permalink to this headline">¶</a></h3>
+<p>Setup a clock frequency for a hardware block’s clock.</p>
+</div>
+<div class="section" id="id25">
+<h3>Usage<a class="headerlink" href="#id25" title="Permalink to this headline">¶</a></h3>
 <table border="1" class="docutils">
 <colgroup>
 <col width="75%" />
@@ -881,12 +1245,12 @@ clock is disabled.</p>
 <p>Calling set frequency on clock outputs from the SoC pseudo-device will function
 similarly to setting the clock frequency on a device.</p>
 </div>
-<div class="section" id="id18">
-<h3>Message ID<a class="headerlink" href="#id18" title="Permalink to this headline">¶</a></h3>
+<div class="section" id="id26">
+<h3>Message ID<a class="headerlink" href="#id26" title="Permalink to this headline">¶</a></h3>
 <p><code class="docutils literal"><span class="pre">TISCI_MSG_SET_FREQ</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(0x010cU)</span></code></p>
 </div>
-<div class="section" id="id19">
-<h3>Message Data Structures<a class="headerlink" href="#id19" title="Permalink to this headline">¶</a></h3>
+<div class="section" id="id27">
+<h3>Message Data Structures<a class="headerlink" href="#id27" title="Permalink to this headline">¶</a></h3>
 <p><p><strong>struct tisci_msg_set_freq_req</strong></p>
 <p>Set the desired frequency for a clock.</p>
 <table border="1" class="docutils">
@@ -975,12 +1339,12 @@ similarly to setting the clock frequency on a device.</p>
 </div>
 <div class="section" id="tisci-msg-query-freq">
 <span id="pm-clocks-msg-query-freq"></span><h2>TISCI_MSG_QUERY_FREQ<a class="headerlink" href="#tisci-msg-query-freq" title="Permalink to this headline">¶</a></h2>
-<div class="section" id="id20">
-<h3>Objective<a class="headerlink" href="#id20" title="Permalink to this headline">¶</a></h3>
+<div class="section" id="id28">
+<h3>Objective<a class="headerlink" href="#id28" title="Permalink to this headline">¶</a></h3>
 <p>Query to find closest match possible for a target frequency.</p>
 </div>
-<div class="section" id="id21">
-<h3>Usage<a class="headerlink" href="#id21" title="Permalink to this headline">¶</a></h3>
+<div class="section" id="id29">
+<h3>Usage<a class="headerlink" href="#id29" title="Permalink to this headline">¶</a></h3>
 <table border="1" class="docutils">
 <colgroup>
 <col width="75%" />
@@ -1003,12 +1367,12 @@ possible that another processing entity might change the configuration after
 one entity has queried for best match capability. Only a SET_CLOCK_FREQ will
 guarantee the frequency is configured.</p>
 </div>
-<div class="section" id="id22">
-<h3>Message ID<a class="headerlink" href="#id22" title="Permalink to this headline">¶</a></h3>
+<div class="section" id="id30">
+<h3>Message ID<a class="headerlink" href="#id30" title="Permalink to this headline">¶</a></h3>
 <p><code class="docutils literal"><span class="pre">TISCI_MSG_QUERY_FREQ</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(0x010dU)</span></code></p>
 </div>
-<div class="section" id="id23">
-<h3>Message Data Structures<a class="headerlink" href="#id23" title="Permalink to this headline">¶</a></h3>
+<div class="section" id="id31">
+<h3>Message Data Structures<a class="headerlink" href="#id31" title="Permalink to this headline">¶</a></h3>
 <p><p><strong>struct tisci_msg_query_freq_req</strong></p>
 <p>Determine the result of a hypothetical set frequency operation.</p>
 <table border="1" class="docutils">
@@ -1091,12 +1455,12 @@ guarantee the frequency is configured.</p>
 </div>
 <div class="section" id="tisci-msg-get-freq">
 <span id="pm-clocks-msg-get-freq"></span><h2>TISCI_MSG_GET_FREQ<a class="headerlink" href="#tisci-msg-get-freq" title="Permalink to this headline">¶</a></h2>
-<div class="section" id="id24">
-<h3>Objective<a class="headerlink" href="#id24" title="Permalink to this headline">¶</a></h3>
+<div class="section" id="id32">
+<h3>Objective<a class="headerlink" href="#id32" title="Permalink to this headline">¶</a></h3>
 <p>Get the clock frequency of a specific clock which belongs to a hardware block.</p>
 </div>
-<div class="section" id="id25">
-<h3>Usage<a class="headerlink" href="#id25" title="Permalink to this headline">¶</a></h3>
+<div class="section" id="id33">
+<h3>Usage<a class="headerlink" href="#id33" title="Permalink to this headline">¶</a></h3>
 <table border="1" class="docutils">
 <colgroup>
 <col width="75%" />
@@ -1115,12 +1479,12 @@ guarantee the frequency is configured.</p>
 controlling the hardware block requires to know the input clock frequency for
 configuring internal dividers / multipliers as required.</p>
 </div>
-<div class="section" id="id26">
-<h3>Message ID<a class="headerlink" href="#id26" title="Permalink to this headline">¶</a></h3>
+<div class="section" id="id34">
+<h3>Message ID<a class="headerlink" href="#id34" title="Permalink to this headline">¶</a></h3>
 <p><code class="docutils literal"><span class="pre">TISCI_MSG_GET_FREQ</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(0x010eU)</span></code></p>
 </div>
-<div class="section" id="id27">
-<h3>Message Data Structures<a class="headerlink" href="#id27" title="Permalink to this headline">¶</a></h3>
+<div class="section" id="id35">
+<h3>Message Data Structures<a class="headerlink" href="#id35" title="Permalink to this headline">¶</a></h3>
 <p><p><strong>struct tisci_msg_get_freq_req</strong></p>
 <p>Get the current frequency of a device’s clock</p>
 <table border="1" class="docutils">
@@ -1547,7 +1911,7 @@ right multiplexer parent is as below:</p>
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'11.02.02',
+            VERSION:'11.02.06',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true

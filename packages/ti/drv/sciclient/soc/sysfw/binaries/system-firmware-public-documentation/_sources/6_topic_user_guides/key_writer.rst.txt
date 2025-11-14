@@ -53,7 +53,7 @@ Customer key information is encrypted into x509 certificate extension fields. A 
 fields that OTP keywriter supports, can be found :ref:`here <keywriter_supported_fields>`.
 
 .. figure:: ../img/sec/key_writer/hsfs_to_hsse_conversion.png
-  :width: 100%
+  :width: 50%
 
 
 .. _keywriter_cert_gen_procedure:
@@ -64,7 +64,7 @@ Procedure
 The following figure illustrates the procedure to be followed to generate the required x509 certifcate for key writing.
 
 .. figure:: ../img/sec/key_writer/key_writer_procedure.png
-  :width: 100%
+  :width: 50%
 
 #. OEM generates a random 256-bit number to be used as an AES encryption key for
    protecting the OTP extension data.
@@ -82,15 +82,17 @@ The following figure illustrates the procedure to be followed to generate the re
 #. All of the extensions from steps 1-3 are combined into a X.509 configuration which
    is used to generate and sign a certificate with the SMPK.
 
-.. Note::
-
-    The SMPK Hash and the BMPK Hash are computed using SHA-512 Algorithm to hash the corresponding 
-    Public keys in DER format. 
-
 #. This X509 config is sigend using SMPK (private).
 
 #. (Optional) If the OEM chooses to write BMPK/BMEK fields, the X509 config from step 5
    needs to be signed using BMPK (private).
+
+.. Note::
+
+    * The SMPK Hash and the BMPK Hash are computed using SHA-512 Algorithm to hash the corresponding
+      public keys in DER format
+    * The TI FEK and keywriter firmware should be used from the same Keywriter package
+
 
 .. _keywriter_supported_fields:
 

@@ -24,6 +24,10 @@ Clock configuration and control APIs
 +------------------+--------------------------------------------+
 | 0x0104           | :ref:`pm_clocks_msg_get_num_clock_parents` |
 +------------------+--------------------------------------------+
+| 0x010a           | :ref:`pm_clocks_msg_set_clock_ssc`         |
++------------------+--------------------------------------------+
+| 0x010b           | :ref:`pm_clocks_msg_get_clock_ssc`         |
++------------------+--------------------------------------------+
 | 0x010c           | :ref:`pm_clocks_msg_set_freq`              |
 +------------------+--------------------------------------------+
 | 0x010d           | :ref:`pm_clocks_msg_query_freq`            |
@@ -35,9 +39,6 @@ Clock configuration and control APIs
    Reference :ref:`pub_soc_family_doc` to see clock IDs and device IDs for
    your SoC.
 
-.. note::
-   The Spread Spectrum Clocking (SSC) controls are not yet available in the system firmware.
-
 Macros Used in this Document
 ----------------------------
 
@@ -46,10 +47,12 @@ Macros Used in this Document
 .. sysfwapimacro:: TISCI_MSG_VALUE_CLOCK_SW_STATE_REQ
 .. sysfwapimacro:: TISCI_MSG_VALUE_CLOCK_HW_STATE_NOT_READY
 .. sysfwapimacro:: TISCI_MSG_VALUE_CLOCK_HW_STATE_READY
-.. sysfwapimacro:: TISCI_MSG_FLAG_CLOCK_ALLOW_SSC
+.. sysfwapimacro:: TISCI_MSG_VALUE_CLOCK_SSC_SPREAD_DOWN
+.. sysfwapimacro:: TISCI_MSG_VALUE_CLOCK_SSC_SPREAD_CENTER
 .. sysfwapimacro:: TISCI_MSG_FLAG_CLOCK_ALLOW_FREQ_CHANGE
 .. sysfwapimacro:: TISCI_MSG_FLAG_CLOCK_INPUT_TERM
 .. sysfwapimacro:: TISCI_MSG_FLAG_CLOCK_SSC_ACTIVE
+
 
 Large Clock Index Compatibility
 -------------------------------
@@ -272,6 +275,223 @@ Message Data Structures
 .. sysfwapistruct:: tisci_msg_get_num_clock_parents_req
 
 .. sysfwapistruct:: tisci_msg_get_num_clock_parents_resp
+
+.. _pm_clocks_msg_set_clock_ssc:
+
+TISCI_MSG_SET_CLOCK_SSC
+========================
+
+Objective
+---------
+
+Configure spread spectrum clocking (SSC) for a specific clock.
+
+Usage
+-----
+
++------------------------+--------+
+| **Message Type**       | Normal |
++------------------------+--------+
+| **Secure Queue Only?** | No     |
++------------------------+--------+
+
+This message configures spread spectrum clocking for a clock with the desired
+modulation frequency, spread type, and modulation depth. SSC can only be
+enabled on clocks that have SSC support in the hardware. This message will
+fail if SSC is not supported by the hardware or if the clock is not enabled.
+
+Spread Spectrum Clocking (SSC) is a technique used to reduce electromagnetic
+interference (EMI) by modulating the clock frequency slightly. The clock
+frequency varies within a controlled range around the nominal frequency.
+
+.. note::
+   SSC support is available only for display PLL on the following SoCs: AM62x, AM62Ax, AM62Px.
+
+Message ID
+----------
+
+.. sysfwapimacro:: TISCI_MSG_SET_CLOCK_SSC
+
+Message Data Structures
+-----------------------
+
+.. sysfwapistruct:: tisci_msg_set_clock_ssc_req
+
+.. sysfwapistruct:: tisci_msg_set_clock_ssc_resp
+
+.. _pm_clocks_msg_get_clock_ssc:
+
+TISCI_MSG_GET_CLOCK_SSC
+========================
+
+Objective
+---------
+
+Get the current spread spectrum clocking (SSC) configuration for a specific clock.
+
+Usage
+-----
+
++------------------------+--------+
+| **Message Type**       | Normal |
++------------------------+--------+
+| **Secure Queue Only?** | No     |
++------------------------+--------+
+
+This message retrieves the current SSC settings for a clock, including the
+modulation frequency, modulation depth, spread type, and enable state. This
+message will only succeed if the clock is currently enabled and has SSC
+support in the hardware.
+
+Message ID
+----------
+
+.. sysfwapimacro:: TISCI_MSG_GET_CLOCK_SSC
+
+Message Data Structures
+-----------------------
+
+.. sysfwapistruct:: tisci_msg_get_clock_ssc_req
+
+.. sysfwapistruct:: tisci_msg_get_clock_ssc_resp
+
+Spread Spectrum Clocking Configuration Example
+===============================================
+
+An example sequence for configuring SSC for a PLL clock is given below.
+
+Input Parameters
+----------------
+
+- ``device_id``: Refer to the :doc:`../../5_soc_doc/am65x/devices`
+- ``clk_id``: Refer to the :doc:`../../5_soc_doc/am65x/clocks`. Choose the Ids which support SSC in hardware
+- ``modfreq_hz``: Modulation frequency in Hz
+
+  - Minimum: 32,000 Hz (32 kHz)
+  - Maximum: fREFCLK / 200
+
+- ``mod_depth``: Modulation depth in permyriad (1/10,000)
+
+  - Minimum: 10 (0.1%)
+  - Maximum: 310 (3.1%)
+  - Adjustable in increments of 10 (0.1%)
+
+- ``spread_type``: Type of spread spectrum
+
+  - 1 = Center spread (frequency varies ±mod_depth/2 around nominal)
+  - 3 = Down spread (frequency varies from nominal down by mod_depth)
+  - Down spread (3) is commonly used for compatibility with specifications that don't allow over-clocking
+
+- ``enable``: Enable or disable SSC
+
+  - 0 = Disable SSC
+  - 1 = Enable SSC
+
+The simplified sequence of operations is as below:
+
+.. code-block:: c
+
+    /* Allocate space for the messages */
+    u32 tisci_msg_data[13];
+    /* Pointer to the header */
+    struct tisci_header *hdr = (struct tisci_header *) tisci_msg_data;
+    struct tisci_msg_set_clock_ssc_req *set_ssc_req;
+    struct tisci_msg_set_clock_ssc_resp *set_ssc_resp;
+    struct tisci_msg_get_clock_ssc_req *get_ssc_req;
+    struct tisci_msg_get_clock_ssc_resp *get_ssc_resp;
+    int ret = 0;
+
+    printf("Sending SSC Configuration: ");
+	printf("Enable: True");
+	printf(", ");
+	printf("Modulation Frequency: ");
+	print_freq(modfreq_hz);
+	printf(", ");
+	printf("Modulation Divider: %u.%u", mod_div/100, mod_div%100);
+	printf(", ");
+	printf("Spread: ");
+	if (spread_type == 1) printf("Center");
+	if (spread_type == 3) printf("Down");
+	printf("\n");
+
+	memset(msg_data, 0, sizeof(msg_data));
+	hdr->host = 0x01;
+	hdr->flags = MSG_FLAG_AOP;
+	hdr->type = MSG_SET_CLOCK_SSC;
+	set_ssc_req = (struct msg_set_ssc_req *) (hdr + 1);
+	set_ssc_req->device = device_id;
+	set_ssc_req->clk = clk_id;
+	set_ssc_req->modfreq_hz = modfreq_hz;
+	set_ssc_req->mod_depth = mod_div;
+	set_ssc_req->spread_type = spread_type;
+	set_ssc_req->enable = 1;
+	
+	ret = send_receive_with_timeout(MSG_QUEUE_NONSEC_HIGH_TX,
+					(void *)msg_data,
+					sizeof(msg_data),
+					(void *)msg_data, sizeof(msg_data));
+
+	if (ret == 0 && !(hdr->flags & MSG_FLAG_ACK))
+		ret = -ENODEV;
+
+	if (ret < 0)
+		return ret;
+
+	memset(msg_data, 0, sizeof(msg_data));
+	hdr->host = 0x01;
+	hdr->flags = MSG_FLAG_AOP;
+	hdr->type = MSG_GET_CLOCK_SSC;
+	get_ssc_req = (struct msg_get_ssc_req *) (hdr + 1);
+	get_ssc_req->device = device_id;
+	get_ssc_req->clk = clk_id;
+
+	ret = send_receive_with_timeout(MSG_QUEUE_NONSEC_HIGH_TX,
+					(void *)msg_data,
+					sizeof(msg_data),
+					(void *)msg_data, sizeof(msg_data));
+
+	if (ret == 0 && !(hdr->flags & MSG_FLAG_ACK))
+		ret = -ENODEV;
+
+	if (ret == 0) {
+		get_ssc_resp = (struct msg_get_ssc_resp *) (hdr + 1);
+		printf("Set SSC configuration: ");
+		printf("Enable: ");
+		if (get_ssc_resp->enable) printf("True");
+		else printf("False");
+		printf(", ");
+		printf("Modulation Frequency: ");
+		print_freq(get_ssc_resp->modfreq_hz);
+		printf(", ");
+		printf("Modulation Divider: %u.%u", get_ssc_resp->mod_depth/100, get_ssc_resp->mod_depth%100);
+		printf(", ");
+		printf("Spread: ");
+		if (get_ssc_resp->spread_type == 1) printf("Center");
+		else if (get_ssc_resp->spread_type == 3) printf("Down");
+		else printf("Unknown");
+		printf("\n");
+
+		if ((1 != get_ssc_resp->enable) || (spread_type != get_ssc_resp->spread_type))
+			ret = -EINVAL;
+	}
+	if (ret < 0)
+		return ret;
+
+
+Important Notes
+---------------
+
+1. **Clock must be enabled**: SSC can only be configured or queried when the clock is enabled.
+2. **Hardware support required**: The clock must have SSC support in hardware. Check the CLK_DATA_FLAG_ALLOW_SSC_CHANGE flag in the clock data.
+3. **PLL clocks only**: Typically, only PLL output clocks support SSC configuration.
+4. **Frequency deviation**: The actual clock frequency will deviate slightly from nominal when SSC is enabled. Account for this in timing-sensitive applications.
+5. **EMI vs Accuracy trade-off**: Higher modulation depth provides better EMI reduction but increases clock jitter. Choose values appropriate for your application.
+6. **Error handling**: The message will return NACK if:
+
+   - Clock is not enabled
+   - Hardware does not support SSC
+   - Parameters are out of range
+   - Driver does not support SSC
 
 .. _pm_clocks_msg_set_freq:
 

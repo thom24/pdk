@@ -16,6 +16,8 @@ There are three firewall API as listed below.
 +------------------+------------------------------------------------------------+-----------------+--------------------+
 | 0x9002           | :ref:`TISCI_MSG_CHANGE_FWL_OWNER <change-firewall-owner>`  | Yes             | Yes                |
 +------------------+------------------------------------------------------------+-----------------+--------------------+
+| 0x9046           | :ref:`TISCI_MSG_INIT_FWL_DEVGRP <set-firewall-devgrp>`     | Yes             | Yes                |
++------------------+------------------------------------------------------------+-----------------+--------------------+
 
 Background Information
 ======================
@@ -120,3 +122,28 @@ TISCI Message ID
 
 .. sysfwapistruct:: tisci_msg_fwl_change_owner_info_resp
 
+.. _set-firewall-devgrp:
+
+TISCI_MSG_INIT_FWL_DEVGRP - Set all firewalls for a dev group
+-------------------------------------------------------------
+
+**Usage**:
+
++------------------------+--------+
+| **Message Type**       | Normal |
++------------------------+--------+
+| **Secure Queue Only?** | No     |
++------------------------+--------+
+
+TISCI Message ID
+----------------
+
+.. sysfwapimacro:: TISCI_MSG_INIT_FWL_DEVGRP
+
+.. sysfwapistruct:: tisci_msg_init_fwl_devgrp_req
+
+.. note::
+   This message allows to initialize/reinitialize the firewalls 
+   for a specific dev group (power domain). Currently this service 
+   only supports initializing the main domain firewalls (SOC_DEVGRP_MAIN).
+   This service is only supported on Jacinto (J7) devices.

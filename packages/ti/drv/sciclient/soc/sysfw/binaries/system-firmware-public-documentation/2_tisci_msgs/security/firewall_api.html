@@ -79,7 +79,7 @@
             
             
               <div class="version">
-                11.02.02
+                11.02.06
               </div>
             
           
@@ -212,6 +212,11 @@ There are three firewall API as listed below.</p>
 </tr>
 <tr class="row-even"><td>0x9002</td>
 <td><a class="reference internal" href="#change-firewall-owner"><span class="std std-ref">TISCI_MSG_CHANGE_FWL_OWNER</span></a></td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr class="row-odd"><td>0x9046</td>
+<td><a class="reference internal" href="#set-firewall-devgrp"><span class="std std-ref">TISCI_MSG_INIT_FWL_DEVGRP</span></a></td>
 <td>Yes</td>
 <td>Yes</td>
 </tr>
@@ -555,6 +560,63 @@ in the permissions field of <a class="reference internal" href="#set-firewall-re
 </table>
 </p>
 </div>
+<div class="section" id="tisci-msg-init-fwl-devgrp-set-all-firewalls-for-a-dev-group">
+<span id="set-firewall-devgrp"></span><h3>TISCI_MSG_INIT_FWL_DEVGRP - Set all firewalls for a dev group<a class="headerlink" href="#tisci-msg-init-fwl-devgrp-set-all-firewalls-for-a-dev-group" title="Permalink to this headline">¶</a></h3>
+<p><strong>Usage</strong>:</p>
+<table border="1" class="docutils">
+<colgroup>
+<col width="75%" />
+<col width="25%" />
+</colgroup>
+<tbody valign="top">
+<tr class="row-odd"><td><strong>Message Type</strong></td>
+<td>Normal</td>
+</tr>
+<tr class="row-even"><td><strong>Secure Queue Only?</strong></td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="id3">
+<h3>TISCI Message ID<a class="headerlink" href="#id3" title="Permalink to this headline">¶</a></h3>
+<p><p><code class="docutils literal"><span class="pre">TISCI_MSG_INIT_FWL_DEVGRP</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(0x9046U)</span></code></p>
+<p>Message to intialize all the firewalls for a specific dev group</p>
+</p>
+<p><p><strong>struct tisci_msg_init_fwl_devgrp_req</strong></p>
+<table border="1" class="docutils">
+<colgroup>
+<col width="23%" />
+<col width="38%" />
+<col width="39%" />
+</colgroup>
+<thead valign="bottom">
+<tr class="row-odd"><th class="head">Parameter</th>
+<th class="head">Type</th>
+<th class="head">Description</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr class="row-even"><td>hdr</td>
+<td>struct tisci_header</td>
+<td>Common TI-SCI header</td>
+</tr>
+<tr class="row-odd"><td>dgrp</td>
+<td>u32</td>
+<td>The devgroup number.</td>
+</tr>
+</tbody>
+</table>
+<p>Message structure for devgroup set message TISCI_MSG_INIT_FWL_DEVGRP</p>
+</p>
+<div class="admonition note">
+<p class="first admonition-title">Note</p>
+<p class="last">This message allows to initialize/reinitialize the firewalls
+for a specific dev group (power domain). Currently this service
+only supports initializing the main domain firewalls (SOC_DEVGRP_MAIN).
+This service is only supported on Jacinto (J7) devices.</p>
+</div>
+</div>
 </div>
 </div>
 
@@ -599,7 +661,7 @@ in the permissions field of <a class="reference internal" href="#set-firewall-re
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'../../',
-            VERSION:'11.02.02',
+            VERSION:'11.02.06',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true

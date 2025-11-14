@@ -86,9 +86,13 @@ Device configuration and control APIs
 | 0x030F           | :ref:`lpm_msg_lpm_encrypt`                 | j7200, j784s4                |
 +------------------+--------------------------------------------+------------------------------+
 | 0x0310           | :ref:`lpm_msg_lpm_decrypt`                 | j7200, j784s4                |
-+------------------+--------------------------------------------+------------------------------+   
++------------------+--------------------------------------------+------------------------------+
 | 0x0311           | :ref:`pm_lpm_msg_lpm_abort`                | am62x, am62ax, am62px, am62lx|
-+------------------+--------------------------------------------+------------------------------+ 
++------------------+--------------------------------------------+------------------------------+
+| 0x0312           | :ref:`pm_lpm_msg_get_suspend_initiator`    | j7200, j784s4                |
++------------------+--------------------------------------------+------------------------------+
+| 0x0313           | :ref:`lpm_msg_lpm_save_addr`               | j7200, j784s4                |
++------------------+--------------------------------------------+------------------------------+
 
 Macros Used in this Document
 ----------------------------
@@ -601,6 +605,70 @@ Message Data Structures
 
 .. sysfwapistruct:: tisci_msg_lpm_abort_resp
 
+.. _pm_lpm_msg_get_suspend_initiator:
+
+TISCI_MSG_GET_SUSPEND_INITIATOR
+===============================
+
+Objective
+----------
+
+Get the CPU id of the host which is initiating the system suspend.
+
+Usage
+-----
+
++------------------------+--------+
+| **Message Type**       | Normal |
++------------------------+--------+
+| **Secure Queue Only?** | No     |
++------------------------+--------+
+
+TISCI Message ID
+----------------
+
+.. sysfwapimacro:: TISCI_MSG_GET_SUSPEND_INITIATOR
+
+Message Data Structures
+-----------------------
+
+.. sysfwapistruct:: tisci_msg_get_suspend_initiator_req
+
+.. sysfwapistruct:: tisci_msg_get_suspend_initiator_resp
+
+.. _lpm_msg_lpm_save_addr:
+
+TISCI_MSG_LPM_SAVE_ADDR
+=======================
+
+Objective
+----------
+
+Save the DDR address in TIFS used to store the context and lpm address info.
+
+Usage
+-----
+
++------------------------+--------+
+| **Message Type**       | Normal |
++------------------------+--------+
+| **Secure Queue Only?** | Yes    |
++------------------------+--------+
+
+TISCI Message ID
+----------------
+
+.. sysfwapimacro:: TISCI_MSG_LPM_SAVE_ADDR
+
+Message Data Structures
+-----------------------
+
+.. sysfwapistruct:: tisci_msg_lpm_save_ctx_addr_req
+
+.. sysfwapistruct:: tisci_msg_lpm_save_ctx_addr_resp
+
+
+
 .. _lpm_msg_lpm_encrypt:
 
 TISCI_MSG_LPM_ENCRYPT
@@ -629,7 +697,7 @@ TISCI Message ID
 Message Data Structures
 -----------------------
 
-.. sysfwapistruct:: tisci_msg_enc_req
+.. sysfwapistruct:: tisci_msg_enc_req_atf
 
 .. sysfwapistruct:: tisci_msg_enc_resp
 
@@ -662,6 +730,6 @@ TISCI Message ID
 Message Data Structures
 -----------------------
 
-.. sysfwapistruct:: tisci_msg_dec_req
+.. sysfwapistruct:: tisci_msg_dec_req_atf
 
 .. sysfwapistruct:: tisci_msg_dec_resp

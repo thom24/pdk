@@ -5648,6 +5648,22 @@ Following is a mapping of Clocks IDs to function:
 |          1 | DEV_WKUP_PSC0_SLOW_CLK | Input clock |
 +------------+------------------------+-------------+
 
+.. _soc_doc_am275x_public_clks_wkup_psramecc_ret0:
+
+
+Clocks for WKUP_PSRAMECC_RET0 Device
+------------------------------------
+
+Device: :ref:`AM275X_DEV_WKUP_PSRAMECC_RET0 <soc_doc_am275x_public_devices_desc_device_list>` (ID = 340)
+
+Following is a mapping of Clocks IDs to function:
+
++------------+--------------------------------+-------------+
+|   Clock ID | Name                           | Function    |
++============+================================+=============+
+|          0 | DEV_WKUP_PSRAMECC_RET0_CLK_CLK | Input clock |
++------------+--------------------------------+-------------+
+
 .. _soc_doc_am275x_public_clks_wkup_r5fss0:
 
 

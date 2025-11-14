@@ -10,12 +10,6 @@ Boot Mode Fuse Writer TISCI Description
 
 This chapter provides information on  |sysfw| API for Boot Mode Writer Service. The available APIs are listed below.
 
-+------------------+-------------------------------------------------+--------------------+--------------------+
-| TISCI Message ID |                        Message Name             | Available in HS-FS | Available in HS-SE |
-+==================+=================================================+====================+====================+
-| 0x9044           | :ref:`TISCI_MSG_SET_OTP_BOOT_MODE <bm_set_bm>`  | YES                | YES                |
-+------------------+-------------------------------------------------+--------------------+--------------------+
-
 
 API Description
 ===============
