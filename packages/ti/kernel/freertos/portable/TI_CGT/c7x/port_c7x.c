@@ -637,6 +637,15 @@ void vApplicationIdleHook( void )
     vApplicationLoadHook();
 #endif
 
+   /* Errata fix : CPU BP Misprediction Corrupts IDLE Handshake with PMC
+    * Disable Branch Prediction
+    */ 
+    __BPCR = 0x1;
+
+    asm(" IDLE ");
+
+   /* Enable Branch Prediction */
+    __BPCR = 0x0;
 }
 
 /*****************************************************************************/
