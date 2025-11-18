@@ -160,7 +160,7 @@ uint32_t SBL_IsAuthReq(void)
 
     return retVal;
 }
-
+uint16_t gCertLengthPm = 0;
 #ifndef SBL_SKIP_SYSFW_INIT
 Sciclient_BoardCfgPrms_t sblBoardCfgPrms = {0};
 Sciclient_BoardCfgPrms_t sblBoardCfgPmPrms = {0};
@@ -249,6 +249,7 @@ void SBL_SciclientBoardCfgPm(uint32_t devGroup, Sciclient_DefaultBoardCfgInfo_t 
     {
         UART_stdioDeInit();
     }
+    gCertLengthPm = boardcfgRmFindCertSize((uint32_t*)boardCfgInfo->boardCfgLowPm);
     CSL_armR5PmuSetCntr(CSL_ARM_R5_PMU_CYCLE_COUNTER_NUM, CNTR_RELOAD_VALUE);
     SBL_ADD_PROFILE_POINT;
     sblBoardCfgPmPrms.boardConfigLow = (uint32_t)boardCfgInfo->boardCfgLowPm;
@@ -578,7 +579,7 @@ static int32_t Sciclient_setBoardConfigHeader ()
     {
         .boardConfigLow = (uint32_t)SCISERVER_BOARDCONFIG_DATA_ADDR,
         .boardConfigHigh = 0U,
-        .boardConfigSize = (uint16_t)SCICLIENT_BOARDCFG_PM_SIZE_IN_BYTES,
+        .boardConfigSize = (uint16_t)SCICLIENT_BOARDCFG_PM_SIZE_IN_BYTES - gCertLengthPm,
         .devGrp = DEVGRP_ALL
     };
     Sciclient_BoardCfgPrms_t boardCfgPrms_rm =
@@ -606,7 +607,7 @@ static int32_t Sciclient_setBoardConfigHeader ()
             SBL_log(SBL_LOG_MIN,"SCISERVER Board Configuration header population... ");
             SBL_log(SBL_LOG_MIN,"FAILED\n");
         }
-        memcpy((void *)boardCfgPrms_pm.boardConfigLow, (void *) sblBoardCfgPmPrms.boardConfigLow, SCICLIENT_BOARDCFG_PM_SIZE_IN_BYTES);
+        memcpy((void *)boardCfgPrms_pm.boardConfigLow, (void *) sblBoardCfgPmPrms.boardConfigLow, SCICLIENT_BOARDCFG_PM_SIZE_IN_BYTES - gCertLengthPm);
         memcpy((void *)boardCfgPrms_rm.boardConfigLow, (void *) sblBoardCfgRmPrms.boardConfigLow, SCICLIENT_BOARDCFG_RM_SIZE_IN_BYTES - gCertLength);
     }
     else
