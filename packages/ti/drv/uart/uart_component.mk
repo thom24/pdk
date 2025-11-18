@@ -433,17 +433,9 @@ export UART_BasicExample_mcu_routetest_CORE_DEPENDENCY = no
 export UART_BasicExample_mcu_routetest_MAKEFILE = -f makefile BUILD_OS_TYPE=baremetal
 UART_BasicExample_mcu_routetest_PKG_LIST = UART_BasicExample_mcu_routetest
 UART_BasicExample_mcu_routetest_INCLUDE = $(UART_BasicExample_mcu_routetest_PATH)
-export UART_BasicExample_mcu_routetest_BOARDLIST = $(drvuart_BOARDLIST)
-ifeq ($(SOC),$(filter $(SOC), j721e))
-export UART_BasicExample_mcu_routetest_$(SOC)_CORELIST = $(drvuart_$(SOC)_CORELISTARM)
-else
-export UART_BasicExample_mcu_routetest_$(SOC)_CORELIST = $(drvuart_$(SOC)_CORELIST)
-endif
-ifeq ($(SOC),$(filter $(SOC), j721e))
+export UART_BasicExample_mcu_routetest_BOARDLIST = j721e_evm
+export UART_BasicExample_mcu_routetest_$(SOC)_CORELIST = mcu1_0
 export UART_BasicExample_mcu_routetest_SBL_APPIMAGEGEN = yes
-else
-export UART_BasicExample_mcu_routetest_SBL_APPIMAGEGEN = no
-endif
 
 
 export drvuart_LIB_LIST
