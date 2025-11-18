@@ -190,7 +190,9 @@ typedef struct {
 
 static int32_t board_config_pm_handler(uint32_t *msg_recv);
 __attribute__((optnone)) static uint16_t boardcfgRmFindCertSize(uint32_t *msg);
+__attribute__((optnone)) static uint16_t boardcfgPmFindCertSize(uint32_t *msg);
 static int32_t boardcfg_RmAdjustReq(uint32_t *msg, uint16_t adjSize);
+static int32_t boardcfg_PmAdjustReq(uint32_t *msg, uint16_t adjSize);
 static int32_t Sciclient_queryFwCapsHandler(const uint32_t reqFlags, void *tx_msg);
 
 /* ========================================================================== */
@@ -286,6 +288,43 @@ int32_t Sciclient_service (const Sciclient_ReqPrm_t *pReqPrm,
             #if defined(SOC_J7200) || defined(SOC_J784S4) || defined(SOC_J742S2)
             case TISCI_MSG_LPM_WAKE_REASON:
             #endif
+                if (msgType == TISCI_MSG_BOARD_CONFIG_PM)
+                {
+                    /* If PM boardcfg has a certificate, find the length */
+                    adjSize = boardcfgPmFindCertSize((uint32_t *)pReqPrm->pReqPayload);
+
+                    Sciclient_printf("TISCI_MSG_BOARD_CONFIG_PM : PM boardcfg sent to TIFS before local processing\n");
+                    /* Send to TIFS */
+                    ret = Sciclient_serviceSecureProxy(pReqPrm, pRespPrm);
+
+                    if(CSL_PASS != ret)
+                    {
+                        Sciclient_printf("ERROR:: Sciclient_service: TIFS failed to process PM boardcfg\n");
+                    }
+
+                    if ((ret == CSL_PASS) &&
+                       ((pRespPrm->flags & TISCI_MSG_FLAG_ACK) == TISCI_MSG_FLAG_ACK))
+                    {
+                        /*
+                         * Invalidate the cache since TIFS will overwrite the memory
+                         * to replace the certificate.
+                         *
+                         * If the certificate is consumed, need to adjust the size
+                         * of the boardcfg request.
+                         *
+                         * If the certificate is not consumed (duplicate PM boardcfg
+                         * send), then the pointer to the boardcfg structure needs
+                         * to be advanced.
+                         */
+                        ret = boardcfg_PmAdjustReq((uint32_t *)pReqPrm->pReqPayload, adjSize);
+
+                        if(CSL_PASS != ret)
+                        {
+                            Sciclient_printf("ERROR:: Sciclient_service: Failed to adjust PM boardcfg ");
+                            Sciclient_printf("processed by DM for size adjustment\n");
+                        }
+                    }
+                }
                 memcpy(message, pReqPrm->pReqPayload, pReqPrm->reqPayloadSize);
                 Sciclient_printf("This request is releated to Power Management and will be processed by DM core\n");
                 ret = Sciclient_ProcessPmMessage(pReqPrm->flags, message);
@@ -885,6 +924,108 @@ __attribute__((optnone)) static uint16_t boardcfgRmFindCertSize(uint32_t *msg_re
           }
     }
     return (certSize);
+}
+
+__attribute__((optnone)) static uint16_t boardcfgPmFindCertSize(uint32_t *msg_recv)
+{
+    uint16_t cert_len = 0U;
+    uint16_t certSize = 0U;
+    uint8_t *cert_len_ptr = (uint8_t *)&cert_len;
+    uint8_t *x509_cert_ptr;
+
+    struct tisci_msg_board_config_pm_req *req =
+        (struct tisci_msg_board_config_pm_req *) msg_recv;
+
+    x509_cert_ptr = (uint8_t *)req->tisci_boardcfg_pmp_low;
+
+    if (*x509_cert_ptr != 0x30U)
+    {
+        /* The data does not contain a certificate - return */
+        certSize = 0U;
+    }
+    else
+    {
+        cert_len = *(x509_cert_ptr + 1);
+
+        /* If you need more than 2 bytes to store the cert length  */
+        /* it means that the cert length is greater than 64 Kbytes */
+        /* and we do not support it                                */
+        if ((cert_len > 0x80U) && (cert_len != 0x82U))
+        {
+            certSize = 0U;
+        }
+        else
+        {
+            if (cert_len == 0x82U)
+            {
+                *cert_len_ptr = *(x509_cert_ptr + 3);
+                *(cert_len_ptr + 1) = *(x509_cert_ptr + 2);
+
+                /* add current offset from start of x509 cert */
+                certSize = cert_len + 3U;
+            }
+            else
+            {
+                /* add current offset from start of x509 cert  */
+                /* if cert len was obtained from 2nd byte i.e. */
+                /* cert size is 127 bytes or less              */
+                certSize= cert_len + 1U;
+            }
+
+            /* certSize now contains the offset of the last byte */
+            /* of the cert from the ccert_start. To get the size */
+            /* of certificate, add 1                             */
+            certSize =  certSize + 1U;
+        }
+    }
+    return (certSize);
+}
+
+static int32_t boardcfg_PmAdjustReq(uint32_t *msg, uint16_t adjSize)
+{
+    int32_t r = CSL_PASS;
+    uint16_t newSize = 0U;
+    struct tisci_msg_board_config_pm_req *req =
+        (struct tisci_msg_board_config_pm_req *) msg;
+
+    /* If there was no certificate to begin with, do not adjust anything */
+    if (adjSize == 0U)
+    {
+        r = CSL_PASS;
+    }
+    else
+    {
+        /* Invalidate the cache */
+        CacheP_Inv((const void*) req->tisci_boardcfg_pmp_low,
+                   (req->tisci_boardcfg_pm_size));
+
+        /*
+         * See if there is still a certificate that needs to be compensated for (in
+         * case TIFS did not process this upon multiple requests for PM board cfg).
+         *
+         * If there is no certificate, then we adjust the size of the PM boardcfg
+         * request. If there is a certificate, it should match the size we retrieved
+         * earlier. Advance the base pointer. If the size does not match, then this
+         * is an error.
+         */
+        newSize = boardcfgPmFindCertSize(msg);
+
+        if (newSize == 0U)
+        {
+            req->tisci_boardcfg_pm_size -= adjSize;
+        }
+        else if (newSize == adjSize)
+        {
+            req->tisci_boardcfg_pm_size -= adjSize;
+            req->tisci_boardcfg_pmp_low += adjSize;
+        }
+        else
+        {
+            r = CSL_EFAIL;
+        }
+    }
+
+    return r;
 }
 
 static int32_t boardcfg_RmAdjustReq(uint32_t *msg, uint16_t adjSize)
