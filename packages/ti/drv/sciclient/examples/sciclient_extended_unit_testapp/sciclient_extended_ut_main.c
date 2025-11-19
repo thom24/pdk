@@ -517,7 +517,7 @@ static int32_t SciclientApp_sciclientMcdcTest(void)
         /* setting up PM and RM boardcfg parameters */
 #if defined(BUILD_MCU1_0)
         Sciclient_BoardCfgPrms_t  pmBoardCfgParams = {
-                .boardConfigLow  = SCICLIENT_ALLOWED_BOARDCFG_BASE_START - 1U,
+                .boardConfigLow  = SCICLIENT_ALLOWED_BOARDCFG_BASE_START,
                 .boardConfigHigh = 0U,
                 .boardConfigSize = SCICLIENT_BOARDCFG_PM_SIZE_IN_BYTES,
                 .devGrp          = DEVGRP_ALL
