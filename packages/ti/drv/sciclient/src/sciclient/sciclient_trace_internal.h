@@ -50,12 +50,8 @@
 /*                           Macros & Typedefs                                */
 /* ========================================================================== */
 
-/* DM_TRACE_LOG_BUF_SIZE is of size 8MB
- * which is the size of tracelog_dm to store trace logs
- */
-#define DM_TRACE_LOG_BUF_SIZE (8U*1024U*1024U)
-#define Sciclient_printf Dm_traceBufferString
-#define Sciserver_printf Dm_traceBufferString
+#define Sciclient_printf Sciclient_traceBufferString
+#define Sciserver_printf Sciclient_traceBufferString
 
 /* ========================================================================== */
 /*                          Function Declarations                             */
@@ -63,9 +59,34 @@
 
 #if defined (ENABLE_DM_TRACE)
 /* Stores the logs in tracelog_dm buffer */
-void Dm_traceBufferString(const char *pcString,...);
+void Sciclient_traceBufferString(const char *pcString,...);
 #else
-static inline void Dm_traceBufferString(const char *pcString __attribute__((unused)),...)
+static inline void Sciclient_traceBufferString(const char *pcString __attribute__((unused)),...)
+{
+	return;
+}
+#endif
+
+#if defined (ENABLE_DM_TRACE)
+/*
+ * @brief Sets the tracebuffer and size provided by another module.
+ *
+ * This API is called by an external file that owns and allocates the trace buffer.
+ * This API externally allocated tracelog_dm buffer set by user
+ * along with its size and stores them internally for use by this module.
+ *
+ * @param[in]  	buffer           Array of char of length buffersize.
+ * @param[in]  	buffersize       Size of the trace buffer in bytes.
+ *
+ * @return      None
+ *
+ * @note        The buffer memory is owned by the caller.
+ * 				This module only stores this buffer
+ * 				it doesnot allocate or free the buffer.
+ */
+void Sciclient_setTracelogBuffer(char* buffer, uint32_t buffersize);
+#else
+static inline void Sciclient_setTracelogBuffer(char* buffer, uint32_t buffersize)
 {
 	return;
 }

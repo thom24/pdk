@@ -131,6 +131,13 @@
  */
 #define IPC_SETUP_DM_TRACE_TASK_PRI         (3)
 
+#if defined (ENABLE_DM_TRACE)
+/* DM_TRACE_LOG_BUF_SIZE is of size 8MB
+ * which is the size of tracelog_dm to store trace logs
+ */
+#define DM_TRACE_LOG_BUF_SIZE              (8U*1024U*1024U)
+#endif
+
 /* ========================================================================== */
 /*                         Structure Declarations                             */
 /* ========================================================================== */
@@ -159,7 +166,7 @@ static void Ipc_dmTrace(void* a0, void* a1);
 /* ========================================================================== */
 
 #if defined (ENABLE_DM_TRACE)
-extern char tracelog_dm[];
+char tracelog_dm[DM_TRACE_LOG_BUF_SIZE];
 extern uint32_t gDMTraceBufIndex;
 extern uint32_t gDMTraceBufCount;
 TaskP_Handle gTrace_task;
@@ -286,6 +293,11 @@ int main(void)
     /*  This should be called before any other OS calls (like Task creation, OS_start, etc..) */
     OS_init();
 
+    #if defined (ENABLE_DM_TRACE)
+    /* Giving access  of user defined tracelog_dm buffer to debug application */
+    Sciclient_setTracelogBuffer(tracelog_dm, DM_TRACE_LOG_BUF_SIZE);
+    #endif
+
     /* Initialize the task params */
     TaskP_Params_init(&taskParams);
     /* Set the task priority higher than the default priority (1) */
@@ -353,13 +365,13 @@ static void taskFxn(void* a0, void* a1)
     IpcApp_extTest();
 #else
     Ipc_echo_test();
-    
+
 #if(defined(BUILD_C7X_1) && (IPC_SANITY_C7X))
 #if defined LDRA_DYN_COVERAGE_EXIT
     UART_printf("\n LDRA ENTRY... \n");
     upload_execution_history();
     UART_printf("\n LDRA EXIT... \n");
-#endif 
+#endif
 #endif
 
 #if defined (ENABLE_DM_TRACE)

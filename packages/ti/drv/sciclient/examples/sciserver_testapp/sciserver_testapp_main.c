@@ -68,12 +68,19 @@
 #define SCISERVER_DM_TRACE_TASK_PRI      (1)
 #endif
 
+#if defined (ENABLE_DM_TRACE)
+/* DM_TRACE_LOG_BUF_SIZE is of size 8MB
+ * which is the size of tracelog_dm to store trace logs
+ */
+#define DM_TRACE_LOG_BUF_SIZE              (8U*1024U*1024U)
+#endif
+
 /* ========================================================================== */
 /*                            Global Variables                                */
 /* ========================================================================== */
 
 #if defined (ENABLE_DM_TRACE)
-extern char tracelog_dm[];
+char tracelog_dm[DM_TRACE_LOG_BUF_SIZE] __attribute__((__section__(".bss.DM_TRACE_LOG_BUFFER"))) = { '\0' };
 extern uint32_t gDMTraceBufIndex;
 extern uint32_t gDMTraceBufCount;
 TaskP_Handle gTrace_task;
@@ -124,6 +131,11 @@ int main(void)
 
     /*  This should be called before any other OS calls (like Task creation, OS_start, etc..) */
     OS_init();
+
+    #if defined (ENABLE_DM_TRACE)
+    /* Giving access  of user defined tracelog_dm buffer to debug application */
+    Sciclient_setTracelogBuffer(tracelog_dm, DM_TRACE_LOG_BUF_SIZE);
+    #endif
 
     /* Initialize the task params */
     TaskP_Params_init(&taskParams);
@@ -180,7 +192,7 @@ static void taskFxn(void* a0, void* a1)
     {
         ret = Sciserver_tirtosInitPrms_Init(&appPrms);
         appPrms.taskPriority[SCISERVER_TASK_USER_LO] = SCISERVER_SETUP_TASK_PRI_LOW;
-        appPrms.taskPriority[SCISERVER_TASK_USER_HI] = SCISERVER_SETUP_TASK_PRI_HIGH;        
+        appPrms.taskPriority[SCISERVER_TASK_USER_HI] = SCISERVER_SETUP_TASK_PRI_HIGH;
     }
 
     if (ret == CSL_PASS)
@@ -205,8 +217,8 @@ static void taskFxn(void* a0, void* a1)
 
     #if defined LDRA_DYN_COVERAGE_EXIT
     UART_printf("\n LDRA Entry... \n");
-    /* Add 3 minutes delay before printing execution history to make sure extended ut running on 
-       mcu2_0 will complete it's execution, this will introduce additional code coverage by 
+    /* Add 3 minutes delay before printing execution history to make sure extended ut running on
+       mcu2_0 will complete it's execution, this will introduce additional code coverage by
        sending requests to sciserver.
      */
     Osal_delay(180*1000);
@@ -236,7 +248,7 @@ static void taskFxn(void* a0, void* a1)
 static void Sciclient_dmTrace(void* a0, void* a1)
 {
     uint32_t index;
-    uint32_t count = 0; 
+    uint32_t count = 0;
     SciApp_printf("--- Start of DM trace ----\n");
 
     /* Loop through tracelog_dm buffer to print the DM trace logs */

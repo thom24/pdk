@@ -39,6 +39,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <lib/trace.h>
+#include <ti/drv/uart/UART_stdio.h>
 #include <ti/drv/sciclient/src/sciclient/sciclient_trace_internal.h>
 
 /* ========================================================================== */
@@ -56,7 +57,7 @@
  *
  * \param ch Character to output into memory buffer.
  */
-static void Dm_traceBuffer(char ch);
+static void Sciclient_traceBuffer(char ch);
 
 /* ========================================================================== */
 /*                            Global Variables                                */
@@ -68,19 +69,29 @@ uint32_t gDMTraceBufIndex = 0U;
 /* gDMTraceBufCount macros is used to track the total number of times trace has been updated */
 uint32_t gDMTraceBufCount = 0U;
 
+/* tracelog_dm is used to track the tracelogbuffer defined by user */
+static char* tracelog_dm = NULL;
+
+/* gDMTracelogBufsize macro is used to track the size of the tracelogbuffer defined by user */
+static uint32_t gDMTracelogBufsize = 0U;
+
+/*
+ * gSciclientTraceErrorFlag macro is a static error flag created
+ * to ensure the invalid buffer error is logged only once.
+ */
+static int32_t gSciclientTraceErrorFlag = 0;
+
 /*
  * Memory buffer starts storing logs in tracelog_dm only when the variable gStoreLog is set to 1.
  * This is used to prevent DM init trace logs and can be set to one if DM init trace logs are required.
  */
 uint32_t gStoreLog = 0;
 
-char tracelog_dm[DM_TRACE_LOG_BUF_SIZE] __attribute__((__section__(".bss.DM_TRACE_LOG_BUFFER"))) = { '\0' };
-
 /* ========================================================================== */
 /*                          Function Definitions                              */
 /* ========================================================================== */
 
-void Dm_traceBufferString(const char *str,...)
+void Sciclient_traceBufferString(const char *str,...)
 {
     if(gStoreLog != 0)
     {
@@ -92,16 +103,27 @@ void Dm_traceBufferString(const char *str,...)
         vsprintf(buffer, str, args);
         va_end(args);
 
-        for (buffer_index = 0; buffer_index < TRACE_PRINT_MAX_LENGTH; buffer_index++)
+        if((0 != gDMTracelogBufsize) && (NULL != tracelog_dm))
         {
-            if (buffer[buffer_index] != '\0')
+            for (buffer_index = 0; buffer_index < TRACE_PRINT_MAX_LENGTH; buffer_index++)
             {
-                Dm_traceBuffer(buffer[buffer_index]);
-            }
+                if (buffer[buffer_index] != '\0')
+                {
+                    Sciclient_traceBuffer(buffer[buffer_index]);
+                }
 
-            if (buffer[buffer_index] == '\0')
+                if (buffer[buffer_index] == '\0')
+                {
+                    break;
+                }
+            }
+        }
+        else
+        {
+            if(0 == gSciclientTraceErrorFlag)
             {
-                break;
+                UART_printf("Please use Sciclient_setTracelogBuffer() with correct Params");
+                gSciclientTraceErrorFlag = 1;
             }
         }
     }
@@ -109,15 +131,21 @@ void Dm_traceBufferString(const char *str,...)
     return;
 }
 
-static void Dm_traceBuffer(char ch)
+static void Sciclient_traceBuffer(char ch)
 {
     tracelog_dm[gDMTraceBufIndex++] = ch;
 
-    if (gDMTraceBufIndex == DM_TRACE_LOG_BUF_SIZE)
+    if (gDMTraceBufIndex == gDMTracelogBufsize)
     {
         gDMTraceBufIndex = 0;
         gDMTraceBufCount++;
     }
 
     return;
+}
+
+void Sciclient_setTracelogBuffer(char* buffer, uint32_t buffersize)
+{
+    tracelog_dm = buffer;
+    gDMTracelogBufsize = buffersize;
 }
