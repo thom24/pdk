@@ -157,6 +157,7 @@ void OsalCfgClecAccessCtrl (bool onlyInSecure)
 /*---------------------------------------------------------------------------*/
 
 /* Dispatch handler for TI PDK style interrupts. */
+__attribute__((weak)) \
 void vApplicationInterruptHandlerHook( portUInt32Type ulInterruptVectorNum )
 {
     /* Call registered pre-ISR hook */
