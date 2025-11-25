@@ -109,7 +109,7 @@ Board_STATUS Board_ecuInit(uint32_t cfg);
  *
  * @return              CPU clock rate in Hz if found, BOARD_INVALID_CORE_CLK_FREQ otherwise.
  */
-int64_t Board_getEcuCpuClock(uint32_t tisci_dev_id, uint32_t cfg);
+int64_t Board_ecuGetCpuClock(uint32_t tisci_dev_id, uint32_t cfg);
 
 /**
 * \brief Disables PSC modules based on the configuration.
@@ -119,7 +119,6 @@ int64_t Board_getEcuCpuClock(uint32_t tisci_dev_id, uint32_t cfg);
 * \return The status of the PSC disable operation
 */
 Board_STATUS Board_ecuDisableClock(uint32_t cfg);
-
 
 /* ========================================================================== */
 /*                       Internal Function Declarations                       */

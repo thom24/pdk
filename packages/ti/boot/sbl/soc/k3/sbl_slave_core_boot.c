@@ -892,7 +892,7 @@ void SBL_SlaveCoreBoot(cpu_core_id_t core_id, uint32_t freqHz, sblEntryPoint_t *
         if (sblSlaveCoreInfoPtr->tisci_dev_id != SBL_INVALID_ID)
         {
             #if defined(SOC_J721S2)
-            slave_clk_freq_hz = Board_getEcuCpuClock(sblSlaveCoreInfoPtr->tisci_dev_id, SBL_getBoardEcuType());
+            slave_clk_freq_hz = Board_ecuGetCpuClock(sblSlaveCoreInfoPtr->tisci_dev_id, SBL_getBoardEcuType());
             #endif
 
             /* Setting default clock frequency or if slave_clk_freq_hz frequency is still BOARD_INVALID_CORE_CLK_FREQ, fallback to default */

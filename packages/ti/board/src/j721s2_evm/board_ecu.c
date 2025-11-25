@@ -53,28 +53,28 @@
 /* ========================================================================== */
 
 static uint32_t gBoardEcuClkModuleMcuIDInit_powerConfig0[] ={
-    // Fixed config - None
-    // GUI configured
+    /* Fixed config - None */
+    /* GUI configured */
 
     TISCI_DEV_WKUP_UART0,
     TISCI_DEV_MCU_UART0,
 };
 
 static uint32_t gBoardEcuClkModuleMcuIDInit_powerConfig1[] ={
-    // Fixed config - None
-    // GUI configured
+    /* Fixed config - None */
+    /* GUI configured */
 
 };
 
 static uint32_t gBoardEcuClkModuleMcuIDInit_powerConfig2[] ={
-    // Fixed config - None
-    // GUI configured
+    /* Fixed config - None */
+    /* GUI configured */
 
 };
 
 static uint32_t gBoardEcuClkModuleMainIDInit_powerConfig0[] = {
-    // Fixed config - None
-    // GUI configured
+    /* Fixed config - None */
+    /* GUI configured */
     TISCI_DEV_UART0,
     TISCI_DEV_UART1,
     TISCI_DEV_UART2,
@@ -95,8 +95,8 @@ static uint32_t gBoardEcuClkModuleMainIDInit_powerConfig0[] = {
 };
 
 static uint32_t gBoardEcuClkModuleMainIDInit_powerConfig1[] = {
-    // Fixed config - None
-    // GUI configured
+    /* Fixed config - None */
+    /* GUI configured */
     TISCI_DEV_VPAC0,
     TISCI_DEV_J7AEP_GPU_BXS464_WRAP0_GPU_SS_0,
     TISCI_DEV_EMIF_DATA_0_VD,
@@ -106,8 +106,8 @@ static uint32_t gBoardEcuClkModuleMainIDInit_powerConfig1[] = {
 };
 
 static uint32_t gBoardEcuClkModuleMainIDInit_powerConfig2[] = {
-    // Fixed config - None
-    // GUI configured
+    /* Fixed config - None */
+    /* GUI configured */
     TISCI_DEV_VPAC0,
     TISCI_DEV_J7AEP_GPU_BXS464_WRAP0_GPU_SS_0,
     TISCI_DEV_EMIF_DATA_0_VD,
@@ -117,7 +117,7 @@ static uint32_t gBoardEcuClkModuleMainIDInit_powerConfig2[] = {
 };
 
 static uint32_t gBoardEcuClkModuleMcuIDDisable_powerConfig0[] ={
-    // GUI configured disable PSCs
+    /* GUI configured disable PSCs */
 
     TISCI_DEV_WKUP_GPIO0,
     TISCI_DEV_WKUP_GPIO1,
@@ -134,10 +134,11 @@ static uint32_t gBoardEcuClkModuleMcuIDDisable_powerConfig0[] ={
     TISCI_DEV_MCU_ADC12FC_16FFC0,
     TISCI_DEV_MCU_ADC12FC_16FFC1,
     TISCI_DEV_MCU_FSS0_HYPERBUS1P0_0,
+    TISCI_DEV_MCU_FSS0_OSPI_1,
 };
 
 static uint32_t gBoardEcuClkModuleMcuIDDisable_powerConfig1[] ={
-    // GUI configured disable PSCs
+    /* GUI configured disable PSCs */
 
     TISCI_DEV_WKUP_GPIO0,
     TISCI_DEV_WKUP_GPIO1,
@@ -156,10 +157,11 @@ static uint32_t gBoardEcuClkModuleMcuIDDisable_powerConfig1[] ={
     TISCI_DEV_MCU_ADC12FC_16FFC0,
     TISCI_DEV_MCU_ADC12FC_16FFC1,
     TISCI_DEV_MCU_FSS0_HYPERBUS1P0_0,
+    TISCI_DEV_MCU_FSS0_OSPI_1,
 };
 
 static uint32_t gBoardEcuClkModuleMcuIDDisable_powerConfig2[] ={
-    // GUI configured disable PSCs
+    /* GUI configured disable PSCs */
 
     TISCI_DEV_WKUP_GPIO0,
     TISCI_DEV_WKUP_GPIO1,
@@ -178,10 +180,11 @@ static uint32_t gBoardEcuClkModuleMcuIDDisable_powerConfig2[] ={
     TISCI_DEV_MCU_ADC12FC_16FFC0,
     TISCI_DEV_MCU_ADC12FC_16FFC1,
     TISCI_DEV_MCU_FSS0_HYPERBUS1P0_0,
+    TISCI_DEV_MCU_FSS0_OSPI_1,
 };
 
 static uint32_t gBoardEcuClkModuleMainIDDisable_powerConfig0[] = {
-    // GUI configured disable PSCs
+    /* GUI configured disable PSCs */
     TISCI_DEV_GPIO0,
     TISCI_DEV_GPIO2,
     TISCI_DEV_GPIO4,
@@ -245,7 +248,7 @@ static uint32_t gBoardEcuClkModuleMainIDDisable_powerConfig0[] = {
 };
 
 static uint32_t gBoardEcuClkModuleMainIDDisable_powerConfig1[] = {
-    // GUI configured disable PSCs
+    /* GUI configured disable PSCs */
     TISCI_DEV_GPIO0,
     TISCI_DEV_GPIO2,
     TISCI_DEV_GPIO4,
@@ -316,7 +319,7 @@ static uint32_t gBoardEcuClkModuleMainIDDisable_powerConfig1[] = {
 };
 
 static uint32_t gBoardEcuClkModuleMainIDDisable_powerConfig2[] = {
-    // GUI configured disable PSCs
+    /* GUI configured disable PSCs */
     TISCI_DEV_GPIO0,
     TISCI_DEV_GPIO2,
     TISCI_DEV_GPIO4,
@@ -387,44 +390,43 @@ static uint32_t gBoardEcuClkModuleMainIDDisable_powerConfig2[] = {
 };
 
 static Board_PllClkCfg_t gBoardEcuPllClkCfgMcu_powerConfig0[] =
-{  // Fixed config
+{   /* Fixed config */
     {
       TISCI_DEV_MCU_CPSW0,
       TISCI_DEV_MCU_CPSW0_CPTS_RFT_CLK_PARENT_HSDIV4_16FFT_MCU_2_HSDIVOUT1_CLK,
       200000000
     },
-   // GUI configured
+   /* GUI configured */
 };
 
 static Board_PllClkCfg_t gBoardEcuPllClkCfgMcu_powerConfig1[] =
-{  // Fixed config
+{   /* Fixed config */
     {
       TISCI_DEV_MCU_CPSW0,
       TISCI_DEV_MCU_CPSW0_CPTS_RFT_CLK_PARENT_HSDIV4_16FFT_MCU_2_HSDIVOUT1_CLK,
       200000000
     },
-   // GUI configured
+   /* GUI configured */
 };
 
 static Board_PllClkCfg_t gBoardEcuPllClkCfgMcu_powerConfig2[] =
-{  // Fixed config
+{   /* Fixed config */
     {
       TISCI_DEV_MCU_CPSW0,
       TISCI_DEV_MCU_CPSW0_CPTS_RFT_CLK_PARENT_HSDIV4_16FFT_MCU_2_HSDIVOUT1_CLK,
       200000000
     },
-   // GUI configured
+   /* GUI configured */
 };
 
-
 static Board_PllClkCfg_t gBoardEcuPllClkCfgMain_powerConfig0[] =
-{  // Fixed config
+{   /* Fixed config */
     {
       TISCI_DEV_GTC0,
       TISCI_DEV_GTC0_GTC_CLK_PARENT_POSTDIV3_16FFT_MAIN_0_HSDIVOUT6_CLK,
       200000000
     },
-    // GUI configured
+    /* GUI configured */
     {
       TISCI_DEV_A72SS0_CORE0,
       TISCI_DEV_A72SS0_ARM_CLK_CLK,
@@ -458,13 +460,13 @@ static Board_PllClkCfg_t gBoardEcuPllClkCfgMain_powerConfig0[] =
 };
 
 static Board_PllClkCfg_t gBoardEcuPllClkCfgMain_powerConfig1[] =
-{  // Fixed config
+{   /* Fixed config */
     {
       TISCI_DEV_GTC0,
       TISCI_DEV_GTC0_GTC_CLK_PARENT_POSTDIV3_16FFT_MAIN_0_HSDIVOUT6_CLK,
       200000000
     },
-    // GUI configured
+    /* GUI configured */
     {
       TISCI_DEV_A72SS0_CORE0,
       TISCI_DEV_A72SS0_ARM_CLK_CLK,
@@ -473,6 +475,11 @@ static Board_PllClkCfg_t gBoardEcuPllClkCfgMain_powerConfig1[] =
     {
       TISCI_DEV_R5FSS0_CORE0,
       TISCI_DEV_R5FSS0_CORE0_CPU_CLK,
+      1000000000
+    },
+    {
+      TISCI_DEV_R5FSS0_CORE1,
+      TISCI_DEV_R5FSS0_CORE1_CPU_CLK,
       1000000000
     },
     {
@@ -498,17 +505,17 @@ static Board_PllClkCfg_t gBoardEcuPllClkCfgMain_powerConfig1[] =
 };
 
 static Board_PllClkCfg_t gBoardEcuPllClkCfgMain_powerConfig2[] =
-{  // Fixed config
+{   /* Fixed config */
     {
       TISCI_DEV_GTC0,
       TISCI_DEV_GTC0_GTC_CLK_PARENT_POSTDIV3_16FFT_MAIN_0_HSDIVOUT6_CLK,
       200000000
     },
-    // GUI configured
+    /* GUI configured */
     {
       TISCI_DEV_A72SS0_CORE0,
       TISCI_DEV_A72SS0_ARM_CLK_CLK,
-      1200000000
+      1000000000
     },
     {
       TISCI_DEV_R5FSS0_CORE0,
@@ -587,8 +594,6 @@ Board_STATUS Board_ecuInit(uint32_t cfg)
 
     return status;
 }
-
-
 
 Board_STATUS Board_ecuDisableClock(uint32_t cfg)
 {
@@ -850,7 +855,7 @@ static Board_STATUS Board_ecuInitClock(uint32_t cfg)
  *
  * @return              CPU clock rate in Hz if found, BOARD_INVALID_CORE_CLK_FREQ otherwise.
  */
-int64_t Board_getEcuCpuClock(uint32_t tisci_dev_id, uint32_t cfg)
+int64_t Board_ecuGetCpuClock(uint32_t tisci_dev_id, uint32_t cfg)
 {
     uint32_t index = 0;    
     Board_STATUS status = BOARD_SOK;
