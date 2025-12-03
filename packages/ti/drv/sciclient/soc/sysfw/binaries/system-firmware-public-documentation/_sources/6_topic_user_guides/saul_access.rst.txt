@@ -2,6 +2,8 @@
 SAUL Access Outside of SYSFW
 =============================
 
+.. _saul_access_overview:
+
 This guide describes which cryptographic accelerator features are available for
 access outside of |sysfw| and how host software may gain access to the its
 resources.

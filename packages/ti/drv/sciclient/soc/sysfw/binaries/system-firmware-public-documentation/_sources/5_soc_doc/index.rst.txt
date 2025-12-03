@@ -193,6 +193,7 @@ J721E
    j721e/sec_proxy
    j721e/processors
    j721e/firewalls
+   j721e/firewalls_sa2ul
    j721e/soc_devgrps
    j721e/soc_domgrps
 
@@ -216,6 +217,7 @@ J7200
    j7200/sec_proxy
    j7200/processors
    j7200/firewalls
+   j7200/firewalls_sa2ul
    j7200/soc_devgrps
    j7200/soc_domgrps
 
@@ -239,6 +241,7 @@ J721S2
    j721s2/sec_proxy
    j721s2/processors
    j721s2/firewalls
+   j721s2/firewalls_sa3ul
    j721s2/soc_devgrps
    j721s2/soc_domgrps
 
@@ -262,6 +265,7 @@ J722S
    j722s/sec_proxy
    j722s/processors
    j722s/firewalls
+   j722s/firewalls_sa3ul
    j722s/soc_devgrps
    j722s/soc_domgrps
 
@@ -285,5 +289,6 @@ J784S4
    j784s4/sec_proxy
    j784s4/processors
    j784s4/firewalls
+   j784s4/firewalls_sa3ul
    j784s4/soc_devgrps
    j784s4/soc_domgrps

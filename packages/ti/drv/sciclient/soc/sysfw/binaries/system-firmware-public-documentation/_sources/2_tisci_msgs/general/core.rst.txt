@@ -63,6 +63,10 @@ sent to the boot core of the system to notify system-firmware is
 ready to receive TISCI messages. Up until this point, no interaction
 is possible with system firmware.
 
+.. note::
+
+  The notification message's tisci header does not contain TISCI_MSG_FLAG_ACK flag.
+
 TISCI Message ID
 ----------------
 
