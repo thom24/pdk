@@ -79,6 +79,9 @@
 /* Address to point the sp register in SRAM */
 #define SCICLIENT_S2R_SRAM_STACK_POINTER (0x41014000U)
 
+#define SAVE_LPM_MODE(lpm_mode)     asm volatile("ldr r2, %0" : : "m" ((lpm_mode)) : "r2")
+#define SAVE_STACK_PTR(sp)          asm volatile("mov sp, %0" : : "r" ((sp)))
+#define JMP_TO_BTCM(btcm)           asm volatile("blx %0" : : "r" ((btcm)))
 /* ========================================================================== */
 /*                            Global Variables                                */
 /* ========================================================================== */
@@ -237,7 +240,7 @@ static void __attribute__ ((noinline)) Sciclient_jmpToS2R(uint32_t mode)
 {
     volatile uint32_t lpm_mode = mode;
 
-    asm volatile("ldr r2, %0" : : "m" (lpm_mode) : "r2");
-    asm volatile("mov sp, %0" : : "r" (SCICLIENT_S2R_SRAM_STACK_POINTER));
-    asm volatile("blx %0" : : "r" (SCICLIENT_S2R_SRAM_CODE_ADDRESS));
+    SAVE_LPM_MODE(lpm_mode);
+    SAVE_STACK_PTR(SCICLIENT_S2R_SRAM_STACK_POINTER);
+    JMP_TO_BTCM(SCICLIENT_S2R_SRAM_CODE_ADDRESS);
 }
