@@ -4,7 +4,7 @@ include $(PDK_INSTALL_PATH)/ti/build/Rules.make
 
 ifeq ($(BUILD_HS), yes)
     HS_SUFFIX =_hs
-else 
+else
     HS_SUFFIX =
 endif
 
@@ -12,7 +12,7 @@ ifeq ($(HLOSBOOT), qnx)
     HLOS_SUFFIX =_qnx
 else ifeq ($(HLOSBOOT), linux)
     HLOS_SUFFIX =_linux
-else 
+else
     HLOS_SUFFIX =
 endif
 
@@ -24,7 +24,7 @@ endif
 CFLAGS_LOCAL_COMMON  = $(PDK_CFLAGS)
 PACKAGE_SRCS_COMMON  = .
 
-# FLAGS FOR ECU USECASES OPTIMIZATION 
+# FLAGS FOR ECU USECASES OPTIMIZATION
 ECU_BUILD ?=no
 
 ifeq ($(ECU_BUILD), fc)
@@ -90,7 +90,7 @@ endif
 ifeq ($(BOOTMODE), mmcsd)
     ifeq ($(BUILD_HS), yes)
         COMP_LIST_COMMON += mmcsd sbl_lib_mmcsd_hs fatfs_indp
-    else 
+    else
         COMP_LIST_COMMON += mmcsd sbl_lib_mmcsd fatfs_indp
     endif
     CFLAGS_LOCAL_COMMON += -DBOOT_MMCSD
@@ -104,7 +104,7 @@ endif
 ifeq ($(BOOTMODE), $(filter $(BOOTMODE),ospi ospi_nand))
     ifeq ($(BUILD_HS), yes)
         COMP_LIST_COMMON += spi_dma sbl_lib_cust_hs
-    else 
+    else
         COMP_LIST_COMMON += spi_dma sbl_lib_cust
     endif
     CFLAGS_LOCAL_COMMON += -DBOOT_OSPI
@@ -202,6 +202,8 @@ else ifeq ($(SDL_SAFETY_TASK_ENABLED), yes)
             else
                 EXTERNAL_LNKCMD_FILE_LOCAL = $(PDK_SBL_COMP_PATH)/example/boot_app/soc/$(SOC)/linker_r5_freertos_sdl_safety.lds
             endif
+        else
+            EXTERNAL_LNKCMD_FILE_LOCAL = $(PDK_SBL_COMP_PATH)/example/boot_app/linker_r5_freertos.lds
         endif
     else
         EXTERNAL_LNKCMD_FILE_LOCAL = $(PDK_SBL_COMP_PATH)/example/boot_app/linker_r5_freertos.lds
