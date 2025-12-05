@@ -171,7 +171,7 @@ ClockP_Handle ClockP_create(ClockP_FxnCallback clockfxn,
         {
             if(ClockP_StartMode_AUTO == params->startMode)
             {
-                (void)xTimerStart(pTimer->timerHndl, portMAX_DELAY);
+                (void)xTimerStart(pTimer->timerHndl, (portMAX_DELAY));
             }
             ret_handle = (ClockP_Handle)pTimer;
         }
@@ -190,7 +190,7 @@ ClockP_Status ClockP_delete(ClockP_Handle handle)
 
     if ((NULL_PTR != pTimer) && (BTRUE == pTimer->used))
     {
-        (void)xTimerDelete(pTimer->timerHndl, portMAX_DELAY);
+        (void)xTimerDelete(pTimer->timerHndl, (portMAX_DELAY));
 
         key = HwiP_disable();
         pTimer->used      = BFALSE;
@@ -225,12 +225,12 @@ ClockP_Status ClockP_start(ClockP_Handle handle)
             BaseType_t xHigherPriorityTaskWoken = 0;
 
             /* timeout is ignored when in ISR mode */
-            status = xTimerStartFromISR(pTimer->timerHndl, &xHigherPriorityTaskWoken);
+            status = xTimerStartFromISR(pTimer->timerHndl, (&xHigherPriorityTaskWoken));
             portYIELD_FROM_ISR((uint32_t)xHigherPriorityTaskWoken);
         }
         else
         {
-            status = xTimerStart(pTimer->timerHndl, portMAX_DELAY);
+            status = xTimerStart(pTimer->timerHndl, (portMAX_DELAY));
         }
         if(pdPASS == status)
         {
@@ -263,12 +263,12 @@ ClockP_Status ClockP_stop(ClockP_Handle handle)
             BaseType_t xHigherPriorityTaskWoken = 0;
 
             /* timeout is ignored when in ISR mode */
-            status = xTimerStopFromISR(pTimer->timerHndl, &xHigherPriorityTaskWoken);
+            status = xTimerStopFromISR(pTimer->timerHndl, (&xHigherPriorityTaskWoken));
             portYIELD_FROM_ISR((uint32_t)xHigherPriorityTaskWoken);
         }
         else
         {
-            status = xTimerStop(pTimer->timerHndl, portMAX_DELAY);
+            status = xTimerStop(pTimer->timerHndl, (portMAX_DELAY));
         }
         if(pdPASS == status)
         {

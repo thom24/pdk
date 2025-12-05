@@ -98,7 +98,7 @@ HeapP_Handle HeapP_create(const HeapP_Params *params)
     DebugP_assert(NULL_PTR != params);
     DebugP_assert(NULL_PTR != params->buf);
     DebugP_assert(0U       != params->size);
-    DebugP_assert(0U       == (params->align & (params->align - 1)));
+    DebugP_assert(0U       == (params->align & (params->align - 1U)));
 
     /* Pick up the internal static memory block */
     heapPool       = (HeapP_freertos *) &gOsalHeapPFreeRtosPool[0];

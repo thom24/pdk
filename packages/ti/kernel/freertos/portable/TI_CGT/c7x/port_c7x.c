@@ -628,6 +628,11 @@ void vPortAssertIfInISR( void )
     configASSERT( 0 == xPortInIsrContext() );
 }
 
+static inline void prvPortIdleAsm(void)
+{
+    asm(" IDLE ");
+}
+
 /* This function is called when configUSE_IDLE_HOOK is 1 in FreeRTOSConfig.h */
 void vApplicationIdleHook( void )
 {
@@ -639,10 +644,10 @@ void vApplicationIdleHook( void )
 
    /* Errata fix : CPU BP Misprediction Corrupts IDLE Handshake with PMC
     * Disable Branch Prediction
-    */ 
+    */
     __BPCR = 0x1;
 
-    asm(" IDLE ");
+    prvPortIdleAsm();
 
    /* Enable Branch Prediction */
     __BPCR = 0x0;

@@ -101,7 +101,7 @@ void vHeapCreateStatic( StaticHeap_t *heap, void *pvHeap, size_t xTotalHeapSize,
 
     /* The size of the structure placed at the beginning of each allocated memory
      * block must by correctly byte aligned. */
-    heap->xHeapStructSize = ( sizeof( HeapBlockLink_t ) + ( ( size_t ) ( align - 1U ) ) ) & ~( ( size_t ) (align-1) );
+    heap->xHeapStructSize = ( sizeof( HeapBlockLink_t ) + ( (size_t)align - (size_t)1U ) ) & ~( (size_t)align - (size_t)1U );
 
     prvHeapInit(heap);
 }
@@ -116,7 +116,7 @@ void * pvHeapMalloc( StaticHeap_t *heap, size_t xWantedSize )
     HeapBlockLink_t * pxBlock, * pxPreviousBlock, * pxNewBlockLink;
     void * pvReturn = NULL;
     size_t xMallocSize = xWantedSize;
-    uint32_t align_mask = heap->align - 1;
+    uint32_t align_mask = heap->align - 1U;
     size_t xHeapStructSize = heap->xHeapStructSize;
     {
         /* Check the requested block size is not so large that the top bit is
@@ -264,7 +264,7 @@ static void prvHeapInit( StaticHeap_t *heap )
     uint8_t * pucAlignedHeap;
     size_t uxAddress;
     size_t xTotalHeapSize = heap->xTotalHeapSize;
-    uint32_t align_mask = heap->align - 1;
+    uint32_t align_mask = heap->align - 1U;
     size_t xHeapStructSize = heap->xHeapStructSize;
 
     /* Ensure the heap starts on a correctly aligned boundary. */
