@@ -69,7 +69,7 @@ extern "C" {
 /* BootApp size increases with ECC enabled, so the following offsets need an update to avoid over-writing */
 #if defined(ECC_ENABLED)
 /* Location of ATF/OPTEE - used for both Linux and QNX */
-#define OSPI_OFFSET_A72IMG1          (0x300000U)
+#define OSPI_OFFSET_A72IMG1          (0x400000U)
 /* Location of Kernel for Linux or IFS for QNX */
 #define OSPI_OFFSET_A72IMG2          (0x900000U)
 #else
