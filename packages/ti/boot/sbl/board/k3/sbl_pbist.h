@@ -49,9 +49,9 @@ extern "C" {
 /* ========================================================================== */
 
 #if defined(SOC_J784S4) || defined(SOC_J742S2)
-#define NUM_BIST_TESTS                                 (7U)
+#define NUM_BIST_TESTS                                 (12U)
 #elif defined(SOC_J721S2)
-#define NUM_BIST_TESTS                                 (6U)
+#define NUM_BIST_TESTS                                 (8U)
 #endif
 
 #define KICK0_UNLOCK                                   (0x68EF3490U)

@@ -95,7 +95,15 @@
 void SBL_runPBIST(uint32_t instanceId)
 {
     int32_t testResult = 0;
-
+    testResult = BootApp_pbistCommonInit();
+    if (testResult != 0)
+    {
+        SBL_log(SBL_LOG_ERR,"BootApp_pbistCommonInit ...FAILED \n");
+    }
+    else
+    {
+        BootApp_pbistClecConfig(instanceId);
+    }
     /* Run test on provided instance */
     testResult = BootApp_pbistRunTest(instanceId, false);
     /* PBIST_runtTest return value (-1 = failure and 0 = pass) */
@@ -298,7 +306,12 @@ void SBL_bistMainDomainReset(void)
         PBIST_INSTANCE_NAVSS,
         PBIST_INSTANCE_MAININFRA_0,
         PBIST_INSTANCE_HC,
-        PBIST_INSTANCE_CODEC_1
+        PBIST_INSTANCE_CODEC_1,
+        PBIST_INSTANCE_A72_0_0,
+        PBIST_INSTANCE_A72_0_1,
+        PBIST_INSTANCE_A72_1_0,
+        PBIST_INSTANCE_A72_1_1,
+        PBIST_INSTANCE_MSMC
         };
     #elif defined(SOC_J721S2)
     uint32_t PBIST_INSTANCES[NUM_BIST_TESTS]= {
@@ -307,6 +320,8 @@ void SBL_bistMainDomainReset(void)
         PBIST_INSTANCE_HC,
         PBIST_INSTANCE_NAVSS,
         PBIST_INSTANCE_CODEC_1,
+        PBIST_INSTANCE_A72_0,
+        PBIST_INSTANCE_MSMC,
         PBIST_INSTANCE_DSS
         };
     #endif
