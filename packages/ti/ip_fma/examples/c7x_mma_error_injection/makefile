@@ -23,19 +23,18 @@ ifeq ($(BUILD_OS_TYPE), freertos)
   CONFIG_BLD_LNK_c7x = $(PDK_INSTALL_PATH)/ti/ip_fma/examples/c7x_mma_error_injection/linker_c7x_freertos.lds
 endif
 
-INCDIR += . src $(PDK_INSTALL_PATH)/ti/csl/
-
-
-
+INCDIR += . $(PDK_INSTALL_PATH)/ti/csl/
 
 # Common source files and CFLAGS across all platforms and cores
 PACKAGE_SRCS_COMMON = .
 
 CFLAGS_LOCAL_COMMON = $(PDK_CFLAGS) $(CFLAGS_OS_DEFINES)
 
-# Suppress this warning, 770-D: SDL related warnings
-CFLAGS_LOCAL_COMMON += --diag_suppress=770
-LNKFLAGS_LOCAL_c7x_1 += --diag_suppress=770
+# Warning Suppression:
+# error #1-D: last line of file ends without a newline
+# error #770-D: conversion from pointer to smaller integer
+CFLAGS_LOCAL_COMMON += --diag_suppress=1 --diag_suppress=770
+LNKFLAGS_LOCAL_c7x_1 += --diag_suppress=1 --diag_suppress=770
 
 # Core/SoC/platform specific source files and CFLAGS
 # Example:

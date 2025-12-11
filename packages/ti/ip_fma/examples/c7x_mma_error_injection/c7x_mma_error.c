@@ -56,16 +56,14 @@
 __HWA_CONFIG_REG_v1 mma_config_reg;
 __HWA_OFFSET_REG offset_reg;
 __HWA_OFFSET_REG offset_reg2;
+
 /* ========================================================================== */
 /*                          Function Declarations                             */
 /* ========================================================================== */
 
-
 /* ========================================================================== */
 /*                            Global Variables                                */
 /* ========================================================================== */
-
-
 
 /* ========================================================================== */
 /*                          Function Definitions                              */
@@ -310,7 +308,7 @@ void MMA_XFSM_configParityError_injection(void)
   __HWA_CONFIG_REG_v1 mma_config_reg = Get_MMAconfig();
   __HWA_OFFSET_REG offset_reg;
   offset_reg = __gen_HWA_OFFSET_REG(); 
-  __HWAOPEN(mma_config_reg,offset_reg,__MMA_OPEN_FSM_RESET); //Initialises Config,offset
+  __HWAOPEN(mma_config_reg,offset_reg,__MMA_OPEN_FSM_RESET); // Initialises Config offset
   HWA_NOP(4);
  __HWAXFER(__MMA_XFER_SRC_HWA_CONFIG);
 

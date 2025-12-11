@@ -86,9 +86,7 @@ c7x_mma_SOCLIST   = j721e j721s2 j784s4 j742s2
 c7x_mma_BOARDLIST = j721e_evm j721s2_evm j784s4_evm j742s2_evm
 c7x_mma_CORELIST  = c7x_1
 
-
 define C7X_MMA_TESTAPP_RULE
-
 export c7x_mma_error_injection_testapp_$(1)_COMP_LIST = c7x_mma_error_injection_testapp_$(1)
 c7x_mma_error_injection_testapp_$(1)_RELPATH = ti/ip_fma/examples/c7x_mma_error_injection
 c7x_mma_error_injection_testapp_$(1)_PATH = $(PDK_INSTALL_PATH)/ti/ip_fma/examples/c7x_mma_error_injection
@@ -104,11 +102,122 @@ export c7x_mma_error_injection_testapp_$(1)_SBL_APPIMAGEGEN = yes
 ip_fma_EXAMPLE_LIST += c7x_mma_error_injection_testapp_$(1)
 endef
 
-
 C7X_MMA_TESTAPP_MACRO_LIST := $(foreach curos, $(C7X_RTOS_LIST), $(call C7X_MMA_TESTAPP_RULE,$(curos)))
 
 $(eval ${C7X_MMA_TESTAPP_MACRO_LIST})
 
+# C7X CPU REGISTER READBACK EXAMPLE APP
+
+C7X_CPU_RTOS_LIST = $(DEFAULT_RTOS_LIST)
+
+c7x_cpu_register_SOCLIST   = j721e j721s2 j784s4 j742s2
+c7x_cpu_register_BOARDLIST = j721e_evm j721s2_evm j784s4_evm j742s2_evm
+c7x_cpu_register_CORELIST  = c7x_1
+
+define C7X_CPU_REGISTER_READBACK_TESTAPP_RULE
+export c7x_cpu_register_readback_testapp_$(1)_COMP_LIST = c7x_cpu_register_readback_testapp_$(1)
+c7x_cpu_register_readback_testapp_$(1)_RELPATH = ti/ip_fma/examples/c7x_cpu_register_readback
+c7x_cpu_register_readback_testapp_$(1)_PATH = $(PDK_INSTALL_PATH)/ti/ip_fma/examples/c7x_cpu_register_readback
+export c7x_cpu_register_readback_testapp_$(1)_BOARD_DEPENDENCY = yes
+export c7x_cpu_register_readback_testapp_$(1)_CORE_DEPENDENCY = yes
+export c7x_cpu_register_readback_testapp_$(1)_XDC_CONFIGURO = $(if $(findstring tirtos, $(1)), yes, no)
+export c7x_cpu_register_readback_testapp_$(1)_MAKEFILE = -f makefile BUILD_OS_TYPE=$(1)
+c7x_cpu_register_readback_testapp_$(1)_PKG_LIST = c7x_cpu_register_readback_testapp_$(1)
+c7x_cpu_register_readback_testapp_$(1)_INCLUDE = $(c7x_cpu_register_readback_testapp_$(1)_PATH)
+export c7x_cpu_register_readback_testapp_$(1)_BOARDLIST = $(filter $(DEFAULT_BOARDLIST_$(1)), $(c7x_cpu_register_BOARDLIST))
+export c7x_cpu_register_readback_testapp_$(1)_$(SOC)_CORELIST = $(filter $(DEFAULT_$(SOC)_CORELIST_$(1)), $(c7x_cpu_register_CORELIST))
+export c7x_cpu_register_readback_testapp_$(1)_SBL_APPIMAGEGEN = yes
+ip_fma_EXAMPLE_LIST += c7x_cpu_register_readback_testapp_$(1)
+endef
+
+C7X_CPU_REGISTER_READBACK_TESTAPP_MACRO_LIST := $(foreach curos, $(C7X_CPU_RTOS_LIST), $(call C7X_CPU_REGISTER_READBACK_TESTAPP_RULE,$(curos)))
+
+$(eval ${C7X_CPU_REGISTER_READBACK_TESTAPP_MACRO_LIST})
+
+# C7X SE ERROR INJECTION EXAMPLE APP
+
+C7X_SE_RTOS_LIST = $(DEFAULT_RTOS_LIST)
+
+c7x_se_SOCLIST   = j721e j721s2 j784s4 j742s2
+c7x_se_BOARDLIST = j721e_evm j721s2_evm j784s4_evm j742s2_evm
+c7x_se_CORELIST  = c7x_1
+
+define C7X_SE_ERROR_INJECTION_TESTAPP_RULE
+export c7x_se_error_injection_testapp_$(1)_COMP_LIST = c7x_se_error_injection_testapp_$(1)
+c7x_se_error_injection_testapp_$(1)_RELPATH = ti/ip_fma/examples/c7x_se_error_injection
+c7x_se_error_injection_testapp_$(1)_PATH = $(PDK_INSTALL_PATH)/ti/ip_fma/examples/c7x_se_error_injection
+export c7x_se_error_injection_testapp_$(1)_BOARD_DEPENDENCY = yes
+export c7x_se_error_injection_testapp_$(1)_CORE_DEPENDENCY = yes
+export c7x_se_error_injection_testapp_$(1)_XDC_CONFIGURO = $(if $(findstring tirtos, $(1)), yes, no)
+export c7x_se_error_injection_testapp_$(1)_MAKEFILE = -f makefile BUILD_OS_TYPE=$(1)
+c7x_se_error_injection_testapp_$(1)_PKG_LIST = c7x_se_error_injection_testapp_$(1)
+c7x_se_error_injection_testapp_$(1)_INCLUDE = $(c7x_se_error_injection_testapp_$(1)_PATH)
+export c7x_se_error_injection_testapp_$(1)_BOARDLIST = $(filter $(DEFAULT_BOARDLIST_$(1)), $(c7x_se_BOARDLIST))
+export c7x_se_error_injection_testapp_$(1)_$(SOC)_CORELIST = $(filter $(DEFAULT_$(SOC)_CORELIST_$(1)), $(c7x_se_CORELIST))
+export c7x_se_error_injection_testapp_$(1)_SBL_APPIMAGEGEN = yes
+ip_fma_EXAMPLE_LIST += c7x_se_error_injection_testapp_$(1)
+endef
+
+C7X_SE_ERROR_INJECTION_TESTAPP_MACRO_LIST := $(foreach curos, $(C7X_SE_RTOS_LIST), $(call C7X_SE_ERROR_INJECTION_TESTAPP_RULE,$(curos)))
+
+$(eval ${C7X_SE_ERROR_INJECTION_TESTAPP_MACRO_LIST})
+
+# C7X ILLEGAL INSTRUCTION EXAMPLE APP
+
+C7X_ILLEGAL_INSTRUCTION_RTOS_LIST = $(DEFAULT_RTOS_LIST)
+
+c7x_ILLEGAL_INSTRUCTION_SOCLIST   = j721e j721s2 j784s4 j742s2
+c7x_ILLEGAL_INSTRUCTION_BOARDLIST = j721e_evm j721s2_evm j784s4_evm j742s2_evm
+c7x_ILLEGAL_INSTRUCTION_CORELIST  = c7x_1
+
+define C7X_ILLEGAL_INSTRUCTION_TESTAPP_RULE
+export c7x_illegal_instruction_testapp_$(1)_COMP_LIST = c7x_illegal_instruction_testapp_$(1)
+c7x_illegal_instruction_testapp_$(1)_RELPATH = ti/ip_fma/examples/c7x_illegal_instruction
+c7x_illegal_instruction_testapp_$(1)_PATH = $(PDK_INSTALL_PATH)/ti/ip_fma/examples/c7x_illegal_instruction
+export c7x_illegal_instruction_testapp_$(1)_BOARD_DEPENDENCY = yes
+export c7x_illegal_instruction_testapp_$(1)_CORE_DEPENDENCY = yes
+export c7x_illegal_instruction_testapp_$(1)_XDC_CONFIGURO = $(if $(findstring tirtos, $(1)), yes, no)
+export c7x_illegal_instruction_testapp_$(1)_MAKEFILE = -f makefile BUILD_OS_TYPE=$(1)
+c7x_illegal_instruction_testapp_$(1)_PKG_LIST = c7x_illegal_instruction_testapp_$(1)
+c7x_illegal_instruction_testapp_$(1)_INCLUDE = $(c7x_illegal_instruction_testapp_$(1)_PATH)
+export c7x_illegal_instruction_testapp_$(1)_BOARDLIST = $(filter $(DEFAULT_BOARDLIST_$(1)), $(c7x_ILLEGAL_INSTRUCTION_BOARDLIST))
+export c7x_illegal_instruction_testapp_$(1)_$(SOC)_CORELIST = $(filter $(DEFAULT_$(SOC)_CORELIST_$(1)), $(c7x_ILLEGAL_INSTRUCTION_CORELIST))
+export c7x_illegal_instruction_testapp_$(1)_SBL_APPIMAGEGEN = yes
+ip_fma_EXAMPLE_LIST += c7x_illegal_instruction_testapp_$(1)
+endef
+
+C7X_ILLEGAL_INSTRUCTION_TESTAPP_MACRO_LIST := $(foreach curos, $(C7X_ILLEGAL_INSTRUCTION_RTOS_LIST), $(call C7X_ILLEGAL_INSTRUCTION_TESTAPP_RULE,$(curos)))
+
+$(eval ${C7X_ILLEGAL_INSTRUCTION_TESTAPP_MACRO_LIST})
+
+# C7X MMU SAFETY EXAMPLE APP
+
+C7X_RTOS_LIST       = $(DEFAULT_RTOS_LIST)
+
+c7x_mmu_SOCLIST   = j721e j721s2 j784s4 j742s2
+c7x_mmu_BOARDLIST = j721e_evm j721s2_evm j784s4_evm j742s2_evm 
+c7x_mmu_CORELIST  = c7x_1 
+
+
+define C7X_MMU_TESTAPP_RULE
+export c7x_mmu_error_injection_testapp_$(1)_COMP_LIST = c7x_mmu_error_injection_testapp_$(1)
+c7x_mmu_error_injection_testapp_$(1)_RELPATH = ti/ip_fma/examples/c7x_mmu_error_injection
+c7x_mmu_error_injection_testapp_$(1)_PATH = $(PDK_INSTALL_PATH)/ti/ip_fma/examples/c7x_mmu_error_injection
+export c7x_mmu_error_injection_testapp_$(1)_BOARD_DEPENDENCY = yes
+export c7x_mmu_error_injection_testapp_$(1)_CORE_DEPENDENCY = yes
+export c7x_mmu_error_injection_testapp_$(1)_XDC_CONFIGURO = $(if $(findstring tirtos, $(1)), yes, no)
+export c7x_mmu_error_injection_testapp_$(1)_MAKEFILE = -f makefile BUILD_OS_TYPE=$(1)
+c7x_mmu_error_injection_testapp_$(1)_PKG_LIST = c7x_mmu_error_injection_testapp_$(1)
+c7x_mmu_error_injection_testapp_$(1)_INCLUDE = $(c7x_mmu_error_injection_testapp_$(1)_PATH)
+export c7x_mmu_error_injection_testapp_$(1)_BOARDLIST = $(filter $(DEFAULT_BOARDLIST_$(1)), $(c7x_mmu_BOARDLIST))
+export c7x_mmu_error_injection_testapp_$(1)_$(SOC)_CORELIST = $(filter $(DEFAULT_$(SOC)_CORELIST_$(1)), $(c7x_mmu_CORELIST))
+export c7x_mmu_error_injection_testapp_$(1)_SBL_APPIMAGEGEN = yes
+ip_fma_EXAMPLE_LIST += c7x_mmu_error_injection_testapp_$(1)
+endef
+
+C7X_MMU_TESTAPP_MACRO_LIST := $(foreach curos, $(C7X_RTOS_LIST), $(call C7X_MMU_TESTAPP_RULE,$(curos)))
+
+$(eval ${C7X_MMU_TESTAPP_MACRO_LIST})
 
 # CSIRX IP FMA APP
 
