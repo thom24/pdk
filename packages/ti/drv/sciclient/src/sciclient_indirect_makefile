@@ -18,6 +18,7 @@ SRCDIR = src/sciclient src/sec_proxy/src
 INCDIR = soc/sysfw/include src/sciclient src/sec_proxy
 
 # SoC Specific source files
+USER_MODE_RM_CFG_SOC = $(SOC)
 ifeq ($(SOC),$(filter $(SOC), am65xx))
   SCICLIENT_SOCVER = V0
 endif
@@ -35,6 +36,7 @@ ifeq ($(SOC),$(filter $(SOC), j721s2))
 endif
 ifeq ($(SOC),$(filter $(SOC), j784s4 j742s2))
   SCICLIENT_SOCVER = V6
+  USER_MODE_RM_CFG_SOC = j784s4
 endif
 
 SRCDIR += soc/$(SCICLIENT_SOCVER)
@@ -141,6 +143,9 @@ PACKAGE_SRCS_COMMON += src/rm_pm_hal/pm
 PACKAGE_SRCS_COMMON += src/rm_pm_hal/rm
 PACKAGE_SRCS_COMMON += src/rm_pm_hal/scripts
 PACKAGE_SRCS_COMMON += src/rm_pm_hal/utils
+endif
+ifeq ($(SOC),$(filter $(SOC), j721e j721s2 j784s4 j742s2))
+PACKAGE_SRCS_COMMON += soc/user_mode_rm_cfg/$(USER_MODE_RM_CFG_SOC)
 endif
 
 # Core/SoC/platform specific source files and CFLAGS
