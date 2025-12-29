@@ -35,12 +35,15 @@
 
 # C7X MMA SAFETY EXAMPLE APP
 
+ip_fma_EXAMPLE_LIST = 
+
 C7X_RTOS_LIST       = $(DEFAULT_RTOS_LIST)
 
 c7x_mma_SOCLIST   = j721e j721s2 j784s4 j742s2
 c7x_mma_BOARDLIST = j721e_evm j721s2_evm j784s4_evm j742s2_evm 
 c7x_mma_BOARDLIST = j721e_evm j721s2_evm j784s4_evm j742s2_evm
 c7x_mma_CORELIST  = c7x_1 
+
 
 
 define C7X_MMA_TESTAPP_RULE
@@ -57,7 +60,7 @@ c7x_mma_error_injection_testapp_$(1)_INCLUDE = $(c7x_mma_error_injection_testapp
 export c7x_mma_error_injection_testapp_$(1)_BOARDLIST = $(filter $(DEFAULT_BOARDLIST_$(1)), $(c7x_mma_BOARDLIST))
 export c7x_mma_error_injection_testapp_$(1)_$(SOC)_CORELIST = $(filter $(DEFAULT_$(SOC)_CORELIST_$(1)), $(c7x_mma_CORELIST))
 export c7x_mma_error_injection_testapp_$(1)_SBL_APPIMAGEGEN = yes
-ip_fma_EXAMPLE_LIST = c7x_mma_error_injection_testapp_$(1)
+ip_fma_EXAMPLE_LIST += c7x_mma_error_injection_testapp_$(1)
 endef
 
 

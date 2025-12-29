@@ -132,8 +132,8 @@ void MMA_cMatrixWrite_collision(void)
     repeat_op_count = 0;
     for(;repeat_op_count<C_MATRIX_REPEAT;repeat_op_count++)
     {
-      __asm(" HWALDC .L2 VB0");
-      __asm(" ||HWAOP.S1 SA0"); //This should run them in parallel
+      __asm(" HWALDC .L2 VB0 \n"
+            "||HWAOP.S1 SA0");      
       __HWAADV();
       __HWAADV();
       __HWAADV();
@@ -145,6 +145,7 @@ void MMA_cMatrixWrite_collision(void)
     __asm(" NOP");
 }
 
+#pragma FUNCTION_OPTIONS(MMA_cMatrixRead_collision,"--opt_level=3")
 void MMA_cMatrixRead_collision(void)
 {
   int switch_period=0;
@@ -163,8 +164,8 @@ void MMA_cMatrixRead_collision(void)
 
     for(;repeat_op_count<C_MATRIX_REPEAT;repeat_op_count++)
       {
-        __asm(" HWAOP.S1 SA0");
-        __asm(" ||HWAXFER .L1 CMAT"); //This should run them in parallel
+        __asm(" HWAOP.S1 SA0 \n"
+              "||HWAXFER .L1 CMAT"); //This should run them in parallel
         __HWAADV();
         __HWAADV();
         __HWAADV();
