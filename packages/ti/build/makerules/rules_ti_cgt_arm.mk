@@ -210,6 +210,12 @@ $(OBJ_PATHS_CPP): $(OBJDIR)/%.$(OBJEXT): %.cpp $(GEN_FILE) | $(OBJDIR) $(DEPDIR)
 #TODO: Check ASMFLAGS if really required
 ASMFLAGS = -me -g -mthumb --diag_warning=225
 
+ifeq ($(RB_ENABLE), true)
+  _CFLAGS += -Xti-assembler --define=SM_READBACK_ENABLED=1
+else
+  _CFLAGS += -Xti-assembler --define=SM_READBACK_ENABLED=0
+endif
+
 # Object file creation
 $(OBJ_PATHS_ASM): $(OBJDIR)/%.$(OBJEXT): %.asm $(GEN_FILE) | $(OBJDIR) $(DEPDIR)
 	$(ECHO) \# Compiling $(PRINT_MESSAGE): $<
