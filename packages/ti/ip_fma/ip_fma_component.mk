@@ -33,17 +33,58 @@
 #                             to be compiled in the application build stage.
 #
 
-# C7X MMA SAFETY EXAMPLE APP
+############################
+# ip fma package
+# List of components included under ip fma lib
+# The components included here are built and will be part of ip fma lib
+############################
+ip_fma_LIB_LIST =
 
-ip_fma_EXAMPLE_LIST = 
+############################
+# ip fma examples
+# List of examples under ip fma (+= is used at each example definition)
+# All the tests mentioned in list are built when test target is called
+# List below all examples for allowed values
+############################
+ip_fma_EXAMPLE_LIST =
+
+
+# IP FMA LIBRARY
+
+ip_fma_SOCLIST         = j721s2 j784s4
+ip_fma_BOARDLIST       = j721s2_evm j784s4_evm
+ip_fma_j784s4_CORELIST = mcu1_0 mcu1_1 mcu2_0 mcu2_1
+ip_fma_j721s2_CORELIST = mcu1_0 mcu1_1 mcu2_0 mcu2_1
+
+ip_fma_COMP_LIST = ip_fma
+ip_fma_RELPATH   = ti/ip_fma
+ip_fma_PATH      = $(IP_FMA_COMP_PATH)
+ip_fma_LIBNAME   = ip_fma
+ip_fma_LIBPATH   = $(IP_FMA_COMP_PATH)/lib
+ip_fma_MAKEFILE  = -fmakefile
+export ip_fma_MAKEFILE
+export ip_fma_LIBNAME
+export ip_fma_LIBPATH
+ip_fma_SOC_DEPENDENCY = yes
+ip_fma_CORE_DEPENDENCY = yes
+export ip_fma_COMP_LIST
+export ip_fma_BOARD_DEPENDENCY
+export ip_fma_CORE_DEPENDENCY
+ip_fma_PKG_LIST = ip_fma
+ip_fma_INCLUDE  = $(ip_fma_PATH)/inc
+export ip_fma_SOCLIST
+export ip_fma_$(SOC)_CORELIST
+ip_fma_LIB_LIST += ip_fma
+
+export ip_fma_LIB_LIST
+
+# C7X MMA SAFETY EXAMPLE APP
 
 C7X_RTOS_LIST       = $(DEFAULT_RTOS_LIST)
 
 c7x_mma_SOCLIST   = j721e j721s2 j784s4 j742s2
-c7x_mma_BOARDLIST = j721e_evm j721s2_evm j784s4_evm j742s2_evm 
 c7x_mma_BOARDLIST = j721e_evm j721s2_evm j784s4_evm j742s2_evm
-c7x_mma_CORELIST  = c7x_1 
-
+c7x_mma_CORELIST  = c7x_1
 
 
 define C7X_MMA_TESTAPP_RULE
@@ -69,8 +110,43 @@ C7X_MMA_TESTAPP_MACRO_LIST := $(foreach curos, $(C7X_RTOS_LIST), $(call C7X_MMA_
 $(eval ${C7X_MMA_TESTAPP_MACRO_LIST})
 
 
+# CSIRX IP FMA APP
+
+ip_fma_csirx_SOCLIST         = j784s4 j721s2
+ip_fma_csirx_BOARDLIST       = j784s4_evm j721s2_evm
+ip_fma_csirx_CORELIST        = mcu2_0
+
+define CSIRX_TESTAPP_RULE
+
+csirx_ip_fma_app_$(1)_COMP_LIST = csirx_ip_fma_app_$(1)
+csirx_ip_fma_app_$(1)_RELPATH   = ti/ip_fma/examples/csirx_ip_fma_app
+csirx_ip_fma_app_$(1)_PATH      = $(IP_FMA_COMP_PATH)/examples/csirx_ip_fma_app
+csirx_ip_fma_app_$(1)_MAKEFILE  = -fmakefile BUILD_OS_TYPE=$(1)
+export csirx_ip_fma_app_$(1)_MAKEFILE
+csirx_ip_fma_app_$(1)_SOC_DEPENDENCY = yes
+csirx_ip_fma_app_$(1)_CORE_DEPENDENCY  = yes
+export csirx_ip_fma_app_$(1)_COMP_LIST
+export csirx_ip_fma_app_$(1)_SOC_DEPENDENCY
+export csirx_ip_fma_app_$(1)_CORE_DEPENDENCY
+csirx_ip_fma_app_$(1)_PKG_LIST = csirx_ip_fma_app_$(1)
+csirx_ip_fma_app_$(1)_INCLUDE  = $(csirx_ip_fma_app_$(1)_PATH)
+csirx_ip_fma_app_$(1)_INCLUDE  += \
+                                       $(PDK_INSTALL_PATH)/ti/csl \
+                                       $(PDK_INSTALL_PATH)/ti/drv/fvid2 \
+                                       $(PDK_INSTALL_PATH)/ti/drv/csirx
+csirx_ip_fma_app_$(1)_BOARDLIST = $(ip_fma_csirx_BOARDLIST)
+export csirx_ip_fma_app_$(1)_BOARDLIST
+csirx_ip_fma_app_$(1)_$(SOC)_CORELIST = $(ip_fma_csirx_CORELIST)
+export csirx_ip_fma_app_$(1)_$(SOC)_CORELIST
+ip_fma_EXAMPLE_LIST += csirx_ip_fma_app_$(1)
+csirx_ip_fma_app_$(1)_SBL_APPIMAGEGEN = yes
+export csirx_ip_fma_app_$(1)_SBL_APPIMAGEGEN
+endef
+
+CSIRX_MACRO_LIST := $(foreach curos, baremetal, $(call CSIRX_TESTAPP_RULE,$(curos)))
+
+$(eval ${CSIRX_MACRO_LIST})
+
 export ip_fma_EXAMPLE_LIST
 
-
-
-
+ip_fma_component_make_include := 1

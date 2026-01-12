@@ -172,6 +172,9 @@ endif
 ifneq ($(SAFETY_CHECKERS_ROOT_PATH), $(pdk_PATH))
   pdk_INCLUDE += $(SAFETY_CHECKERS_ROOT_PATH)
 endif
+ifneq ($(IP_FMA_ROOT_PATH), $(pdk_PATH))
+  pdk_INCLUDE += $(IP_FMA_ROOT_PATH)
+endif
 
 #Below are used for TDA/DRA SBL
 ifneq ($(PDK_STW_LLD_ROOT_PATH), $(pdk_PATH))
