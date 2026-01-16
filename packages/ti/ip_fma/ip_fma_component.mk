@@ -147,6 +147,41 @@ CSIRX_MACRO_LIST := $(foreach curos, baremetal, $(call CSIRX_TESTAPP_RULE,$(curo
 
 $(eval ${CSIRX_MACRO_LIST})
 
+
+# DRU IP FMA APP
+ip_fma_dru_SOCLIST         = j784s4 j721s2
+ip_fma_dru_BOARDLIST       = j784s4_evm j721s2_evm
+ip_fma_dru_CORELIST        = mcu2_0
+
+define DRU_TESTAPP_RULE
+
+dru_ip_fma_app_$(1)_COMP_LIST = dru_ip_fma_app_$(1)
+dru_ip_fma_app_$(1)_RELPATH   = ti/ip_fma/examples/dru_ip_fma_app
+dru_ip_fma_app_$(1)_PATH      = $(IP_FMA_COMP_PATH)/examples/dru_ip_fma_app
+dru_ip_fma_app_$(1)_MAKEFILE  = -fmakefile BUILD_OS_TYPE=$(1)
+export dru_ip_fma_app_$(1)_MAKEFILE
+dru_ip_fma_app_$(1)_SOC_DEPENDENCY = yes
+dru_ip_fma_app_$(1)_CORE_DEPENDENCY  = yes
+dru_ip_fma_app_$(1)_BOARD_DEPENDENCY  = yes
+export dru_ip_fma_app_$(1)_COMP_LIST
+export dru_ip_fma_app_$(1)_SOC_DEPENDENCY
+export dru_ip_fma_app_$(1)_CORE_DEPENDENCY
+export dru_ip_fma_app_$(1)_BOARD_DEPENDENCY
+dru_ip_fma_app_$(1)_PKG_LIST = dru_ip_fma_app_$(1)
+dru_ip_fma_app_$(1)_INCLUDE  = $(dru_ip_fma_app_$(1)_PATH)
+dru_ip_fma_app_$(1)_BOARDLIST = $(ip_fma_dru_BOARDLIST)
+export dru_ip_fma_app_$(1)_BOARDLIST
+dru_ip_fma_app_$(1)_$(SOC)_CORELIST = $(ip_fma_dru_CORELIST)
+export dru_ip_fma_app_$(1)_$(SOC)_CORELIST
+ip_fma_EXAMPLE_LIST += dru_ip_fma_app_$(1)
+dru_ip_fma_app_$(1)_SBL_APPIMAGEGEN = yes
+export dru_ip_fma_app_$(1)_SBL_APPIMAGEGEN
+endef
+
+DRU_MACRO_LIST := $(foreach curos, freertos, $(call DRU_TESTAPP_RULE,$(curos)))
+
+$(eval ${DRU_MACRO_LIST})
+
 export ip_fma_EXAMPLE_LIST
 
 ip_fma_component_make_include := 1
