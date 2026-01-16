@@ -234,9 +234,11 @@ csirx_ip_fma_app_$(1)_MAKEFILE  = -fmakefile BUILD_OS_TYPE=$(1)
 export csirx_ip_fma_app_$(1)_MAKEFILE
 csirx_ip_fma_app_$(1)_SOC_DEPENDENCY = yes
 csirx_ip_fma_app_$(1)_CORE_DEPENDENCY  = yes
+csirx_ip_fma_app_$(1)_BOARD_DEPENDENCY = yes
 export csirx_ip_fma_app_$(1)_COMP_LIST
 export csirx_ip_fma_app_$(1)_SOC_DEPENDENCY
 export csirx_ip_fma_app_$(1)_CORE_DEPENDENCY
+export csirx_ip_fma_app_$(1)_BOARD_DEPENDENCY
 csirx_ip_fma_app_$(1)_PKG_LIST = csirx_ip_fma_app_$(1)
 csirx_ip_fma_app_$(1)_INCLUDE  = $(csirx_ip_fma_app_$(1)_PATH)
 csirx_ip_fma_app_$(1)_INCLUDE  += \
@@ -255,7 +257,6 @@ endef
 CSIRX_MACRO_LIST := $(foreach curos, baremetal, $(call CSIRX_TESTAPP_RULE,$(curos)))
 
 $(eval ${CSIRX_MACRO_LIST})
-
 
 # DRU IP FMA APP
 ip_fma_dru_SOCLIST         = j784s4 j721s2
@@ -290,6 +291,7 @@ endef
 DRU_MACRO_LIST := $(foreach curos, freertos, $(call DRU_TESTAPP_RULE,$(curos)))
 
 $(eval ${DRU_MACRO_LIST})
+
 
 # DDR IP FMA APP
 
@@ -363,6 +365,40 @@ endef
 CLK_MACRO_LIST := $(foreach curos, baremetal, $(call CLK_TESTAPP_RULE,$(curos)))
 
 $(eval ${CLK_MACRO_LIST})
+
+# MSMC IP FMA APP
+ip_fma_msmc_SOCLIST         = j784s4 j721s2
+ip_fma_msmc_BOARDLIST       = j784s4_evm j721s2_evm
+ip_fma_msmc_CORELIST        = mcu1_0 mcu1_1
+
+define MSMC_TESTAPP_RULE
+
+msmc_ip_fma_app_$(1)_COMP_LIST = msmc_ip_fma_app_$(1)
+msmc_ip_fma_app_$(1)_RELPATH   = ti/ip_fma/examples/msmc_ip_fma_app
+msmc_ip_fma_app_$(1)_PATH      = $(IP_FMA_COMP_PATH)/examples/msmc_ip_fma_app
+msmc_ip_fma_app_$(1)_MAKEFILE  = -fmakefile BUILD_OS_TYPE=$(1)
+export msmc_ip_fma_app_$(1)_MAKEFILE
+msmc_ip_fma_app_$(1)_SOC_DEPENDENCY   = yes
+msmc_ip_fma_app_$(1)_CORE_DEPENDENCY  = yes
+msmc_ip_fma_app_$(1)_BOARD_DEPENDENCY = yes
+export msmc_ip_fma_app_$(1)_COMP_LIST
+export msmc_ip_fma_app_$(1)_SOC_DEPENDENCY
+export msmc_ip_fma_app_$(1)_CORE_DEPENDENCY
+export msmc_ip_fma_app_$(1)_BOARD_DEPENDENCY
+msmc_ip_fma_app_$(1)_PKG_LIST  = msmc_ip_fma_app_$(1)
+msmc_ip_fma_app_$(1)_INCLUDE   = $(msmc_ip_fma_app_$(1)_PATH)
+msmc_ip_fma_app_$(1)_BOARDLIST = $(ip_fma_msmc_BOARDLIST)
+export msmc_ip_fma_app_$(1)_BOARDLIST
+msmc_ip_fma_app_$(1)_$(SOC)_CORELIST = $(ip_fma_msmc_CORELIST)
+export msmc_ip_fma_app_$(1)_$(SOC)_CORELIST
+ip_fma_EXAMPLE_LIST += msmc_ip_fma_app_$(1)
+msmc_ip_fma_app_$(1)_SBL_APPIMAGEGEN = yes
+export msmc_ip_fma_app_$(1)_SBL_APPIMAGEGEN
+endef
+
+MSMC_MACRO_LIST := $(foreach curos, baremetal, $(call MSMC_TESTAPP_RULE,$(curos)))
+
+$(eval ${MSMC_MACRO_LIST})
 
 export ip_fma_EXAMPLE_LIST
 
