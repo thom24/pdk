@@ -182,6 +182,45 @@ DRU_MACRO_LIST := $(foreach curos, freertos, $(call DRU_TESTAPP_RULE,$(curos)))
 
 $(eval ${DRU_MACRO_LIST})
 
+# DDR IP FMA APP
+
+ip_fma_ddr_SOCLIST         = j784s4 j721s2
+ip_fma_ddr_BOARDLIST       = j784s4_evm j721s2_evm
+ip_fma_ddr_CORELIST        = mcu1_0  
+
+define DDR_TESTAPP_RULE
+ddr_ip_fma_app_$(1)_COMP_LIST = ddr_ip_fma_app_$(1)
+ddr_ip_fma_app_$(1)_RELPATH   = ti/ip_fma/examples/ddr_ip_fma_app
+ddr_ip_fma_app_$(1)_PATH      = $(IP_FMA_COMP_PATH)/examples/ddr_ip_fma_app
+ddr_ip_fma_app_$(1)_MAKEFILE  = -fmakefile BUILD_OS_TYPE=$(1)
+export ddr_ip_fma_app_$(1)_MAKEFILE
+ddr_ip_fma_app_$(1)_SOC_DEPENDENCY = yes
+ddr_ip_fma_app_$(1)_CORE_DEPENDENCY  = yes
+ddr_ip_fma_app_$(1)_BOARD_DEPENDENCY = yes
+export ddr_ip_fma_app_$(1)_COMP_LIST
+export ddr_ip_fma_app_$(1)_SOC_DEPENDENCY
+export ddr_ip_fma_app_$(1)_CORE_DEPENDENCY
+export ddr_ip_fma_app_$(1)_BOARD_DEPENDENCY
+ddr_ip_fma_app_$(1)_PKG_LIST = ddr_ip_fma_app_$(1)
+ddr_ip_fma_app_$(1)_INCLUDE  = $(ddr_ip_fma_app_$(1)_PATH)
+ddr_ip_fma_app_$(1)_INCLUDE  += \
+                                        $(PDK_INSTALL_PATH)/ti/csl \
+								        $(PDK_INSTALL_PATH)/ti/drv/fvid2 \
+								        $(PDK_INSTALL_PATH)/ti/drv/ddr
+ddr_ip_fma_app_$(1)_BOARDLIST = $(ip_fma_ddr_BOARDLIST)
+export ddr_ip_fma_app_$(1)_BOARDLIST
+ddr_ip_fma_app_$(1)_$(SOC)_CORELIST = $(ip_fma_ddr_CORELIST)
+export ddr_ip_fma_app_$(1)_$(SOC)_CORELIST
+ip_fma_EXAMPLE_LIST += ddr_ip_fma_app_$(1)
+ddr_ip_fma_app_$(1)_SBL_APPIMAGEGEN = yes
+export ddr_ip_fma_app_$(1)_SBL_APPIMAGEGEN
+endef
+
+DDR_MACRO_LIST := $(foreach curos, baremetal, $(call DDR_TESTAPP_RULE,$(curos)))
+
+$(eval $(DDR_MACRO_LIST))
+
+
 export ip_fma_EXAMPLE_LIST
 
 ip_fma_component_make_include := 1
