@@ -220,6 +220,40 @@ DDR_MACRO_LIST := $(foreach curos, baremetal, $(call DDR_TESTAPP_RULE,$(curos)))
 
 $(eval $(DDR_MACRO_LIST))
 
+# CLK IP FMA APP
+
+ip_fma_clk_SOCLIST           = j784s4 j721s2
+ip_fma_clk_BOARDLIST         = j784s4_evm j721s2_evm
+ip_fma_clk_CORELIST          = mcu1_0
+
+define CLK_TESTAPP_RULE
+
+clk_ip_fma_app_$(1)_COMP_LIST  = clk_ip_fma_app_$(1)
+clk_ip_fma_app_$(1)_RELPATH    = ti/ip_fma/examples/clk_ip_fma_app
+clk_ip_fma_app_$(1)_PATH       = $(IP_FMA_COMP_PATH)/examples/clk_ip_fma_app
+clk_ip_fma_app_$(1)_MAKEFILE   = -fmakefile BUILD_OS_TYPE=$(1)
+export clk_ip_fma_app_$(1)_MAKEFILE
+clk_ip_fma_app_$(1)_SOC_DEPENDENCY = yes
+clk_ip_fma_app_$(1)_CORE_DEPENDENCY  = yes
+clk_ip_fma_app_$(1)_BOARD_DEPENDENCY  = yes
+export clk_ip_fma_app_$(1)_COMP_LIST
+export clk_ip_fma_app_$(1)_SOC_DEPENDENCY
+export clk_ip_fma_app_$(1)_CORE_DEPENDENCY
+export clk_ip_fma_app_$(1)_BOARD_DEPENDENCY
+clk_ip_fma_app_$(1)_PKG_LIST  = clk_ip_fma_app_$(1)
+clk_ip_fma_app_$(1)_INCLUDE   = $(clk_ip_fma_app_$(1)_PATH)
+clk_ip_fma_app_$(1)_BOARDLIST = $(ip_fma_clk_BOARDLIST)
+export clk_ip_fma_app_$(1)_BOARDLIST
+clk_ip_fma_app_$(1)_$(SOC)_CORELIST = $(ip_fma_clk_CORELIST)
+export clk_ip_fma_app_$(1)_$(SOC)_CORELIST
+ip_fma_EXAMPLE_LIST += clk_ip_fma_app_$(1)
+clk_ip_fma_app_$(1)_SBL_APPIMAGEGEN = yes
+export clk_ip_fma_app_$(1)_SBL_APPIMAGEGEN
+endef
+
+CLK_MACRO_LIST := $(foreach curos, baremetal, $(call CLK_TESTAPP_RULE,$(curos)))
+
+$(eval ${CLK_MACRO_LIST})
 
 export ip_fma_EXAMPLE_LIST
 
