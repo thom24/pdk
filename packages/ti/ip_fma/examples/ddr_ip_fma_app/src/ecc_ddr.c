@@ -47,6 +47,7 @@
 #include <ti/csl/csl_rat.h>
 
 #include <ip_fma_ddr.h>
+#include <ip_fma_ecc_aggr.h>
 
 /* ========================================================================== */
 /*                                Macros                                      */
@@ -80,11 +81,11 @@ IpFma_DdrSubsystemRegs gDdrSubsystemRegsExpValues3;
 #endif
 
 /* Expected values for DDR ECC aggregator registers, filled after init */
-IpFma_DdrEccAggregatorRegs gDdrAggregatorRegsExpValues0;
-IpFma_DdrEccAggregatorRegs gDdrAggregatorRegsExpValues1;
+IpFma_EccAggregatorRegs gDdrAggregatorRegsExpValues0;
+IpFma_EccAggregatorRegs gDdrAggregatorRegsExpValues1;
 #if defined (SOC_J784S4)
-IpFma_DdrEccAggregatorRegs gDdrAggregatorRegsExpValues2;
-IpFma_DdrEccAggregatorRegs gDdrAggregatorRegsExpValues3;
+IpFma_EccAggregatorRegs gDdrAggregatorRegsExpValues2;
+IpFma_EccAggregatorRegs gDdrAggregatorRegsExpValues3;
 #endif
 
 
@@ -248,15 +249,15 @@ static void DdrApp_registerCheck(void *arg)
         DdrApp_printRbCheckLog(statusRb);
     }
 
-    IpFma_DdrEccAggregatorRegs ddrEccAggregatorActualValue0;
-    statusRb = IpFma_Ddr_GetEccAggregatorRegs(DDRSS0_ECC_AGGR_LOCAL, &ddrEccAggregatorActualValue0);
+    IpFma_EccAggregatorRegs ddrEccAggregatorActualValue0;
+    statusRb = IpFma_EccAggr_GetRegs(DDRSS0_ECC_AGGR_LOCAL, &ddrEccAggregatorActualValue0);
     if (IPFMA_OK == statusRb)
     {
         UART_printf(
             "\n---------------------------------------------------------------"
             "\nREGCHECK: Comparing expected-actual ddr aggregator register values DDRSS0...\n"
         );
-        statusRb = IpFma_Ddr_CompareEccAggregatorRegs(&gDdrAggregatorRegsExpValues0, &ddrEccAggregatorActualValue0);
+        statusRb = IpFma_EccAggr_CompareRegs(&gDdrAggregatorRegsExpValues0, &ddrEccAggregatorActualValue0);
         DdrApp_printRbCheckLog(statusRb);
     }
 
@@ -277,15 +278,15 @@ static void DdrApp_registerCheck(void *arg)
     }
 
 
-    IpFma_DdrEccAggregatorRegs ddrEccAggregatorActualValue1;
-    statusRb = IpFma_Ddr_GetEccAggregatorRegs(DDRSS1_ECC_AGGR_LOCAL, &ddrEccAggregatorActualValue1);
+    IpFma_EccAggregatorRegs ddrEccAggregatorActualValue1;
+    statusRb = IpFma_EccAggr_GetRegs(DDRSS1_ECC_AGGR_LOCAL, &ddrEccAggregatorActualValue1);
     if (IPFMA_OK == statusRb)
     {
         UART_printf(
             "\n---------------------------------------------------------------"
             "\nREGCHECK: Comparing expected-actual ddr aggregator register values DDRSS1...\n"
         );
-        statusRb = IpFma_Ddr_CompareEccAggregatorRegs(&gDdrAggregatorRegsExpValues1, &ddrEccAggregatorActualValue1);
+        statusRb = IpFma_EccAggr_CompareRegs(&gDdrAggregatorRegsExpValues1, &ddrEccAggregatorActualValue1);
         DdrApp_printRbCheckLog(statusRb);
     }
 
@@ -304,15 +305,15 @@ static void DdrApp_registerCheck(void *arg)
         DdrApp_printRbCheckLog(statusRb);
     }
 
-    IpFma_DdrEccAggregatorRegs ddrEccAggregatorActualValue2;
-    statusRb = IpFma_Ddr_GetEccAggregatorRegs(DDRSS2_ECC_AGGR_LOCAL, &ddrEccAggregatorActualValue2);
+    IpFma_EccAggregatorRegs ddrEccAggregatorActualValue2;
+    statusRb = IpFma_EccAggr_GetRegs(DDRSS2_ECC_AGGR_LOCAL, &ddrEccAggregatorActualValue2);
     if (IPFMA_OK == statusRb)
     {
         UART_printf(
             "\n---------------------------------------------------------------"
             "\nREGCHECK: Comparing expected-actual ddr aggregator register values DDRSS2...\n"
         );
-        statusRb = IpFma_Ddr_CompareEccAggregatorRegs(&gDdrAggregatorRegsExpValues2, &ddrEccAggregatorActualValue2);
+        statusRb = IpFma_EccAggr_CompareRegs(&gDdrAggregatorRegsExpValues2, &ddrEccAggregatorActualValue2);
         DdrApp_printRbCheckLog(statusRb);
     }
 
@@ -331,15 +332,15 @@ static void DdrApp_registerCheck(void *arg)
         DdrApp_printRbCheckLog(statusRb);
     }
 
-    IpFma_DdrEccAggregatorRegs ddrEccAggregatorActualValue3;
-    statusRb = IpFma_Ddr_GetEccAggregatorRegs(DDRSS3_ECC_AGGR_LOCAL, &ddrEccAggregatorActualValue3);
+    IpFma_EccAggregatorRegs ddrEccAggregatorActualValue3;
+    statusRb = IpFma_EccAggr_GetRegs(DDRSS3_ECC_AGGR_LOCAL, &ddrEccAggregatorActualValue3);
     if (IPFMA_OK == statusRb)
     {
         UART_printf(
             "\n---------------------------------------------------------------"
             "\nREGCHECK: Comparing expected-actual ddr aggregator register values DDRSS3...\n"
         );
-        statusRb = IpFma_Ddr_CompareEccAggregatorRegs(&gDdrAggregatorRegsExpValues3, &ddrEccAggregatorActualValue3);
+        statusRb = IpFma_EccAggr_CompareRegs(&gDdrAggregatorRegsExpValues3, &ddrEccAggregatorActualValue3);
         DdrApp_printRbCheckLog(statusRb);
     }
 #endif
@@ -427,7 +428,7 @@ int32_t DdrApp_DdrEccTest(void)
             UART_printf("\nREGCHECK: Successful DDR subsystem register read of DDRSS0 for expected values!\n");
         }
 
-        statusRb = IpFma_Ddr_GetEccAggregatorRegs(DDRSS0_ECC_AGGR_LOCAL, &gDdrAggregatorRegsExpValues0);
+        statusRb = IpFma_EccAggr_GetRegs(DDRSS0_ECC_AGGR_LOCAL, &gDdrAggregatorRegsExpValues0);
 
         if (IPFMA_OK == statusRb)
         {
@@ -443,7 +444,7 @@ int32_t DdrApp_DdrEccTest(void)
             UART_printf("\nREGCHECK: Successful DDR subsystem register read of DDRSS1 for expected values!\n");
         }
 
-        statusRb = IpFma_Ddr_GetEccAggregatorRegs(DDRSS1_ECC_AGGR_LOCAL, &gDdrAggregatorRegsExpValues1);
+        statusRb = IpFma_EccAggr_GetRegs(DDRSS1_ECC_AGGR_LOCAL, &gDdrAggregatorRegsExpValues1);
 
         if (IPFMA_OK == statusRb)
         {
@@ -460,7 +461,7 @@ int32_t DdrApp_DdrEccTest(void)
             UART_printf("\nREGCHECK: Successful DDR subsystem register read of DDRSS2 for expected values!\n");
         }
 
-        statusRb = IpFma_Ddr_GetEccAggregatorRegs(DDRSS2_ECC_AGGR_LOCAL, &gDdrAggregatorRegsExpValues2);
+        statusRb = IpFma_EccAggr_GetRegs(DDRSS2_ECC_AGGR_LOCAL, &gDdrAggregatorRegsExpValues2);
 
         if (IPFMA_OK == statusRb)
         {
@@ -476,7 +477,7 @@ int32_t DdrApp_DdrEccTest(void)
             UART_printf("\nREGCHECK: Successful subsystem register read of DDRSS3 for expected values!\n");
         }
 
-        statusRb = IpFma_Ddr_GetEccAggregatorRegs(DDRSS3_ECC_AGGR_LOCAL, &gDdrAggregatorRegsExpValues3);
+        statusRb = IpFma_EccAggr_GetRegs(DDRSS3_ECC_AGGR_LOCAL, &gDdrAggregatorRegsExpValues3);
 
         if (IPFMA_OK == statusRb)
         {

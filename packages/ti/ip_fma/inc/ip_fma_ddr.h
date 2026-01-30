@@ -56,9 +56,7 @@
 extern "C" {
 #endif
 
-#include <stdint.h>
 #include "ip_fma_common.h"
-
 
 /* ========================================================================== */
 /*                         Structure Declarations                             */
@@ -82,7 +80,6 @@ typedef struct
     uint32_t v2a_hpt_r1_pri_map_reg;
     uint32_t v2a_hpt_r2_pri_map_reg;
     uint32_t v2a_hpt_r3_pri_map_reg;
-    uint32_t v2a_old_cmd_pr_reg;
     uint32_t v2a_hzrd_ctl_reg;
     uint32_t v2a_leaky_thresh_reg;
     uint32_t v2a_drain_thresh_reg;
@@ -100,26 +97,6 @@ typedef struct
     uint32_t v2a_int_set_reg;
     uint32_t ecc_1b_err_thrsh_reg;
 } IpFma_DdrSubsystemRegs;
-
-/**
- *  \brief ECC aggregator register group snapshot/expected set for DDR.
- */
-typedef struct
-{
-    uint32_t rev;
-    uint32_t vector;
-    uint32_t stat;
-    uint32_t reserved_svbus[8];
-    uint32_t sec_eoi_reg;
-    uint32_t sec_enable_set_reg0;
-    uint32_t sec_enable_clr_reg0;
-    uint32_t ded_eoi_reg;
-    uint32_t ded_enable_set_reg0;
-    uint32_t ded_enable_clr_reg0;
-    uint32_t aggr_enable_set;
-    uint32_t aggr_enable_clr;
-} IpFma_DdrEccAggregatorRegs;
-
 
 /* ========================================================================== */
 /*                          Function Declarations                             */
@@ -148,31 +125,6 @@ IpFma_Status IpFma_Ddr_GetSubsystemRegs(uintptr_t baseAddr,
  */
 IpFma_Status IpFma_Ddr_CompareSubsystemRegs(const IpFma_DdrSubsystemRegs* expected,
                                             const IpFma_DdrSubsystemRegs* actual);
-
-/**
- *  \brief Read DDR ECC Aggregator registers into \c out.
- *
- *  \param baseAddr Pointer to the base address of the group of registers.
- *  \param out      Output structure to be filled with actual values.
- *
- *  \return \ref IPFMA_OK on success, error code otherwise.
- */
-IpFma_Status IpFma_Ddr_GetEccAggregatorRegs(uintptr_t baseAddr,
-                                            IpFma_DdrEccAggregatorRegs* out);
-
-/**
- *  \brief Compare DDR Aggregator registers: \c expected vs \c actual (no HW).
- *
- *  \param expected  Input structure with expected values.
- *  \param actual    Input structure with actual values (from Get).
- *
- *  \return \ref IPFMA_OK if all match,
- *          \ref IPFMA_E_MISMATCH on first mismatch,
- *               or another error code.
- */
-IpFma_Status IpFma_Ddr_CompareEccAggregatorRegs(const IpFma_DdrEccAggregatorRegs* expected,
-                                                        const IpFma_DdrEccAggregatorRegs* actual);
-
 
 /* ========================================================================== */
 /*                       Static Function Definitions                          */

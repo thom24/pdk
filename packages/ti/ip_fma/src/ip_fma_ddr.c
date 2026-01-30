@@ -51,18 +51,13 @@
 
 #include "ip_fma_common.h"
 #include "ip_fma_ddr.h"
-#include <ti/csl/src/ip/emif/V5/cslr_emif.h>
-#include <ti/csl/src/ip/ecc_aggr/V1/cslr_ecc_aggr.h>
+#include <ti/csl/cslr_emif.h>
 
 /* ========================================================================== */
 /*                           Macros & Typedefs                                */
 /* ========================================================================== */
 
-/* This offset is not present in the V5/cslr_emif.h so it is defined here */
-#define CSL_EMIF_SSCFG_V2A_OLD_CMD_PR_REG                       (0x0000005CU)
-
-/* Size of the RESERVED_SVBUS register array*/
-#define RESERVED_SVBUS_SIZE                                     (8)
+/* None */
 
 /* ========================================================================== */
 /*                          Function Definitions                              */
@@ -94,7 +89,6 @@ IpFma_Status IpFma_Ddr_GetSubsystemRegs(uintptr_t baseAddr,
             { CSL_EMIF_SSCFG_V2A_HPT_R1_PRI_MAP_REG,    0u, IPFMA_WIDTH_32 },
             { CSL_EMIF_SSCFG_V2A_HPT_R2_PRI_MAP_REG,    0u, IPFMA_WIDTH_32 },
             { CSL_EMIF_SSCFG_V2A_HPT_R3_PRI_MAP_REG,    0u, IPFMA_WIDTH_32 },
-            { CSL_EMIF_SSCFG_V2A_OLD_CMD_PR_REG,        0u, IPFMA_WIDTH_32 },
             { CSL_EMIF_SSCFG_V2A_HZRD_CTL_REG,          0u, IPFMA_WIDTH_32 },
             { CSL_EMIF_SSCFG_V2A_LEAKY_THRESH_REG,      0u, IPFMA_WIDTH_32 },
             { CSL_EMIF_SSCFG_V2A_DRAIN_THRESH_REG,      0u, IPFMA_WIDTH_32 },
@@ -131,23 +125,22 @@ IpFma_Status IpFma_Ddr_GetSubsystemRegs(uintptr_t baseAddr,
             out->v2a_hpt_r1_pri_map_reg   = registerDescriptorsArr[10].value;
             out->v2a_hpt_r2_pri_map_reg   = registerDescriptorsArr[11].value;
             out->v2a_hpt_r3_pri_map_reg   = registerDescriptorsArr[12].value;
-            out->v2a_old_cmd_pr_reg       = registerDescriptorsArr[13].value;
-            out->v2a_hzrd_ctl_reg         = registerDescriptorsArr[14].value;
-            out->v2a_leaky_thresh_reg     = registerDescriptorsArr[15].value;
-            out->v2a_drain_thresh_reg     = registerDescriptorsArr[16].value;
-            out->v2a_bus_to               = registerDescriptorsArr[17].value;
-            out->ecc_ctrl_reg             = registerDescriptorsArr[18].value;
-            out->ecc_rid_indx_reg         = registerDescriptorsArr[19].value;
-            out->ecc_rid_val_reg          = registerDescriptorsArr[20].value;
-            out->ecc_r0_str_addr_reg      = registerDescriptorsArr[21].value;
-            out->ecc_r0_end_addr_reg      = registerDescriptorsArr[22].value;
-            out->ecc_r1_str_addr_reg      = registerDescriptorsArr[23].value;
-            out->ecc_r1_end_addr_reg      = registerDescriptorsArr[24].value;
-            out->ecc_r2_str_addr_reg      = registerDescriptorsArr[25].value;
-            out->ecc_r2_end_addr_reg      = registerDescriptorsArr[26].value;
-            out->phy_bist_ctrl_reg        = registerDescriptorsArr[27].value;
-            out->v2a_int_set_reg          = registerDescriptorsArr[28].value;
-            out->ecc_1b_err_thrsh_reg     = registerDescriptorsArr[29].value;
+            out->v2a_hzrd_ctl_reg         = registerDescriptorsArr[13].value;
+            out->v2a_leaky_thresh_reg     = registerDescriptorsArr[14].value;
+            out->v2a_drain_thresh_reg     = registerDescriptorsArr[15].value;
+            out->v2a_bus_to               = registerDescriptorsArr[16].value;
+            out->ecc_ctrl_reg             = registerDescriptorsArr[17].value;
+            out->ecc_rid_indx_reg         = registerDescriptorsArr[18].value;
+            out->ecc_rid_val_reg          = registerDescriptorsArr[19].value;
+            out->ecc_r0_str_addr_reg      = registerDescriptorsArr[20].value;
+            out->ecc_r0_end_addr_reg      = registerDescriptorsArr[21].value;
+            out->ecc_r1_str_addr_reg      = registerDescriptorsArr[22].value;
+            out->ecc_r1_end_addr_reg      = registerDescriptorsArr[23].value;
+            out->ecc_r2_str_addr_reg      = registerDescriptorsArr[24].value;
+            out->ecc_r2_end_addr_reg      = registerDescriptorsArr[25].value;
+            out->phy_bist_ctrl_reg        = registerDescriptorsArr[26].value;
+            out->v2a_int_set_reg          = registerDescriptorsArr[27].value;
+            out->ecc_1b_err_thrsh_reg     = registerDescriptorsArr[28].value;
         }
     }
 
@@ -217,10 +210,6 @@ IpFma_Status IpFma_Ddr_CompareSubsystemRegs(const IpFma_DdrSubsystemRegs* expect
         {
             status = IPFMA_E_MISMATCH;
         }
-        if ((IPFMA_OK == status) && (expected->v2a_old_cmd_pr_reg != actual->v2a_old_cmd_pr_reg))
-        {
-            status = IPFMA_E_MISMATCH;
-        }
         if ((IPFMA_OK == status) && (expected->v2a_hzrd_ctl_reg != actual->v2a_hzrd_ctl_reg))
         {
             status = IPFMA_E_MISMATCH;
@@ -282,139 +271,6 @@ IpFma_Status IpFma_Ddr_CompareSubsystemRegs(const IpFma_DdrSubsystemRegs* expect
             status = IPFMA_E_MISMATCH;
         }
         if ((IPFMA_OK == status) && (expected->ecc_1b_err_thrsh_reg != actual->ecc_1b_err_thrsh_reg))
-        {
-            status = IPFMA_E_MISMATCH;
-        }
-    }
-    return status;
-}
-
-IpFma_Status IpFma_Ddr_GetEccAggregatorRegs(uintptr_t baseAddr,
-                                            IpFma_DdrEccAggregatorRegs* out)
-{
-    IpFma_Status status = IPFMA_OK;
-
-    if ((NULL_PTR == out))
-    {
-        status = IPFMA_E_PARAM;
-    }
-    else
-    {
-        static IpFma_RegDesc registerDescriptorsArr[] =
-        {
-            { CSL_ECC_AGGR_REV,                     0u, IPFMA_WIDTH_32 },
-            { CSL_ECC_AGGR_VECTOR,                  0u, IPFMA_WIDTH_32 },
-            { CSL_ECC_AGGR_STAT,                    0u, IPFMA_WIDTH_32 },
-            
-            { CSL_ECC_AGGR_RESERVED_SVBUS(0U),      0u, IPFMA_WIDTH_32 },
-            { CSL_ECC_AGGR_RESERVED_SVBUS(1U),      0u, IPFMA_WIDTH_32 },
-            { CSL_ECC_AGGR_RESERVED_SVBUS(2U),      0u, IPFMA_WIDTH_32 },
-            { CSL_ECC_AGGR_RESERVED_SVBUS(3U),      0u, IPFMA_WIDTH_32 },
-            { CSL_ECC_AGGR_RESERVED_SVBUS(4U),      0u, IPFMA_WIDTH_32 },
-            { CSL_ECC_AGGR_RESERVED_SVBUS(5U),      0u, IPFMA_WIDTH_32 },
-            { CSL_ECC_AGGR_RESERVED_SVBUS(6U),      0u, IPFMA_WIDTH_32 },
-            { CSL_ECC_AGGR_RESERVED_SVBUS(7U),      0u, IPFMA_WIDTH_32 },            
-            
-            { CSL_ECC_AGGR_SEC_EOI_REG,             0u, IPFMA_WIDTH_32 },
-            { CSL_ECC_AGGR_SEC_ENABLE_CLR_REG0,     0u, IPFMA_WIDTH_32 },
-            { CSL_ECC_AGGR_SEC_ENABLE_CLR_REG0,     0u, IPFMA_WIDTH_32 },
-            { CSL_ECC_AGGR_DED_EOI_REG,             0u, IPFMA_WIDTH_32 },
-            { CSL_ECC_AGGR_DED_ENABLE_SET_REG0,     0u, IPFMA_WIDTH_32 },
-            { CSL_ECC_AGGR_DED_ENABLE_CLR_REG0,     0u, IPFMA_WIDTH_32 },
-            { CSL_ECC_AGGR_AGGR_ENABLE_SET,         0u, IPFMA_WIDTH_32 },
-            { CSL_ECC_AGGR_AGGR_ENABLE_CLR,         0u, IPFMA_WIDTH_32 }
-        };
-
-        status = IpFma_GetRegsValues(baseAddr, registerDescriptorsArr, 
-                                    (uint32_t)(sizeof(registerDescriptorsArr) / sizeof(registerDescriptorsArr[0])));
-
-        if (IPFMA_OK == status)
-        {
-            out->rev                 = registerDescriptorsArr[0].value;
-            out->vector              = registerDescriptorsArr[1].value;
-            out->stat                = registerDescriptorsArr[2].value;
-
-            for (uint32_t i = 0; i < RESERVED_SVBUS_SIZE; i++) 
-            {
-                out->reserved_svbus[i] = registerDescriptorsArr[i+3].value;
-            }
-
-            out->sec_eoi_reg         = registerDescriptorsArr[11].value;
-            out->sec_enable_set_reg0 = registerDescriptorsArr[12].value;
-            out->sec_enable_clr_reg0 = registerDescriptorsArr[13].value;
-            out->ded_eoi_reg         = registerDescriptorsArr[14].value;
-            out->ded_enable_set_reg0 = registerDescriptorsArr[15].value;
-            out->ded_enable_clr_reg0 = registerDescriptorsArr[16].value;
-            out->aggr_enable_set     = registerDescriptorsArr[17].value;
-            out->aggr_enable_clr     = registerDescriptorsArr[18].value;
-        }
-    }
-
-    return status;
-
-    
-}
-
-IpFma_Status IpFma_Ddr_CompareEccAggregatorRegs(const IpFma_DdrEccAggregatorRegs* expected,
-                                                const IpFma_DdrEccAggregatorRegs* actual)
-{
-     IpFma_Status status = IPFMA_OK;
-
-    if (((NULL_PTR == expected)) || ((NULL_PTR == actual)))
-    {
-        status = IPFMA_E_PARAM;
-    }
-    else
-    {
-        if ((IPFMA_OK == status) && (expected->rev != actual->rev))
-        {
-            status = IPFMA_E_MISMATCH;
-        }
-        if ((IPFMA_OK == status) && (expected->vector != actual->vector))
-        {
-            status = IPFMA_E_MISMATCH;
-        }
-        if ((IPFMA_OK == status) && (expected->stat != actual->stat))
-        {
-            status = IPFMA_E_MISMATCH;
-        }
-        for (uint32_t i = 0; i < RESERVED_SVBUS_SIZE; i++)
-        {
-            if ((IPFMA_OK == status) && (expected->reserved_svbus[i] != actual->reserved_svbus[i]))
-            {
-                status = IPFMA_E_MISMATCH;
-                break;
-            }
-        }
-        if ((IPFMA_OK == status) && (expected->sec_eoi_reg != actual->sec_eoi_reg))
-        {
-            status = IPFMA_E_MISMATCH;
-        }        
-        if ((IPFMA_OK == status) && (expected->sec_enable_set_reg0 != actual->sec_enable_set_reg0))
-        {
-            status = IPFMA_E_MISMATCH;
-        }
-        if ((IPFMA_OK == status) && (expected->sec_enable_clr_reg0 != actual->sec_enable_clr_reg0))
-        {
-            status = IPFMA_E_MISMATCH;
-        }
-        if ((IPFMA_OK == status) && (expected->ded_eoi_reg != actual->ded_eoi_reg))
-        {
-            status = IPFMA_E_MISMATCH;
-        }
-        if ((IPFMA_OK == status) && (expected->ded_enable_set_reg0 != actual->ded_enable_set_reg0))
-        {
-            status = IPFMA_E_MISMATCH;
-        }
-        if ((IPFMA_OK == status) && (expected->ded_enable_clr_reg0 != actual->ded_enable_clr_reg0))
-        {
-            status = IPFMA_E_MISMATCH;
-        }
-        if ((IPFMA_OK == status) && (expected->aggr_enable_set != actual->aggr_enable_set))
-        {
-            status = IPFMA_E_MISMATCH;
-        }
-        if ((IPFMA_OK == status) && (expected->aggr_enable_clr != actual->aggr_enable_clr))
         {
             status = IPFMA_E_MISMATCH;
         }
