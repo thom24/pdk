@@ -392,8 +392,9 @@ int32_t SBL_VerifyMulticoreImage(void **img_handle,
             fp_seek(*img_handle, *ImageOffsetPtr);
 
             /* Above API fp_readData() does CPU copy of appimage to SBL scratch memory, Hence write back
-            the R5 cache to OCMC memory, so that M3/M4 can read the latest contents */
-            CacheP_wb(scratch_mem_ptr, img_len);
+            the R5 cache to OCMC memory, so that M3/M4 can read the latest contents and invalidate their 
+            caches.*/
+            CacheP_wbInv(scratch_mem_ptr, img_len);
 
             /* Request DMSC to authenticate the image */
             authReq.certificate_address_hi = 0;
