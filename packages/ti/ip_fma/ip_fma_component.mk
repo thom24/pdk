@@ -78,6 +78,40 @@ ip_fma_LIB_LIST += ip_fma
 
 export ip_fma_LIB_LIST
 
+
+# RL7 IP FMA APP
+ip_fma_rl7_SOCLIST           = j784s4 j721s2
+ip_fma_rl7_BOARDLIST         = j784s4_evm j721s2_evm
+ip_fma_rl7_CORELIST 	     = mcu1_0
+
+define RL7_TESTAPP_RULE
+
+rl7_ip_fma_app_$(1)_COMP_LIST = rl7_ip_fma_app_$(1)
+rl7_ip_fma_app_$(1)_RELPATH   = ti/ip_fma/examples/rl7_ip_fma_app
+rl7_ip_fma_app_$(1)_PATH      = $(IP_FMA_COMP_PATH)/examples/rl7_ip_fma_app
+rl7_ip_fma_app_$(1)_MAKEFILE  = -fmakefile BUILD_OS_TYPE=$(1)
+export rl7_ip_fma_app_$(1)_MAKEFILE
+rl7_ip_fma_app_$(1)_SOC_DEPENDENCY = yes
+rl7_ip_fma_app_$(1)_CORE_DEPENDENCY  = yes
+export rl7_ip_fma_app_$(1)_COMP_LIST
+export rl7_ip_fma_app_$(1)_SOC_DEPENDENCY
+export rl7_ip_fma_app_$(1)_CORE_DEPENDENCY
+rl7_ip_fma_app_$(1)_PKG_LIST = rl7_ip_fma_app_$(1)
+rl7_ip_fma_app_$(1)_INCLUDE  = $(rl7_ip_fma_app_$(1)_PATH)
+rl7_ip_fma_app_$(1)_BOARDLIST = $(ip_fma_rl7_BOARDLIST)
+export rl7_ip_fma_app_$(1)_BOARDLIST
+rl7_ip_fma_app_$(1)_$(SOC)_CORELIST = $(ip_fma_rl7_CORELIST)
+export rl7_ip_fma_app_$(1)_$(SOC)_CORELIST
+ip_fma_EXAMPLE_LIST += rl7_ip_fma_app_$(1)
+rl7_ip_fma_app_$(1)_SBL_APPIMAGEGEN = yes
+export rl7_ip_fma_app_$(1)_SBL_APPIMAGEGEN
+endef
+
+RL7_MACRO_LIST := $(foreach curos, baremetal, $(call RL7_TESTAPP_RULE,$(curos)))
+
+$(eval ${RL7_MACRO_LIST})
+
+
 # C7X MMA SAFETY EXAMPLE APP
 
 C7X_RTOS_LIST       = $(DEFAULT_RTOS_LIST)
@@ -297,7 +331,7 @@ $(eval ${DRU_MACRO_LIST})
 
 ip_fma_ddr_SOCLIST         = j784s4 j721s2
 ip_fma_ddr_BOARDLIST       = j784s4_evm j721s2_evm
-ip_fma_ddr_CORELIST        = mcu1_0  
+ip_fma_ddr_CORELIST        = mcu1_0
 
 define DDR_TESTAPP_RULE
 ddr_ip_fma_app_$(1)_COMP_LIST = ddr_ip_fma_app_$(1)
