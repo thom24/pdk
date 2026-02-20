@@ -229,8 +229,8 @@ $(eval ${C7X_ILLEGAL_INSTRUCTION_TESTAPP_MACRO_LIST})
 C7X_RTOS_LIST       = $(DEFAULT_RTOS_LIST)
 
 c7x_mmu_SOCLIST   = j721e j721s2 j784s4 j742s2
-c7x_mmu_BOARDLIST = j721e_evm j721s2_evm j784s4_evm j742s2_evm 
-c7x_mmu_CORELIST  = c7x_1 
+c7x_mmu_BOARDLIST = j721e_evm j721s2_evm j784s4_evm j742s2_evm
+c7x_mmu_CORELIST  = c7x_1
 
 
 define C7X_MMU_TESTAPP_RULE
@@ -400,6 +400,7 @@ CLK_MACRO_LIST := $(foreach curos, baremetal, $(call CLK_TESTAPP_RULE,$(curos)))
 
 $(eval ${CLK_MACRO_LIST})
 
+
 # MSMC IP FMA APP
 ip_fma_msmc_SOCLIST         = j784s4 j721s2
 ip_fma_msmc_BOARDLIST       = j784s4_evm j721s2_evm
@@ -433,6 +434,40 @@ endef
 MSMC_MACRO_LIST := $(foreach curos, baremetal, $(call MSMC_TESTAPP_RULE,$(curos)))
 
 $(eval ${MSMC_MACRO_LIST})
+
+
+# DSS IP FMA APP
+ip_fma_dss_SOCLIST          = j784s4 j721s2
+ip_fma_dss_BOARDLIST        = j784s4_evm j721s2_evm
+ip_fma_dss_CORELIST	 		= mcu2_0
+
+define DSS_TESTAPP_RULE
+
+dss_ip_fma_app_$(1)_COMP_LIST = dss_ip_fma_app_$(1)
+dss_ip_fma_app_$(1)_RELPATH   = ti/ip_fma/examples/dss_ip_fma_app
+dss_ip_fma_app_$(1)_PATH      = $(IP_FMA_COMP_PATH)/examples/dss_ip_fma_app
+dss_ip_fma_app_$(1)_MAKEFILE  = -fmakefile BUILD_OS_TYPE=$(1)
+export dss_ip_fma_app_$(1)_MAKEFILE
+dss_ip_fma_app_$(1)_SOC_DEPENDENCY = yes
+dss_ip_fma_app_$(1)_CORE_DEPENDENCY  = yes
+export dss_ip_fma_app_$(1)_COMP_LIST
+export dss_ip_fma_app_$(1)_SOC_DEPENDENCY
+export dss_ip_fma_app_$(1)_CORE_DEPENDENCY
+dss_ip_fma_app_$(1)_PKG_LIST = dss_ip_fma_app_$(1)
+dss_ip_fma_app_$(1)_INCLUDE  = $(dss_ip_fma_app_$(1)_PATH)
+dss_ip_fma_app_$(1)_BOARDLIST = $(ip_fma_dss_BOARDLIST)
+export dss_ip_fma_app_$(1)_BOARDLIST
+dss_ip_fma_app_$(1)_$(SOC)_CORELIST = $(ip_fma_dss_CORELIST)
+export dss_ip_fma_app_$(1)_$(SOC)_CORELIST
+ip_fma_EXAMPLE_LIST += dss_ip_fma_app_$(1)
+dss_ip_fma_app_$(1)_SBL_APPIMAGEGEN = yes
+export dss_ip_fma_app_$(1)_SBL_APPIMAGEGEN
+endef
+
+DSS_MACRO_LIST := $(foreach curos, baremetal, $(call DSS_TESTAPP_RULE,$(curos)))
+
+$(eval ${DSS_MACRO_LIST})
+
 
 export ip_fma_EXAMPLE_LIST
 
