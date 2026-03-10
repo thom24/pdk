@@ -474,7 +474,17 @@ int32_t Csirx_ReadbackTest(void)
     }
 
     /* using 'CsirxApp_ConsolePrintf' instead of GT trace as Fvid2_deInit has happend */
-    CsirxApp_ConsolePrintf("Application - DONE !!!\r\n");
+    if (IPFMA_OK == retVal)
+    {
+        /* using 'CsirxApp_ConsolePrintf' instead of GT trace as Fvid2_deInit has happend */
+        CsirxApp_ConsolePrintf("Application - DONE !!!\r\n");
+        CsirxApp_ConsolePrintf("All tests have passed!!\n");
+    }
+    else
+    {
+        CsirxApp_ConsolePrintf("Application - FAILED !!!\r\n");
+        CsirxApp_ConsolePrintf("Some tests have failed!!\n");
+    }
 
     return (retVal);
 }

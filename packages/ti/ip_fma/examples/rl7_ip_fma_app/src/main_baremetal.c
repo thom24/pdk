@@ -115,6 +115,17 @@ int main(void)
     IpFma_Status rl7WriteRegsCompareStatus = IpFma_Rl7_CompareRegs(&rl7WriteRegs, &rl7WriteRegsDefault);
     Rl7App_PrintRegCompareStatus(rl7WriteRegsCompareStatus, "WRITE REGISTERS");
 
+    if ((IPFMA_OK == rl7ReadRegsCompareStatus) && (IPFMA_OK == rl7WriteRegsCompareStatus))
+    {
+        UART_printf("\nRegister check done ...!\r\n");
+        UART_printf("All tests have passed!!\n");
+    } 
+    else
+    {
+        UART_printf("\nRegister check done ...!\r\n");
+        UART_printf("Some tests have failed!!\n");
+    }
+
     return status;
 }
 

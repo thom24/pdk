@@ -252,6 +252,17 @@ int32_t main(void)
                 retVal = CSL_EFAIL;
             }
 
+            if (IPFMA_OK == status)
+            {
+                UART_printf("\nRegister check done ...\r\n");
+                UART_printf("All tests have passed!!\n");
+            }
+            else
+            {
+                UART_printf("\nRegister check fail ...\r\n");
+                UART_printf("Some tests have failed!!\n");
+            }
+
         }
     
     }

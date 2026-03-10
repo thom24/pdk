@@ -337,7 +337,16 @@ static int32_t DruApp_RegisterCheck(void)
         }
     }
 
-    DruApp_Print("Register check done ...\r\n");
+    if (IPFMA_OK == status)
+    {
+        DruApp_Print("Register check done ...\r\n");
+        DruApp_Print("All tests have passed!!\n");
+    }
+    else
+    {
+        DruApp_Print("Register check fail ...\r\n");
+        DruApp_Print("Some tests have failed!!\n");
+    }
 
     return status;
 }
