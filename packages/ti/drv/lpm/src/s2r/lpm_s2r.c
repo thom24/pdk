@@ -1324,11 +1324,6 @@ static void Lpm_setupPmic(uint32_t mode)
     Lpm_debugFullPrintf("Lpm_setupPmic: Write GPIO4_CONF\n");
     Lpm_debugReadPmicA(LPM_GPIO4_CONF_REGADDR);
 
-    /* Configure INT_GPIO1_8 (enable GPIO4 interrupt): clear GPIO4_INT */
-    Lpm_writePmicA(LPM_INT_GPIO1_8_REGADDR, LPM_GPIO4_BIT);
-    Lpm_debugFullPrintf("Lpm_setupPmic: Write INT_GPIO1_8\n");
-    Lpm_debugReadPmicA(LPM_INT_GPIO1_8_REGADDR);
-
     if (mode == LPM_SOC_OFF)
     {
         /* Configure MASK_GPIO*_RISE */
