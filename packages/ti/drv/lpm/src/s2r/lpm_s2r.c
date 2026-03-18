@@ -146,35 +146,36 @@
 #define LPM_DMSC_PWRCTRL_RD_MODIFY_CLR(r, m)        LPM_DMSC_PWRCTRL_WR(r, LPM_DMSC_PWRCTRL_RD(r) & ~(m))
 
 /* PMIC configuration Registers */
-#define LPM_GPIO2_CONF                      (0x32U)
-#define LPM_GPIO3_CONF                      (0x33U)
-#define LPM_GPIO6_CONF                      (0x36U)
-#define LPM_GPIO5_CONF                      (0x35U)
-#define LPM_INT_TOP                         (0x5AU)
-#define LPM_INT_BUCK_STATUS                 (0x5BU)
-#define LPM_INT_BUCK1_2_STATUS              (0x5CU)
-#define LPM_INT_BUCK3_4_STATUS              (0x5DU)
-#define LPM_INT_BUCK5_STATUS                (0x5EU)
-#define LPM_INT_LDO_VMON_STATUS             (0x5FU)
-#define LPM_INT_LDO1_2_STATUS               (0x60U)
-#define LPM_INT_LDO3_4_STATUS               (0x61U)
-#define LPM_INT_VMON_STATUS                 (0x62U)
+#define LPM_GPIO2_CONF_REGADDR              (0x32U)
+#define LPM_GPIO3_CONF_REGADDR              (0x33U)
+#define LPM_GPIO4_CONF_REGADDR              (0x34U)
+#define LPM_GPIO5_CONF_REGADDR              (0x35U)
+#define LPM_GPIO6_CONF_REGADDR              (0x36U)
+#define LPM_GPIO_OUT_1_REGADDR              (0x3DU)
+#define LPM_GPIO_IN_1_REGADDR               (0x3FU)
+#define LPM_MASK_GPIO1_8_FALL_REGADDR       (0x4FU)
+#define LPM_MASK_GPIO1_8_RISE_REGADDR       (0x50U)
+#define LPM_MASK_GPIO9_11_REGADDR           (0x51U)
+#define LPM_INT_TOP_REGADDR                 (0x5AU)
+#define LPM_INT_BUCK_REGADDR                (0x5BU)
+#define LPM_INT_BUCK1_2_REGADDR             (0x5CU)
+#define LPM_INT_BUCK3_4_REGADDR             (0x5DU)
+#define LPM_INT_BUCK5_REGADDR               (0x5EU)
+#define LPM_INT_LDO_VMON_REGADDR            (0x5FU)
+#define LPM_INT_LDO1_2_REGADDR              (0x60U)
+#define LPM_INT_LDO3_4_REGADDR              (0x61U)
+#define LPM_INT_VMON_REGADDR                (0x62U)
 #define LPM_INT_GPIO_REGADDR                (0x63U)
 #define LPM_INT_GPIO1_8_REGADDR             (0x64U)
 #define LPM_INT_STARTUP_REGADDR             (0x65U)
-#define LPM_INT_MISC_REGADDR_STATUS         (0x66U)
-#define LPM_INT_MODERATE_ERR_STATUS         (0x67U)
-#define LPM_INT_SEVERE_ERR_STATUS           (0x68U)
-#define LPM_INT_FSM_ERR_STATUS              (0x69U)
-#define LPM_INT_COMM_ERR_STATUS             (0x6AU)
-#define LPM_INT_READBACK_ERR_STATUS         (0x6BU)
-#define LPM_INT_ESM_ERR_STATUS              (0x6CU)
-#define LPM_MASK_GPIO1_8_FALL_REGADDR       (0x4FU)
-#define LPM_MASK_GPIO1_8_RISE_REGADDR       (0x50U)
-#define LPM_GPIO_IN_1_REGADDR               (0x3FU)
-#define LPM_GPIO4_CONF_REGADDR              (0x34U)
-#define LPM_MASK_GPIO9_11_REGADDR           (0x51U)
-#define LPM_GPIO_OUT_1_REGADDR              (0x3DU)
+#define LPM_INT_MISC_REGADDR                (0x66U)
+#define LPM_INT_MODERATE_ERR_REGADDR        (0x67U)
+#define LPM_INT_SEVERE_ERR_REGADDR          (0x68U)
+#define LPM_INT_FSM_ERR_REGADDR             (0x69U)
+#define LPM_INT_COMM_ERR_REGADDR            (0x6AU)
+#define LPM_INT_READBACK_ERR_REGADDR        (0x6BU)
+#define LPM_INT_ESM_ERR_REGADDR             (0x6CU)
+
 #define LPM_FSM_I2C_TRIGGERS                (0x80U)
 #define LPM_DEVICE_ID_PMICB                 (0x86U)
 
@@ -1141,7 +1142,7 @@ static void Lpm_ClearPmicInterrupts(void)
 {
     uint8_t int_top, val, val1;
 
-    int_top = Lpm_i2cRead(LPM_INT_TOP);
+    int_top = Lpm_i2cRead(LPM_INT_TOP_REGADDR);
 
     if(!int_top)
     {
@@ -1150,51 +1151,51 @@ static void Lpm_ClearPmicInterrupts(void)
 
     if(int_top & LPM_INT_TOP_BUCK)
     {
-        val = Lpm_i2cRead(LPM_INT_BUCK_STATUS);
+        val = Lpm_i2cRead(LPM_INT_BUCK_REGADDR);
         Lpm_debugFullPrintf("INT_BUCK = 0x%02X\n", val);
         if (val & LPM_INT_BUCK1_2)
         {
-            val1 = Lpm_i2cRead(LPM_INT_BUCK1_2_STATUS);
+            val1 = Lpm_i2cRead(LPM_INT_BUCK1_2_REGADDR);
             Lpm_debugFullPrintf("INT_BUCK1_2 = 0x%02X\n", val1);
-            Lpm_i2cWrite(LPM_INT_BUCK1_2_STATUS, val1);
+            Lpm_i2cWrite(LPM_INT_BUCK1_2_REGADDR, val1);
         }
 
         if(val & LPM_INT_BUCK3_4)
         {
-            val1 = Lpm_i2cRead(LPM_INT_BUCK3_4_STATUS);
+            val1 = Lpm_i2cRead(LPM_INT_BUCK3_4_REGADDR);
             Lpm_debugFullPrintf("INT_BUCK3_4 = 0x%02X\n", val1);
-            Lpm_i2cWrite(LPM_INT_BUCK3_4_STATUS, val1);
+            Lpm_i2cWrite(LPM_INT_BUCK3_4_REGADDR, val1);
         }
 
         if(val & LPM_INT_BUCK5)
         {
-            val1 = Lpm_i2cRead(LPM_INT_BUCK5_STATUS);
+            val1 = Lpm_i2cRead(LPM_INT_BUCK5_REGADDR);
             Lpm_debugFullPrintf("INT_BUCK5 = 0x%02X\n", val1);
-            Lpm_i2cWrite(LPM_INT_BUCK5_STATUS, val1);
+            Lpm_i2cWrite(LPM_INT_BUCK5_REGADDR, val1);
         }
     }
 
     if(int_top & LPM_INT_TOP_LDO_VMON)
     {
-        val = Lpm_i2cRead(LPM_INT_LDO_VMON_STATUS);
+        val = Lpm_i2cRead(LPM_INT_LDO_VMON_REGADDR);
         Lpm_debugFullPrintf("INT_LDO_VMON = 0x%02X\n", val);
         if(val & LPM_INT_LDO1_2)
         {
-            val1 = Lpm_i2cRead(LPM_INT_LDO1_2_STATUS);
+            val1 = Lpm_i2cRead(LPM_INT_LDO1_2_REGADDR);
             Lpm_debugFullPrintf("INT_LDO1_2 = 0x%02X\n", val1);
-            Lpm_i2cWrite(LPM_INT_LDO1_2_STATUS, val1);
+            Lpm_i2cWrite(LPM_INT_LDO1_2_REGADDR, val1);
         }
         if(val & LPM_INT_LDO3_4)
         {
-            val1 = Lpm_i2cRead(LPM_INT_LDO3_4_STATUS);
+            val1 = Lpm_i2cRead(LPM_INT_LDO3_4_REGADDR);
             Lpm_debugFullPrintf("INT_LDO3_4 = 0x%02X\n", val1);
-            Lpm_i2cWrite(LPM_INT_LDO3_4_STATUS, val1);
+            Lpm_i2cWrite(LPM_INT_LDO3_4_REGADDR, val1);
         }
         if(val & LPM_INT_VMON)
         {
-            val1 = Lpm_i2cRead(LPM_INT_VMON_STATUS);
+            val1 = Lpm_i2cRead(LPM_INT_VMON_REGADDR);
             Lpm_debugFullPrintf("INT_VMON = 0x%02X\n", val1);
-            Lpm_i2cWrite(LPM_INT_VMON_STATUS, val1);
+            Lpm_i2cWrite(LPM_INT_VMON_REGADDR, val1);
         }
     }
 
@@ -1221,52 +1222,52 @@ static void Lpm_ClearPmicInterrupts(void)
 
     if(int_top & LPM_INT_TOP_MISC)
     {
-        val = Lpm_i2cRead(LPM_INT_MISC_REGADDR_STATUS);
+        val = Lpm_i2cRead(LPM_INT_MISC_REGADDR);
         Lpm_debugFullPrintf("INT_MISC = 0x%02X\n", val);
-        Lpm_i2cWrite(LPM_INT_MISC_REGADDR_STATUS, val);
+        Lpm_i2cWrite(LPM_INT_MISC_REGADDR, val);
     }
 
     if(int_top & LPM_INT_TOP_MODERATE_ERR)
     {
-        val = Lpm_i2cRead(LPM_INT_MODERATE_ERR_STATUS);
+        val = Lpm_i2cRead(LPM_INT_MODERATE_ERR_REGADDR);
         Lpm_debugFullPrintf("INT_MODERATE_ERR = 0x%02X\n", val);
-        Lpm_i2cWrite(LPM_INT_MODERATE_ERR_STATUS, val);
+        Lpm_i2cWrite(LPM_INT_MODERATE_ERR_REGADDR, val);
     }
 
     if(int_top & LPM_INT_TOP_SEVERE_ERR)
     {
-        val = Lpm_i2cRead(LPM_INT_SEVERE_ERR_STATUS);
+        val = Lpm_i2cRead(LPM_INT_SEVERE_ERR_REGADDR);
         Lpm_debugFullPrintf("INT_SEVERE_ERR = 0x%02X\n", val);
-        Lpm_i2cWrite(LPM_INT_SEVERE_ERR_STATUS, val);
+        Lpm_i2cWrite(LPM_INT_SEVERE_ERR_REGADDR, val);
     }
 
     if(int_top & LPM_INT_TOP_FSM_ERR)
     {
-        val = Lpm_i2cRead(LPM_INT_FSM_ERR_STATUS);
+        val = Lpm_i2cRead(LPM_INT_FSM_ERR_REGADDR);
         Lpm_debugFullPrintf("INT_FSM_ERR = 0x%02X\n", val);
         if(val & LPM_INT_COMM_ERR)
         {
-            val1 = Lpm_i2cRead(LPM_INT_COMM_ERR_STATUS);
+            val1 = Lpm_i2cRead(LPM_INT_COMM_ERR_REGADDR);
             Lpm_debugFullPrintf("INT_COMM_ERR = 0x%02X\n", val1);
-            Lpm_i2cWrite(LPM_INT_COMM_ERR_STATUS, val1);
+            Lpm_i2cWrite(LPM_INT_COMM_ERR_REGADDR, val1);
         }
         if(val & LPM_INT_READBACK_ERR)
         {
-            val1 = Lpm_i2cRead(LPM_INT_READBACK_ERR_STATUS);
+            val1 = Lpm_i2cRead(LPM_INT_READBACK_ERR_REGADDR);
             Lpm_debugFullPrintf("INT_READBACK_ERR = 0x%02X\n", val1);
-            Lpm_i2cWrite(LPM_INT_READBACK_ERR_STATUS, val1);
+            Lpm_i2cWrite(LPM_INT_READBACK_ERR_REGADDR, val1);
         }
         if(val & LPM_INT_ESM)
         {
-            val1 = Lpm_i2cRead(LPM_INT_ESM_ERR_STATUS);
+            val1 = Lpm_i2cRead(LPM_INT_ESM_ERR_REGADDR);
             Lpm_debugFullPrintf("INT_ESM = 0x%02X\n", val1);
-            Lpm_i2cWrite(LPM_INT_ESM_ERR_STATUS, val1);
+            Lpm_i2cWrite(LPM_INT_ESM_ERR_REGADDR, val1);
         }
         /* Clear INT_FSM_ERR */
-        Lpm_i2cWrite(LPM_INT_FSM_ERR_STATUS, val);
+        Lpm_i2cWrite(LPM_INT_FSM_ERR_REGADDR, val);
     }
 
-    int_top = Lpm_i2cRead(LPM_INT_TOP);
+    int_top = Lpm_i2cRead(LPM_INT_TOP_REGADDR);
     Lpm_debugFullPrintf("INT_TOP = 0x%02X\n", int_top);
 }
 
@@ -1328,7 +1329,7 @@ static void Lpm_setupPmic(uint32_t mode)
     {
         /* Configure MASK_GPIO*_RISE */
         Lpm_writePmicA(LPM_MASK_GPIO1_8_RISE_REGADDR, LPM_GPIO1_8_RISE);
-        Lpm_writePmicA(0x51U, 0x3FU);
+        Lpm_writePmicA(LPM_MASK_GPIO9_11_REGADDR, 0x3FU);
 
         /* Configure MASK_SCICLIENT_LPM_GPIO1_8_FALL (configure GPIO4 falling edge interrupt): enable INT on GPIO4 */
         Lpm_writePmicA(LPM_MASK_GPIO1_8_FALL_REGADDR, LPM_GPIO1_8_FALL);
@@ -1352,8 +1353,8 @@ static void Lpm_setupPmic(uint32_t mode)
 
 #if defined(SOC_J7200)
 	    /* Put GPIO2 0x32 and GPIO3 0x33 as output push-pull no pull-up or pull down */
-	    Lpm_writePmicB(LPM_GPIO2_CONF, (1U << LPM_DIR_SHIFT) | (0U << LPM_OD_SHIFT));
-	    Lpm_writePmicB(LPM_GPIO3_CONF, (1U << LPM_DIR_SHIFT) | (0U << LPM_OD_SHIFT));
+	    Lpm_writePmicB(LPM_GPIO2_CONF_REGADDR, (1U << LPM_DIR_SHIFT) | (0U << LPM_OD_SHIFT));
+	    Lpm_writePmicB(LPM_GPIO3_CONF_REGADDR, (1U << LPM_DIR_SHIFT) | (0U << LPM_OD_SHIFT));
 	    /* GPIO_OUT_1 */
 	    buf = Lpm_readPmicB(LPM_GPIO_OUT_1_REGADDR) | LPM_DDR_RET_VAL;
 	    Lpm_writePmicB(LPM_GPIO_OUT_1_REGADDR, buf);
@@ -1362,7 +1363,7 @@ static void Lpm_setupPmic(uint32_t mode)
 	    Lpm_writePmicB(LPM_GPIO_OUT_1_REGADDR, buf | LPM_DDR_RET_CLK);
 #else
 	    /* Put GPIO6 as output push-pull no pull-up or pull down */
-	    Lpm_writePmicA(LPM_GPIO6_CONF, (1U << LPM_DIR_SHIFT) | (0U << LPM_OD_SHIFT));
+	    Lpm_writePmicA(LPM_GPIO6_CONF_REGADDR, (1U << LPM_DIR_SHIFT) | (0U << LPM_OD_SHIFT));
 	    /* GPIO_OUT_1 */
 	    buf = Lpm_readPmicA(LPM_GPIO_OUT_1_REGADDR) | LPM_EN_DDR_RET_1V1;
 	    Lpm_writePmicA(LPM_GPIO_OUT_1_REGADDR, buf);
