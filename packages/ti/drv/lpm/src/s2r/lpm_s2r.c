@@ -188,8 +188,11 @@
 #define LPM_EN_DDR_RET_1V1                  (1U << 5U)
 #define LPM_EN_GPIO_RET_3V3                 (1U << 4U)
 #define LPM_GPIO4_BIT                       (1U << 3U)
-#define LPM_OD_SHIFT                        (0x1U)
 #define LPM_DIR_SHIFT                       (0U)
+#define LPM_OD_SHIFT                        (0x1U)
+#define LPM_PU_SEL_SHIFT                    (0x2U)
+#define LPM_PU_PD_EN_SHIFT                  (0x3U)
+#define LPM_SEL_LP_WKUP1                    (6U << 5U)
 #define LPM_SCRATCH_PAD_REG_3               (0xCBU)
 #define LPM_MAGIC_SUSPEND                   (0xBAU)
 #define LPM_GPIO1_8_FALL                    (0xFFU)
@@ -1321,7 +1324,8 @@ static void Lpm_setupPmic(uint32_t mode)
     }
 
     /* Configure GPIO4_CONF: input, pull-down, signal LP_WKUP1 */
-    Lpm_writePmicA(LPM_GPIO4_CONF_REGADDR, 0xCAU);
+    Lpm_writePmicA(LPM_GPIO4_CONF_REGADDR, (0U << LPM_DIR_SHIFT) | (1U << LPM_OD_SHIFT) |
+                   (0U << LPM_PU_SEL_SHIFT) | (1U << LPM_PU_PD_EN_SHIFT) | LPM_SEL_LP_WKUP1);
     Lpm_debugFullPrintf("Lpm_setupPmic: Write GPIO4_CONF\n");
     Lpm_debugReadPmicA(LPM_GPIO4_CONF_REGADDR);
 
