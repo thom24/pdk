@@ -195,8 +195,6 @@
 #define LPM_SEL_LP_WKUP1                    (6U << 5U)
 #define LPM_SCRATCH_PAD_REG_3               (0xCBU)
 #define LPM_MAGIC_SUSPEND                   (0xBAU)
-#define LPM_GPIO1_8_FALL                    (0xFFU)
-#define LPM_GPIO1_8_RISE                    (0xF7U)
 #define LPM_DDR_RET_I2C_7                   (1U << 7U)
 #define LPM_GPIO_RET_I2C_5                  (1U << 5U)
 #define LPM_GPIO_RET_I2C_6                  (1U << 6U)
@@ -1331,22 +1329,17 @@ static void Lpm_setupPmic(uint32_t mode)
 
     if (mode == LPM_SOC_OFF)
     {
-        /* Configure MASK_GPIO*_RISE */
-        Lpm_writePmicA(LPM_MASK_GPIO1_8_RISE_REGADDR, LPM_GPIO1_8_RISE);
+        /* Unmask only GPIO4 rising interrupts */
+        Lpm_writePmicA(LPM_MASK_GPIO1_8_RISE_REGADDR, ~((uint8_t)LPM_GPIO4_BIT));
+        Lpm_writePmicA(LPM_MASK_GPIO1_8_FALL_REGADDR, 0xFFU);
         Lpm_writePmicA(LPM_MASK_GPIO9_11_REGADDR, 0x3FU);
-
-        /* Configure MASK_SCICLIENT_LPM_GPIO1_8_FALL (configure GPIO4 falling edge interrupt): enable INT on GPIO4 */
-        Lpm_writePmicA(LPM_MASK_GPIO1_8_FALL_REGADDR, LPM_GPIO1_8_FALL);
-        Lpm_debugReadPmicA(LPM_MASK_GPIO1_8_FALL_REGADDR);
-
     }
     else if (mode == LPM_IO_ONLY_PLUS_DDR)
     {
-        /* Mask all rising interrupts */
+        /* Unmask only GPIO4 falling interrupts */
         Lpm_writePmicA(LPM_MASK_GPIO1_8_RISE_REGADDR, 0xFFU);
-
-        /* Unmask gpio4 falling interrupts */
-        Lpm_writePmicA(LPM_MASK_GPIO1_8_FALL_REGADDR, 0xF7U);
+        Lpm_writePmicA(LPM_MASK_GPIO1_8_FALL_REGADDR, ~((uint8_t)LPM_GPIO4_BIT));
+        Lpm_writePmicA(LPM_MASK_GPIO9_11_REGADDR, 0x3FU);
     }
 
     /*
