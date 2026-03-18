@@ -1288,7 +1288,7 @@ static void Lpm_setupPmic(uint32_t mode)
 
     /* Change FSM_NSLEEP_TRIGGERS: NSLEEP1=high, NSLEEP2=high */
     Lpm_writePmicA(PMIC_FSM_NSLEEP_TRIGGERS_REGADDR, 0x03U);
-    Lpm_debugFullPrintf("Lpm_setupPmic: Write FSM_NSLEEP_TRIGGERS\n");
+    Lpm_debugFullPrintf("Lpm_setupPmicA: Write FSM_NSLEEP_TRIGGERS\n");
     Lpm_debugReadPmicA(PMIC_FSM_NSLEEP_TRIGGERS_REGADDR);
 
     /* Clear interrupts */
@@ -1299,12 +1299,13 @@ static void Lpm_setupPmic(uint32_t mode)
     {
         /* Change SCICLIENT_LPM_FSM_I2C_TRIGGERS */
         Lpm_writePmicA(PMIC_FSM_I2C_TRIGGERS_REGADDR, LPM_FSM_I2C_TRIGGERS);
+        Lpm_debugFullPrintf("Lpm_setupPmicA: Write FSM_TRIGGERS\n");
+        Lpm_debugReadPmicA(PMIC_FSM_I2C_TRIGGERS_REGADDR);
         #if defined(SOC_J7200)
         Lpm_writePmicB(PMIC_FSM_I2C_TRIGGERS_REGADDR, LPM_FSM_I2C_TRIGGERS);
+        Lpm_debugFullPrintf("Lpm_setupPmicB: Write FSM_TRIGGERS\n");
+        Lpm_debugReadPmicB(PMIC_FSM_I2C_TRIGGERS_REGADDR);
         #endif
-        Lpm_debugFullPrintf("Lpm_setupPmic: Write FSM_TRIGGERS\n");
-        Lpm_debugReadPmicA(PMIC_FSM_I2C_TRIGGERS_REGADDR);
-
     }
     else if (mode == LPM_IO_ONLY_PLUS_DDR)
     {
