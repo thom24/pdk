@@ -1294,9 +1294,6 @@ static void Lpm_setupPmic(uint32_t mode)
     /* Clear interrupts */
     Lpm_i2cConfigWkup(BOARD_I2C_LEO_PMIC_A_ADDR);
     Lpm_ClearPmicInterrupts();
-    #if defined(SOC_J7200)
-    Lpm_writePmicB(LPM_INT_STARTUP_REGADDR, 0x02U);
-    #endif
 
     if (mode == LPM_SOC_OFF)
     {
