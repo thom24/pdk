@@ -1350,8 +1350,8 @@ static void Lpm_setupPmic(uint32_t mode)
 
 #if defined(SOC_J7200)
 	    /* Put GPIO2 0x32 and GPIO3 0x33 as output push-pull no pull-up or pull down */
-	    Lpm_writePmicB(LPM_GPIO2_CONF_REGADDR, (1U << LPM_DIR_SHIFT) | (0U << LPM_OD_SHIFT));
-	    Lpm_writePmicB(LPM_GPIO3_CONF_REGADDR, (1U << LPM_DIR_SHIFT) | (0U << LPM_OD_SHIFT));
+	    Lpm_writePmicB(LPM_GPIO2_CONF_REGADDR, (1U << LPM_DIR_SHIFT) | (0U << LPM_OD_SHIFT) | (0U << LPM_PU_PD_EN_SHIFT));
+	    Lpm_writePmicB(LPM_GPIO3_CONF_REGADDR, (1U << LPM_DIR_SHIFT) | (0U << LPM_OD_SHIFT) | (0U << LPM_PU_PD_EN_SHIFT));
 	    /* GPIO_OUT_1 */
 	    buf = Lpm_readPmicB(LPM_GPIO_OUT_1_REGADDR) | LPM_DDR_RET_VAL;
 	    Lpm_writePmicB(LPM_GPIO_OUT_1_REGADDR, buf);
@@ -1360,7 +1360,7 @@ static void Lpm_setupPmic(uint32_t mode)
 	    Lpm_writePmicB(LPM_GPIO_OUT_1_REGADDR, buf | LPM_DDR_RET_CLK);
 #else
 	    /* Put GPIO6 as output push-pull no pull-up or pull down */
-	    Lpm_writePmicA(LPM_GPIO6_CONF_REGADDR, (1U << LPM_DIR_SHIFT) | (0U << LPM_OD_SHIFT));
+	    Lpm_writePmicA(LPM_GPIO6_CONF_REGADDR, (1U << LPM_DIR_SHIFT) | (0U << LPM_OD_SHIFT) | (0U << LPM_PU_PD_EN_SHIFT));
 	    /* GPIO_OUT_1 */
 	    buf = Lpm_readPmicA(LPM_GPIO_OUT_1_REGADDR) | LPM_EN_DDR_RET_1V1;
 	    Lpm_writePmicA(LPM_GPIO_OUT_1_REGADDR, buf);
