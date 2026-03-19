@@ -197,6 +197,13 @@ static bool Sciclient_s2rCleanL3Cache(void)
     uint64_t t;
     bool ret = true;
 
+    /*
+     * Do not flusing L3 cache if is not enabled, otherwise writing in
+     * SCICLIENT_MSMC_CFGS0_CACHE_CTRL register hangs the board.
+     */
+    if (CSL_REG32_RD_OFF(CSL_COMPUTE_CLUSTER0_MSMC_CFGS0_BASE, SCICLIENT_MSMC_CFGS0_CACHE_CTRL) == 0U)
+        return ret;
+
     CSL_REG32_WR_OFF(CSL_COMPUTE_CLUSTER0_MSMC_CFGS0_BASE, SCICLIENT_MSMC_CFGS0_CACHE_CTRL, 0U);
 
     t = TimerP_getTimeInUsecs();
