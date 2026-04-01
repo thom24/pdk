@@ -66,10 +66,11 @@
 #
 ifeq ($(lpm_component_make_include), )
 
-lpm_lib_BOARDLIST       = j721e_evm j7200_evm j784s4_evm
+lpm_lib_BOARDLIST       = j721e_evm j7200_evm j784s4_evm j721s2_evm
 lpm_lib_j721e_CORELIST  = mcu1_0
 lpm_lib_j7200_CORELIST  = mcu1_0
 lpm_lib_j784s4_CORELIST  = mcu1_0
+lpm_lib_j721s2_CORELIST  = mcu1_0
 
 lpm_RTOS_LIST = $(DEFAULT_RTOS_LIST)
 
@@ -95,7 +96,7 @@ export lpm_CORE_DEPENDENCY = no
 export lpm_SOC_DEPENDENCY = yes
 lpm_PKG_LIST = lpm
 lpm_INCLUDE = $(lpm_PATH)
-export lpm_SOCLIST = j721e j7200 j784s4
+export lpm_SOCLIST = j721e j7200 j784s4 j721s2
 export lpm_$(SOC)_CORELIST = mcu1_0
 lpm_LIB_LIST = lpm
 
@@ -108,7 +109,7 @@ export lpm_s2r_MAKEFILE = -fsrc/s2r/makefile
 export lpm_s2r_BOARD_DEPENDENCY = yes
 export lpm_s2r_CORE_DEPENDENCY = no
 export lpm_s2r_SOC_DEPENDENCY = yes
-export lpm_s2r_SOCLIST = j7200 j784s4 j742s2
+export lpm_s2r_SOCLIST = j7200 j784s4 j742s2 j721s2
 export lpm_s2r_$(SOC)_CORELIST = mcu1_0
 lpm_s2r_LIB_LIST = lpm_s2r
 lpm_s2r_PKG_LIST = lpm_s2r

@@ -61,6 +61,11 @@
 #include <ti/board/src/j742s2_evm/include/board_internal.h>
 #include <ti/drv/lpm/src/s2r/j742s2_evm/lpm_s2r.h>
 #endif
+#if defined(SOC_J721S2)
+#include <ti/csl/soc/j721s2/src/cslr_soc.h>
+#include <ti/board/src/j721s2_evm/include/board_internal.h>
+#include <ti/drv/lpm/src/s2r/j721s2_evm/lpm_s2r.h>
+#endif
 #include <ti/board/board.h>
 #include <ti/drv/sciclient/sciclient.h>
 
